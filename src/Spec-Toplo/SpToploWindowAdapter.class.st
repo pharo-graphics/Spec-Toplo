@@ -22,15 +22,45 @@ SpToploWindowAdapter >> isDisplayed [
 ]
 
 { #category : #testing }
+SpToploWindowAdapter >> isMaximized [
+
+	^ widget maximized
+]
+
+{ #category : #testing }
+SpToploWindowAdapter >> isMinimized [
+
+	^ widget minimized
+]
+
+{ #category : #testing }
 SpToploWindowAdapter >> isTopWindow [
 
 	^ widget isFocused
+]
+
+{ #category : #'window management' }
+SpToploWindowAdapter >> maximize [
+
+	widget maximize
+]
+
+{ #category : #'window management' }
+SpToploWindowAdapter >> minimize [
+
+	widget minimize
 ]
 
 { #category : #hook }
 SpToploWindowAdapter >> newRootElement [
 
 	^ SpToploWindowElement new
+]
+
+{ #category : #'window management' }
+SpToploWindowAdapter >> resize: aPoint [
+
+	widget extent: aPoint
 ]
 
 { #category : #'window management' }
