@@ -74,5 +74,5 @@ SpToploLabelAdapter >> updateLabel [
 { #category : #'updating widget' }
 SpToploLabelAdapter >> updateWrap [
 
-	widget multiLine: model isWrap
+	widget wrap: model isWrap
 ]
