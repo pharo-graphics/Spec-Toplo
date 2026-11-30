@@ -51,7 +51,9 @@ SpToploLabelAdapter >> subscribeToPresenter [
 
 	super subscribeToPresenter.
 	
-	model whenLabelChangedDo: [ self updateLabel ]
+	model
+		whenLabelChangedDo: [ self updateLabel ];
+		whenWrapChangedDo:	[ self updateWrap ]
 ]
 
 { #category : #initialization }
@@ -61,6 +63,7 @@ SpToploLabelAdapter >> updateAll [
 
 	self
 		updateLabel;
+		updateWrap;
 		updateMenu;
 		updateBackgroundColor
 ]
@@ -76,4 +79,10 @@ SpToploLabelAdapter >> updateBackgroundColor [
 SpToploLabelAdapter >> updateLabel [
 
 	widget text: model label
+]
+
+{ #category : #'updating widget' }
+SpToploLabelAdapter >> updateWrap [
+
+	widget multiLine: model isWrap
 ]
