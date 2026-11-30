@@ -18,16 +18,6 @@ SpToploLabelAdapter >> backgroundColor [
 		  ifNone: [ ^ nil ]
 ]
 
-{ #category : #accessing }
-SpToploLabelAdapter >> beJustifyCenter [
-	"not implemented yet"
-]
-
-{ #category : #accessing }
-SpToploLabelAdapter >> beWrap [
-	widget beMultiLine
-]
-
 { #category : #factory }
 SpToploLabelAdapter >> buildWidget [
 
