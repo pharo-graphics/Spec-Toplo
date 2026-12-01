@@ -47,5 +47,5 @@ BaselineOfSpecToplo >> declareToploOn: spec [
 
 	spec
 		baseline: 'Toplo'
-		with: [ spec repository: 'github://pharo-graphics/Toplo:v0.12.1' ]
+		with: [ spec repository: 'github://pharo-graphics/Toplo:dev' ]
 ]
