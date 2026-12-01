@@ -20,8 +20,19 @@ Other Spec backends are:
 
 ## Install
 
-The project can be loaded as usual via Metacello, using the `BaselineOfSpecToplo` specification. To copy/paste a loading script, see [this wiki page](../../wiki/Install).
+In Pharo 15:
 
+```smalltalk
+Metacello new
+    mvs;
+    dev: 'XMLParser' repository: 'github://pharo-contributions/XML-XMLParser:master';
+    dev: 'Alexandrie' repository: 'github://pharo-graphics/Alexandrie:dev';
+    dev: 'Bloc' repository: 'github://pharo-graphics/Bloc:dev';
+    dev: 'Album' repository: 'github://pharo-graphics/Album:dev';
+    dev: 'Toplo' repository: 'github://pharo-graphics/Toplo:dev';
+    dev: 'SpecToplo' repository: 'github://pharo-graphics/Spec-Toplo:dev';
+    load.
+```
 
 ## Running Tests
 
@@ -131,11 +142,6 @@ There are three kinds of artefacts:
 - **Release artefacts** are attached to every GitHub release when you create or edit it. The release job runs only when the build succeeds, so failing builds are not attached to releases.
 
 To debug a downloaded image, unzip the package, then open the `.image` file with the Pharo VM of the matching version.
-
-
-## Branches & Contributions
-
-We describe our contribution workflow & branch name convention in [this wiki page](../../wiki/Branches-and-versions).
 
 
 ## License
