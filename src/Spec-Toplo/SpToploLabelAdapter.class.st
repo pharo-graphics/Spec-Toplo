@@ -40,10 +40,10 @@ SpToploLabelAdapter >> label [
 SpToploLabelAdapter >> subscribeToPresenter [
 
 	super subscribeToPresenter.
-	
+
 	model
 		whenLabelChangedDo: [ self updateLabel ];
-		whenWrapChangedDo:	[ self updateWrap ]
+		whenWrapChangedDo: [ self updateWrap ]
 ]
 
 { #category : #initialization }
