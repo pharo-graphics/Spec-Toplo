@@ -49,8 +49,8 @@ Each stage has a single, well-defined responsibility:
 - Every synchronized property has a dedicated updater method named `update<Property>` (e.g., `updateLabel`, `updateIcon`, `updateState`, `updateSelection`, `updateItems`).
 - Place all updater methods in the `'updating widget'` protocol.
 - **Zero Duplication**:
-  - `updateAll` calls `self update<Property>`.
-  - `subscribeToPresenter` callbacks call `[ self update<Property> ]`.
+  - `updateAll` sends `self update<Property>`.
+  - `subscribeToPresenter` callbacks evaluate `[ self update<Property> ]`.
   - Never duplicate the property translation logic between initial setup and live updates.
 
 ---
@@ -107,18 +107,21 @@ widget userData at: #specModel put: model.
 
 ---
 
-## 7. Deferred Space Execution
+## 7. Asynchronous Execution (No `#settle` in Production Adapters)
 
-Bloc geometry, bounds, and layout measurements are computed during the space pulse phase.
-- If an adapter needs to position an element relative to another element or space (e.g., window centering, popover placement), use `self defer: aBlock` (or `self backend defer: aBlock`).
-- This enqueues a `BlTaskAction` to be evaluated at the beginning of the next pulse, guaranteeing valid geometry.
+Bloc geometry, bounds, and layout measurements are computed asynchronously during the space pulse phase on the host pulse process.
+- **Keep production adapters asynchronous**: Never send `#settle`, `#settleForDuration:`, or `#deferAndSettle:` from `Spec-Toplo` production adapters.
+  - Messages to adapters are regularly sent from inside UI callbacks, event handlers, or deferred tasks that already execute on the pulse process; sending `#settle` from the pulse process would deadlock and therefore raises `#denyPulseProcess`.
+  - Staying asynchronous also lets multiple presenter mutations coalesce into a single pulse rather than blocking the caller.
+- **Use `#defer:` for post-layout actions**: When an adapter needs valid geometry or opened-space state (e.g., window centering, initial positioning, popover placement), use `self defer: aBlock` (or `self backend defer: aBlock`) to enqueue a task for the next pulse.
 
 ---
 
-## 8. Testing & Interaction Emulation
+## 8. Testing, Synchronization & Interaction Emulation
 
-- Adapters provide user action simulation under the `'emulating'` protocol (e.g., `clicked`, `sendRightClickEvent`).
-- Always use Bloc's event simulator (`widget eventSimulator click`, `widget eventSimulator secondaryClick`), which guarantees tests behave identically in both headless and OS window environments.
+- **Synchronization belongs in tests**: Only test code (`Spec-Toplo-Tests` and `Spec-Toplo-Backend-Tests`) may block waiting for layout/frames via `waitUntilUIRedrawed` or `space settle`.
+- **Test-only adapter helpers**: Queries or inspection methods required solely by `Spec2-Backend-Tests` that depend on settled geometry (e.g., `SpToploLabelAdapter >> #numberOfLines`, `SpToploTreeColumnViewAdapter >> #isRowMorphExpandableAt:`) must live as extensions in the **`Spec-Toplo-Backend-Tests`** package, not in production `Spec-Toplo`.
+- **Emulation**: Adapters provide user action simulation under the `'emulating'` protocol (e.g., `clicked`, `sendRightClickEvent`). Always use Bloc's event simulator (`widget eventSimulator click`, `widget eventSimulator secondaryClick`), which settles each step and behaves identically in headless and OS window hosts.
 
 ---
 
