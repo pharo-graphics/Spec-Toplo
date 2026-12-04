@@ -10,7 +10,7 @@ on:
     types: [created, edited]
   workflow_dispatch:
   schedule:
-    - cron: "0 8 * * 1"   # Run every Monday at 08:00
+    - cron: "0 2 * * *"   # Run every night at 02:00 UTC, rebuilding the continuous release on dev
 
 # Only one continuous release runs at a time on dev; other runs are not cancelled.
 concurrency:
@@ -67,7 +67,7 @@ jobs:
   # Runs even when the build failed (tests not passing) so the zips are always published on dev.
   continuous-release:
     needs: build
-    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/dev' }}
+    if: ${{ !cancelled() && (github.event_name == 'push' || github.event_name == 'schedule') && github.ref == 'refs/heads/dev' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
