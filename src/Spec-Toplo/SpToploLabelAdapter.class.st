@@ -36,6 +36,14 @@ SpToploLabelAdapter >> label [
 	^ widget text asString
 ]
 
+{ #category : #accessing }
+SpToploLabelAdapter >> numberOfLines [
+
+	^ self widget isMultiLine
+		  ifTrue: [ self widget innerElement numberOfLines ]
+		  ifFalse: [ 1 ]
+]
+
 { #category : #initialization }
 SpToploLabelAdapter >> subscribeToPresenter [
 
