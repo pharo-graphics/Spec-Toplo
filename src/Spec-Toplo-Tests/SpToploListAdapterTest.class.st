@@ -32,3 +32,34 @@ SpToploListAdapterTest >> testProgrammaticSelectionNotifiesOnce [
 		equals: #( 2 ).
 	self assert: changes equals: 1
 ]
+
+{ #category : #tests }
+SpToploListAdapterTest >> testSelectAfterChangingTheItemsInTheSameFrame [
+	"This is what happens in the action of a button or of any other event."
+
+	| selectedItems |
+	self buildListPresenter.
+	listPresenter selectFirst.
+	self waitUntilUIRedrawed.
+	selectedItems := OrderedCollection new.
+	listPresenter whenSelectedItemChangedDo: [ :item | selectedItems add: item ].
+	listPresenter adapter widgetSpace deferAndSettle: [
+		listPresenter
+			items: #( #b #c );
+			selectFirst ].
+	self assert: listPresenter selectedItem equals: #b.
+	self assert: listPresenter adapter widget selecter selectedIndexes equals: #( 1 ).
+	self assert: selectedItems asArray equals: #( nil #b )
+]
+
+{ #category : #tests }
+SpToploListAdapterTest >> testSelectInTheWidgetAndInThePresenterInTheSameFrame [
+	"The widget and the presenter must not exchange their selections endlessly."
+
+	self buildListPresenter.
+	listPresenter adapter widgetSpace deferAndSettle: [
+		listPresenter adapter widget selecter selectOnlyIndex: 3.
+		listPresenter selectIndex: 2 ].
+	self assert: listPresenter selectedItem equals: #b.
+	self assert: listPresenter adapter widget selecter selectedIndexes equals: #( 2 )
+]

@@ -1,11 +1,28 @@
 "
-I'm a Spec adapter that corresponds to `SpAbstractListPresenter`.
+I am the superclass of the adapters that show a `SpAbstractListPresenter`, such as a list or a table, with a list of Toplo.
+
+I keep the items and the selection of the presenter and of the widget identical. The items only go from the presenter to the widget. The selection goes both ways, because the application and the user can both change it.
+
+## Implementation Notes
+
+Toplo does not change the items and the selection of a displayed list at once, but during the next layout. Until then, the selection of the widget is out of date. This is why I copy a selection, in both directions, through `SpToploAbstractListAdapter>>#whenListIsUpToDateDo:`. Otherwise, a selection made just after a change of the items would be lost.
+
+Each copy announces a new selection, which asks for a copy in the other direction. The variable `isTransferringSelection` stops this loop.
+
+## Variables
+
+### Instance variables
+
+- **isTransferringSelection** (`Boolean`): true while the presenter receives the selection of the widget. I then ignore the changes announced by the presenter, because the widget already has this selection. Without it, a selection made by the user and another one made by the application during the same event could replace each other endlessly.
 "
 Class {
 	#name : #SpToploAbstractListAdapter,
 	#superclass : #SpToploWidgetAdapter,
 	#traits : 'SpToploTWithContextMenu + SpToploTWithEmbeddedListItem + SpToploTWithSearch',
 	#classTraits : 'SpToploTWithContextMenu classTrait + SpToploTWithEmbeddedListItem classTrait + SpToploTWithSearch classTrait',
+	#instVars : [
+		'isTransferringSelection'
+	],
 	#category : #'Spec-Toplo-Adapters'
 }
 
@@ -44,6 +61,13 @@ SpToploAbstractListAdapter >> children [
 SpToploAbstractListAdapter >> elementAt: anInteger [ 
 	
 	^ widget dataAccessor at: anInteger
+]
+
+{ #category : #initialization }
+SpToploAbstractListAdapter >> initialize [
+
+	super initialize.
+	isTransferringSelection := false
 ]
 
 { #category : #testing }
@@ -106,11 +130,20 @@ SpToploAbstractListAdapter >> subscribeToWidget [
 	super subscribeToWidget.
 
 	self
-		subscribeToWidgetEvent: ToListPrimarySelectionChangedEvent do: [ :evt |
-			| selectedIndexes |
-			selectedIndexes := evt selectedIndexes asArray.
-			selectedIndexes = model selection selectedIndexes asArray ifFalse: [ model selection selectIndexes: selectedIndexes ] ];
+		subscribeToWidgetEvent: ToListPrimarySelectionChangedEvent do: [ self transferSelection ];
 		subscribeToWidgetEvent: ToListStrongSelectionEvent do: [ model doActivateAtIndex: model selection selectedIndex ]
+]
+
+{ #category : #'updating presenter' }
+SpToploAbstractListAdapter >> transferSelection [
+	"Give the selection of the widget to the presenter."
+
+	self whenListIsUpToDateDo: [
+		| selectedIndexes |
+		selectedIndexes := widget selecter selectedIndexes asArray.
+		selectedIndexes = model selection selectedIndexes asArray ifFalse: [
+			isTransferringSelection := true.
+			[ model selection selectIndexes: selectedIndexes ] ensure: [ isTransferringSelection := false ] ] ]
 ]
 
 { #category : #initialization }
@@ -135,17 +168,23 @@ SpToploAbstractListAdapter >> updateItems [
 
 { #category : #'updating widget' }
 SpToploAbstractListAdapter >> updateSelection [
+	"Give the selection of the presenter to the widget, unless the presenter is receiving it from the widget."
 
-	| selectedIndexes |
-	selectedIndexes := model selection selectedIndexes asArray.
-	selectedIndexes = widget selecter selectedIndexes asArray ifTrue: [
-		^ self ].
-	selectedIndexes ifEmpty: [ ^ widget selecter deselectAll ].
-	widget selecter selectOnlyIndexes: selectedIndexes
+	isTransferringSelection ifTrue: [ ^ self ].
+	self whenListIsUpToDateDo: [ widget selecter selectOnlyIndexes: model selection selectedIndexes asArray ]
 ]
 
 { #category : #'updating widget' }
 SpToploAbstractListAdapter >> updateSelectionMode [
 
 	widget selecter multiple: model isMultipleSelection
+]
+
+{ #category : #'updating widget' }
+SpToploAbstractListAdapter >> whenListIsUpToDateDo: aBlock [
+	"Toplo waits for the next layout to change the items and the selection of a displayed list. Evaluate aBlock after these changes, to not read or replace a selection that is out of date."
+
+	| list |
+	list := self searchListElement.
+	list isAttachedToSceneGraph ifTrue: [ list postponeAction: aBlock ] ifFalse: [ aBlock value ]
 ]

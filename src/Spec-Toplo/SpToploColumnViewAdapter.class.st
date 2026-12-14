@@ -128,12 +128,8 @@ SpToploColumnViewAdapter >> subscribeToPresenter [
 SpToploColumnViewAdapter >> subscribeToWidget [
 
 	self
-		subscribeToWidgetEvent: ToListPrimarySelectionChangedEvent
-		on: widget list
-		do: [ :event | model selection selectIndexes: widget list selecter selectedIndexes ];
-		subscribeToWidgetEvent: ToListStrongSelectionEvent
-		on: widget list
-		do: [ model doActivateAtIndex: model selection selectedIndex ]
+		subscribeToWidgetEvent: ToListPrimarySelectionChangedEvent on: widget list do: [ self transferSelection ];
+		subscribeToWidgetEvent: ToListStrongSelectionEvent on: widget list do: [ model doActivateAtIndex: model selection selectedIndex ]
 ]
 
 { #category : #enumerating }
