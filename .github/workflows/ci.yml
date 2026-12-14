@@ -33,7 +33,8 @@ jobs:
         with:
           smalltalk-image: ${{ matrix.smalltalk }}
       - name: Load in New Image and Run Tests
-        run: smalltalkci -s ${{ matrix.smalltalk }} .ci.ston
+        # Some tests open a window, so they need a virtual screen.
+        run: xvfb-run --auto-servernum smalltalkci -s ${{ matrix.smalltalk }} .ci.ston
         shell: bash
         timeout-minutes: 15
       # Packaging runs even when the tests fail so the image can be downloaded and debugged locally.
