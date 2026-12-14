@@ -166,6 +166,21 @@ SpToploTableAdapterTest >> testContextMenuWithDisabledAction [
 	self deny: contextMenu items first isEnabled
 ]
 
+{ #category : #tests }
+SpToploTableAdapterTest >> testSelectAfterChangingTheItemsInTheSameFrame [
+
+	tablePresenter := self buildThreeColumnTablePresenter.
+	tablePresenter open.
+	tablePresenter selectFirst.
+	self waitUntilUIRedrawed.
+	tablePresenter adapter widgetSpace deferAndSettle: [
+		tablePresenter
+			items: { 'second' };
+			selectFirst ].
+	self assert: tablePresenter selectedItem equals: 'second'.
+	self assert: tablePresenter adapter widget list selecter selectedIndexes equals: #( 1 )
+]
+
 { #category : #chooser }
 SpToploTableAdapterTest >> testTableColumnsNumber [
 
