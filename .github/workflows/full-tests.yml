@@ -9,7 +9,7 @@ jobs:
       fail-fast: false
       matrix:
         smalltalk: [ Pharo64-15 ]
-        os: [ macos-latest ]
+        os: [ ubuntu-latest ]
     runs-on: ${{ matrix.os }}
     name: ${{ matrix.smalltalk }} on ${{ matrix.os }}
     steps:
@@ -19,7 +19,8 @@ jobs:
         with:
           smalltalk-image: ${{ matrix.smalltalk }}
       - name: Load in New Image and Run Tests
-        run: smalltalkci -s ${{ matrix.smalltalk }} .SpecBackendTests.ston
+        # Some tests open a window, so they need a virtual screen.
+        run: xvfb-run --auto-servernum smalltalkci -s ${{ matrix.smalltalk }} .SpecBackendTests.ston
         shell: bash
         timeout-minutes: 15
       # Packaging runs even when the tests fail so the image can be downloaded and debugged locally.
