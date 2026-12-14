@@ -9,13 +9,12 @@ Class {
 
 { #category : #adding }
 SpToploPanedAdapter >> addChildElement: aBlElement with: aSpPanedConstraints [
-	"self halt. "
 
 	widget childrenCount = 1
 		ifTrue: [
-				| dividers |
-				widget addChild: aBlElement as: #firstPaned.
-				dividers := widget addDividers "dividers do: [ :d | d weight: layout positionOfSlider]" ]
+			widget addChild: aBlElement as: #firstPaned.
+			widget addDividers.
+			self updatePositionOfSlider ]
 		ifFalse: [ widget addChild: aBlElement as: #secondPaned ]
 ]
 
@@ -67,4 +66,20 @@ SpToploPanedAdapter >> remove: aPresenter [
 	
 	aBlElement parent = widget ifTrue: [
 		widget removeChild: aBlElement ]
+]
+
+{ #category : #'updating widget' }
+SpToploPanedAdapter >> updatePositionOfSlider [
+	"Place the divider where the layout asks for it: at a share of the pane if the position is less than 1, at a number of pixels otherwise."
+
+	| position divider |
+	position := layout positionOfSlider ifNil: [ ^ self ].
+	divider := widget dividers first.
+	position < 1 ifTrue: [
+		divider firstResizedElement constraintsDo: [ :constraints | constraints linear weight: position ].
+		divider secondResizedElement constraintsDo: [ :constraints | constraints linear weight: 1 - position ].
+		^ self ].
+	widget isHorizontal
+		ifTrue: [ divider firstResizedElement width: position ]
+		ifFalse: [ divider firstResizedElement height: position ]
 ]
