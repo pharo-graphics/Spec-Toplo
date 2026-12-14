@@ -7,6 +7,13 @@ Class {
 	#category : #'Spec-Toplo-Adapters'
 }
 
+{ #category : #activation }
+SpToploWindowLikeAdapter >> activate [
+	"widget toFront"
+
+	self flag: #'toImplement - seem to have missing stuff in BlOSWindowSDL2HostSpace'
+]
+
 { #category : #API }
 SpToploWindowLikeAdapter >> addPresenterIn: aBlSpace withSpecLayout: aSpExecutableLayout [
 
@@ -63,6 +70,42 @@ SpToploWindowLikeAdapter >> delete [
 	
 	widget close.
 	model application windowClosed: self
+]
+
+{ #category : #activation }
+SpToploWindowLikeAdapter >> isDisplayed [
+
+	^ widget isVisible
+]
+
+{ #category : #testing }
+SpToploWindowLikeAdapter >> isMaximized [
+
+	^ widget maximized
+]
+
+{ #category : #testing }
+SpToploWindowLikeAdapter >> isMinimized [
+
+	^ widget minimized
+]
+
+{ #category : #testing }
+SpToploWindowLikeAdapter >> isTopWindow [
+
+	^ widget isFocused
+]
+
+{ #category : #'window management' }
+SpToploWindowLikeAdapter >> maximize [
+
+	widget maximize
+]
+
+{ #category : #'window management' }
+SpToploWindowLikeAdapter >> minimize [
+
+	widget minimize
 ]
 
 { #category : #hook }
@@ -124,6 +167,18 @@ SpToploWindowLikeAdapter >> openWithDeferredAction: aBlockClosure [
 
 	self open.
 	self defer: aBlockClosure
+]
+
+{ #category : #'window management' }
+SpToploWindowLikeAdapter >> resize: aPoint [
+
+	widget extent: aPoint
+]
+
+{ #category : #'window management' }
+SpToploWindowLikeAdapter >> restore [
+
+	widget show
 ]
 
 { #category : #initialization }
@@ -220,4 +275,10 @@ SpToploWindowLikeAdapter >> updateVisible [
 SpToploWindowLikeAdapter >> widgetElement [
 
 	^ widget root
+]
+
+{ #category : #accessing }
+SpToploWindowLikeAdapter >> widgetSpace [
+
+	^ widget
 ]
