@@ -17,6 +17,66 @@ SpToploListAdapterTest >> buildListPresenter [
 	^ listPresenter
 ]
 
+{ #category : #'test - building' }
+SpToploListAdapterTest >> openListWith: aBlock [
+	"Open a list of #a, #b and #c configured by aBlock, in a window where all of them are visible."
+
+	listPresenter := SpListPresenter new items: { #a. #b. #c }.
+	aBlock value: listPresenter.
+	listPresenter application: application.
+	listPresenter asWindow
+		initialExtent: 400 @ 300;
+		open.
+	self waitUntilUIRedrawed
+]
+
+{ #category : #tests }
+SpToploListAdapterTest >> testDisplayBackgroundColor [
+
+	self openListWith: [ :list | list displayBackgroundColor: [ :item | item = #b ifTrue: [ Color yellow ] ] ].
+	self assert: (listPresenter adapter elementOf: #b) background equals: Color yellow asBlBackground.
+	self assert: (listPresenter adapter elementOf: #a) background isTransparent
+]
+
+{ #category : #tests }
+SpToploListAdapterTest >> testDisplayBold [
+
+	self openListWith: [ :list | list displayBold: [ :item | item = #b ] ].
+	self assertCollection: (listPresenter adapter textAttributesOf: #b) includesAll: { BlFontWeightAttribute bold }.
+	self denyCollection: (listPresenter adapter textAttributesOf: #a) includesAll: { BlFontWeightAttribute bold }
+]
+
+{ #category : #tests }
+SpToploListAdapterTest >> testDisplayColor [
+
+	self openListWith: [ :list | list displayColor: [ :item | item = #b ifTrue: [ Color red ] ] ].
+	self assertCollection: (listPresenter adapter textAttributesOf: #b) includesAll: { (BlTextForegroundAttribute paint: Color red) }.
+	self denyCollection: (listPresenter adapter textAttributesOf: #a) includesAll: { (BlTextForegroundAttribute paint: Color red) }
+]
+
+{ #category : #tests }
+SpToploListAdapterTest >> testDisplayItalic [
+
+	self openListWith: [ :list | list displayItalic: [ :item | item = #b ] ].
+	self assertCollection: (listPresenter adapter textAttributesOf: #b) includesAll: { BlFontEmphasisAttribute italic }.
+	self denyCollection: (listPresenter adapter textAttributesOf: #a) includesAll: { BlFontEmphasisAttribute italic }
+]
+
+{ #category : #tests }
+SpToploListAdapterTest >> testDisplayUnderlineAndStrikethrough [
+
+	self openListWith: [ :list |
+		list
+			displayUnderline: [ :item | item ~= #a ];
+			displayStrikethrough: [ :item | item = #c ] ].
+	self denyCollection: (listPresenter adapter textAttributesOf: #a) includesAll: { BlTextDecorationAttribute new underline }.
+	self assertCollection: (listPresenter adapter textAttributesOf: #b) includesAll: { BlTextDecorationAttribute new underline }.
+	self assertCollection: (listPresenter adapter textAttributesOf: #c) includesAll: { (BlTextDecorationAttribute new
+		 underline;
+		 lineThrough;
+		 yourself) }
+]
+
 { #category : #tests }
 SpToploListAdapterTest >> testProgrammaticSelectionNotifiesOnce [
 

@@ -4,6 +4,8 @@ I'm a Spec adapter for `SpListPresenter`.
 Class {
 	#name : #SpToploListAdapter,
 	#superclass : #SpToploAbstractListAdapter,
+	#traits : 'SpToploTWithDecoratedItems',
+	#classTraits : 'SpToploTWithDecoratedItems classTrait',
 	#category : #'Spec-Toplo-Adapters'
 }
 
@@ -17,10 +19,10 @@ SpToploListAdapter >> newItemElementFor: anItem [
 		               hMatchParent;
 		               yourself.
 
-	model hasIcons ifTrue: [
-		labeledIcon iconImage: (model iconFor: anItem) ].
+	model hasIcons ifTrue: [ labeledIcon iconImage: (model iconFor: anItem) ].
 
 	labeledIcon labelText: (model displayValueFor: anItem) asRopedText.
+	self decorate: labeledIcon for: anItem.
 
 	^ labeledIcon
 ]

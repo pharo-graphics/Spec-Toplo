@@ -35,6 +35,29 @@ SpToploTreeAdapterTest >> buildTreeTablePresenter [
 ]
 
 { #category : #tests }
+SpToploTreeAdapterTest >> testDisplayColorAndBold [
+
+	| rootA rootB |
+	treePresenter := SpTreePresenter new
+		                 roots: { #rootA. #rootB };
+		                 children: [ :item | #(  ) ];
+		                 displayColor: [ :item | item = #rootB ifTrue: [ Color red ] ];
+		                 displayBold: [ :item | item = #rootB ];
+		                 yourself.
+	treePresenter application: application.
+	treePresenter open.
+	self waitUntilUIRedrawed.
+	rootA := treePresenter adapter textAttributesOf: #rootA.
+	rootB := treePresenter adapter textAttributesOf: #rootB.
+	self denyCollection: rootA includesAny: {
+		(BlTextForegroundAttribute paint: Color red).
+		BlFontWeightAttribute bold }.
+	self assertCollection: rootB includesAll: {
+		(BlTextForegroundAttribute paint: Color red).
+		BlFontWeightAttribute bold }
+]
+
+{ #category : #tests }
 SpToploTreeAdapterTest >> testTreeCanBeBuiltInMultipleSelectionMode [
 
 	treePresenter := SpTreePresenter new
