@@ -101,7 +101,8 @@ SpToploMenuAdapterTest >> testMenuItemShortcut [
 
 	shortcutLabel := item endElement children first.
 	self assert: shortcutLabel isEnabled.
-	self assert: shortcutLabel text asString equals: '⌘P'
+	"The text depends on the operating system."
+	self assert: shortcutLabel text asString equals: (KMShortcutPrinter toString: $p meta asKeyCombination)
 ]
 
 { #category : #tests }
