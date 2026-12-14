@@ -24,6 +24,14 @@ SpToploLabelAdapter >> buildWidget [
 	^ ToLabel new
 ]
 
+{ #category : #testing }
+SpToploLabelAdapter >> canWrap [
+	"SpLinkPresenter has no wrapping in Spec yet. Remove this check once it has one."
+
+	self flag: #todo. "This should be removed as soon as Spec will support wrapping in the Link presenter."
+	^ model respondsTo: #isWrap
+]
+
 { #category : #accessing }
 SpToploLabelAdapter >> font [
 	
@@ -49,9 +57,8 @@ SpToploLabelAdapter >> subscribeToPresenter [
 
 	super subscribeToPresenter.
 
-	model
-		whenLabelChangedDo: [ self updateLabel ];
-		whenWrapChangedDo: [ self updateWrap ]
+	model whenLabelChangedDo: [ self updateLabel ].
+	self canWrap ifTrue: [ model whenWrapChangedDo: [ self updateWrap ] ]
 ]
 
 { #category : #initialization }
@@ -69,8 +76,7 @@ SpToploLabelAdapter >> updateAll [
 { #category : #'updating widget' }
 SpToploLabelAdapter >> updateBackgroundColor [
 
-	model displayBackgroundColor ifNotNil: [ :backgroundColorAction |
-		widget attributesBuilder background: backgroundColorAction value ]
+	model displayBackgroundColor ifNotNil: [ :block | (block cull: model label) ifNotNil: [ :color | widget attributesBuilder background: color ] ]
 ]
 
 { #category : #'updating widget' }
@@ -82,5 +88,5 @@ SpToploLabelAdapter >> updateLabel [
 { #category : #'updating widget' }
 SpToploLabelAdapter >> updateWrap [
 
-	widget wrap: model isWrap
+	self canWrap ifTrue: [ widget wrap: model isWrap ]
 ]
