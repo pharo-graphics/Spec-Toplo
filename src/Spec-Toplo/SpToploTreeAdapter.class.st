@@ -4,8 +4,8 @@ I'm a Spec adapter for `SpTreePresenter`.
 Class {
 	#name : #SpToploTreeAdapter,
 	#superclass : #SpToploWidgetAdapter,
-	#traits : 'SpToploTTreeHelper + SpToploTWithEmbeddedListItem + SpToploTWithSearch',
-	#classTraits : 'SpToploTTreeHelper classTrait + SpToploTWithEmbeddedListItem classTrait + SpToploTWithSearch classTrait',
+	#traits : 'SpToploTTreeHelper + SpToploTWithEmbeddedListItem + SpToploTWithSearch + SpToploTWithDecoratedItems',
+	#classTraits : 'SpToploTTreeHelper classTrait + SpToploTWithEmbeddedListItem classTrait + SpToploTWithSearch classTrait + SpToploTWithDecoratedItems classTrait',
 	#category : #'Spec-Toplo-Adapters'
 }
 
@@ -86,15 +86,8 @@ SpToploTreeAdapter >> newItemElementFor: item [
 		               hMatchParent;
 		               yourself.
 	labeledIcon labelText: (model display cull: item) asRopedText.
-	model displayIcon ifNotNil: [
-		labeledIcon iconImage: (model displayIcon cull: item) ].
-
-	model displayColor ifNotNil: [ :block |
-			(block cull: item) ifNotNil: [ :aColor |
-				labeledIcon addTokenNamed: #'color-text' withValue: aColor ] ].
-
-	model displayItalic ifNotNil: [ :block |
-		(block cull: item) ifTrue: [ labeledIcon label italic ] ].
+	model displayIcon ifNotNil: [ labeledIcon iconImage: (model displayIcon cull: item) ].
+	self decorate: labeledIcon for: item.
 
 	^ labeledIcon
 ]

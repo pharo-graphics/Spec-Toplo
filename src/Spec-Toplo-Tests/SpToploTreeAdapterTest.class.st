@@ -35,6 +35,29 @@ SpToploTreeAdapterTest >> buildTreeTablePresenter [
 ]
 
 { #category : #tests }
+SpToploTreeAdapterTest >> testDisplayColorAndBold [
+
+	| rootA rootB |
+	treePresenter := SpTreePresenter new
+		                 roots: { #rootA. #rootB };
+		                 children: [ :item | #(  ) ];
+		                 displayColor: [ :item | item = #rootB ifTrue: [ Color red ] ];
+		                 displayBold: [ :item | item = #rootB ];
+		                 yourself.
+	treePresenter application: application.
+	treePresenter open.
+	self waitUntilUIRedrawed.
+	rootA := self textAttributesOf: #rootA.
+	rootB := self textAttributesOf: #rootB.
+	self denyCollection: rootA includesAny: {
+		(BlTextForegroundAttribute paint: Color red).
+		BlFontWeightAttribute bold }.
+	self assertCollection: rootB includesAll: {
+		(BlTextForegroundAttribute paint: Color red).
+		BlFontWeightAttribute bold }
+]
+
+{ #category : #tests }
 SpToploTreeAdapterTest >> testTreeCanBeBuiltInMultipleSelectionMode [
 
 	treePresenter := SpTreePresenter new
@@ -88,4 +111,12 @@ SpToploTreeAdapterTest >> testTreeTableSelectionUpdateReplacesPreviousIndexes [
 		assert:
 		treeTablePresenter adapter treeWidget selecter selectedIndexes
 		equals: #( 1 )
+]
+
+{ #category : #accessing }
+SpToploTreeAdapterTest >> textAttributesOf: anItem [
+
+	| node |
+	node := treePresenter adapter widget nodes detect: [ :each | each holder dataItem = anItem ].
+	^ node children first label text attributesAt: 1
 ]
