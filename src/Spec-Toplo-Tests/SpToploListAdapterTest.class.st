@@ -17,13 +17,6 @@ SpToploListAdapterTest >> buildListPresenter [
 	^ listPresenter
 ]
 
-{ #category : #accessing }
-SpToploListAdapterTest >> elementOf: anItem [
-	"Answer the element that shows anItem."
-
-	^ (listPresenter adapter widget nodes detect: [ :node | node holder dataItem = anItem ]) children first
-]
-
 { #category : #'test - building' }
 SpToploListAdapterTest >> openListWith: aBlock [
 	"Open a list of #a, #b and #c configured by aBlock, in a window where all of them are visible."
@@ -41,32 +34,32 @@ SpToploListAdapterTest >> openListWith: aBlock [
 SpToploListAdapterTest >> testDisplayBackgroundColor [
 
 	self openListWith: [ :list | list displayBackgroundColor: [ :item | item = #b ifTrue: [ Color yellow ] ] ].
-	self assert: (self elementOf: #b) background equals: Color yellow asBlBackground.
-	self assert: (self elementOf: #a) background isTransparent
+	self assert: (listPresenter adapter elementOf: #b) background equals: Color yellow asBlBackground.
+	self assert: (listPresenter adapter elementOf: #a) background isTransparent
 ]
 
 { #category : #tests }
 SpToploListAdapterTest >> testDisplayBold [
 
 	self openListWith: [ :list | list displayBold: [ :item | item = #b ] ].
-	self assertCollection: (self textAttributesOf: #b) includesAll: { BlFontWeightAttribute bold }.
-	self denyCollection: (self textAttributesOf: #a) includesAll: { BlFontWeightAttribute bold }
+	self assertCollection: (listPresenter adapter textAttributesOf: #b) includesAll: { BlFontWeightAttribute bold }.
+	self denyCollection: (listPresenter adapter textAttributesOf: #a) includesAll: { BlFontWeightAttribute bold }
 ]
 
 { #category : #tests }
 SpToploListAdapterTest >> testDisplayColor [
 
 	self openListWith: [ :list | list displayColor: [ :item | item = #b ifTrue: [ Color red ] ] ].
-	self assertCollection: (self textAttributesOf: #b) includesAll: { (BlTextForegroundAttribute paint: Color red) }.
-	self denyCollection: (self textAttributesOf: #a) includesAll: { (BlTextForegroundAttribute paint: Color red) }
+	self assertCollection: (listPresenter adapter textAttributesOf: #b) includesAll: { (BlTextForegroundAttribute paint: Color red) }.
+	self denyCollection: (listPresenter adapter textAttributesOf: #a) includesAll: { (BlTextForegroundAttribute paint: Color red) }
 ]
 
 { #category : #tests }
 SpToploListAdapterTest >> testDisplayItalic [
 
 	self openListWith: [ :list | list displayItalic: [ :item | item = #b ] ].
-	self assertCollection: (self textAttributesOf: #b) includesAll: { BlFontEmphasisAttribute italic }.
-	self denyCollection: (self textAttributesOf: #a) includesAll: { BlFontEmphasisAttribute italic }
+	self assertCollection: (listPresenter adapter textAttributesOf: #b) includesAll: { BlFontEmphasisAttribute italic }.
+	self denyCollection: (listPresenter adapter textAttributesOf: #a) includesAll: { BlFontEmphasisAttribute italic }
 ]
 
 { #category : #tests }
@@ -76,9 +69,9 @@ SpToploListAdapterTest >> testDisplayUnderlineAndStrikethrough [
 		list
 			displayUnderline: [ :item | item ~= #a ];
 			displayStrikethrough: [ :item | item = #c ] ].
-	self denyCollection: (self textAttributesOf: #a) includesAll: { BlTextDecorationAttribute new underline }.
-	self assertCollection: (self textAttributesOf: #b) includesAll: { BlTextDecorationAttribute new underline }.
-	self assertCollection: (self textAttributesOf: #c) includesAll: { (BlTextDecorationAttribute new
+	self denyCollection: (listPresenter adapter textAttributesOf: #a) includesAll: { BlTextDecorationAttribute new underline }.
+	self assertCollection: (listPresenter adapter textAttributesOf: #b) includesAll: { BlTextDecorationAttribute new underline }.
+	self assertCollection: (listPresenter adapter textAttributesOf: #c) includesAll: { (BlTextDecorationAttribute new
 		 underline;
 		 lineThrough;
 		 yourself) }
@@ -98,10 +91,4 @@ SpToploListAdapterTest >> testProgrammaticSelectionNotifiesOnce [
 		assert: listPresenter adapter widget selecter selectedIndexes
 		equals: #( 2 ).
 	self assert: changes equals: 1
-]
-
-{ #category : #accessing }
-SpToploListAdapterTest >> textAttributesOf: anItem [
-
-	^ (self elementOf: anItem) label text attributesAt: 1
 ]

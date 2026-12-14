@@ -17,6 +17,20 @@ SpToploTWithDecoratedItems >> decorate: aLabeledIcon for: anItem [
 	self underlineOrStrikeThrough: aLabeledIcon for: anItem
 ]
 
+{ #category : #testing }
+SpToploTWithDecoratedItems >> elementOf: anItem [
+	"Answer the element that shows anItem, which must be visible."
+
+	^ (self widget nodes detect: [ :node | node holder dataItem = anItem ]) children first
+]
+
+{ #category : #testing }
+SpToploTWithDecoratedItems >> textAttributesOf: anItem [
+	"Answer the attributes of the text that shows anItem, which must be visible."
+
+	^ (self elementOf: anItem) label text attributesAt: 1
+]
+
 { #category : #'updating widget' }
 SpToploTWithDecoratedItems >> underlineOrStrikeThrough: aLabeledIcon for: anItem [
 	"A text has only one decoration attribute, so the two lines are set together."

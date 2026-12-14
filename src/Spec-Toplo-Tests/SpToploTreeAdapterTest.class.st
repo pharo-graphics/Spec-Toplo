@@ -47,8 +47,8 @@ SpToploTreeAdapterTest >> testDisplayColorAndBold [
 	treePresenter application: application.
 	treePresenter open.
 	self waitUntilUIRedrawed.
-	rootA := self textAttributesOf: #rootA.
-	rootB := self textAttributesOf: #rootB.
+	rootA := treePresenter adapter textAttributesOf: #rootA.
+	rootB := treePresenter adapter textAttributesOf: #rootB.
 	self denyCollection: rootA includesAny: {
 		(BlTextForegroundAttribute paint: Color red).
 		BlFontWeightAttribute bold }.
@@ -111,12 +111,4 @@ SpToploTreeAdapterTest >> testTreeTableSelectionUpdateReplacesPreviousIndexes [
 		assert:
 		treeTablePresenter adapter treeWidget selecter selectedIndexes
 		equals: #( 1 )
-]
-
-{ #category : #accessing }
-SpToploTreeAdapterTest >> textAttributesOf: anItem [
-
-	| node |
-	node := treePresenter adapter widget nodes detect: [ :each | each holder dataItem = anItem ].
-	^ node children first label text attributesAt: 1
 ]
