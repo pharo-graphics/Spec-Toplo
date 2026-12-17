@@ -25,6 +25,13 @@ SpToploTWithDecoratedItems >> elementOf: anItem [
 ]
 
 { #category : #testing }
+SpToploTWithDecoratedItems >> firstRowNode [
+	"Answer the node of the first visible row."
+
+	^ self widget nodes first
+]
+
+{ #category : #testing }
 SpToploTWithDecoratedItems >> textAttributesOf: anItem [
 	"Answer the attributes of the text that shows anItem, which must be visible."
 

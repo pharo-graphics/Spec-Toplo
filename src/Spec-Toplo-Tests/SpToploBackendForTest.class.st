@@ -71,6 +71,13 @@ SpToploBackendForTest >> assertList: anAdapter displayItems: aCollection [
 	self assert: tableRowContents third = aCollection third.
 ]
 
+{ #category : #accessing }
+SpToploBackendForTest >> boundsOf: anAdapter [
+	"The bounds of an element are in its window, so the position of the window is added to compare them with those of the window."
+
+	^ anAdapter widgetElement boundsInSpace asRectangle translateBy: anAdapter widgetSpace position
+]
+
 { #category : #simulating }
 SpToploBackendForTest >> clickFirstRowAndColumn: aSpToploListAdapter [
 
@@ -164,6 +171,37 @@ SpToploBackendForTest >> runTest: aBlock [
 SpToploBackendForTest >> runTestWithApplication: aBlock [
 
 	self runTest: [ aBlock value: app ]
+]
+
+{ #category : #accessing }
+SpToploBackendForTest >> stylesInFirstRowOf: anAdapter [
+
+	| labels |
+	labels := anAdapter firstRowNode allChildrenBreadthFirstSelect: [ :each | each isKindOf: ToLabel ].
+	^ self stylesOf: labels first text
+]
+
+{ #category : #private }
+SpToploBackendForTest >> stylesOf: aText [
+
+	| attributes styles |
+	attributes := aText attributesAt: 1.
+	styles := Set new.
+	(attributes includes: BlFontWeightAttribute bold) ifTrue: [ styles add: #bold ].
+	(attributes includes: BlFontEmphasisAttribute italic) ifTrue: [ styles add: #italic ].
+	attributes
+		select: [ :each | each isKindOf: BlTextDecorationAttribute ]
+		thenDo: [ :each |
+			each decoration type typesDo: [ :type |
+				type = BlTextDecorationType underline ifTrue: [ styles add: #underline ].
+				type = BlTextDecorationType lineThrough ifTrue: [ styles add: #strikethrough ] ] ].
+	^ styles
+]
+
+{ #category : #accessing }
+SpToploBackendForTest >> stylesShownByLabel: anAdapter [
+
+	^ self stylesOf: anAdapter widget text
 ]
 
 { #category : #testing }
