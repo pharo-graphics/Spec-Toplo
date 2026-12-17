@@ -38,8 +38,9 @@ SpToploMessageElement >> close [
 
 { #category : #initialization }
 SpToploMessageElement >> displayDuration [
+	"A long text takes more time to read."
 
-	^ 5 seconds
+	^ (2 + (self text size / 50)) seconds
 ]
 
 { #category : #initialization }
