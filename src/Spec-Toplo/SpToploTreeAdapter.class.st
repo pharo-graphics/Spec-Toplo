@@ -115,10 +115,8 @@ SpToploTreeAdapter >> subscribeToWidget [
 	super subscribeToWidget.
 
 	self
-		subscribeToWidgetEvent: ToListPrimarySelectionChangedEvent
-			do: [ :evt | self transferSelectionChange: evt ];
-		subscribeToWidgetEvent: ToListStrongSelectionEvent
-			do: [ :evt | self transferStrongSelection: evt ]
+		subscribeToWidgetEvent: ToListPrimarySelectionChangedEvent do: [ self transferSelection ];
+		subscribeToWidgetEvent: ToListStrongSelectionEvent do: [ :evt | self transferStrongSelection: evt ]
 ]
 
 { #category : #initialization }
@@ -150,16 +148,6 @@ SpToploTreeAdapter >> updateRoots [
 	widget dataAccessor
 		removeAll;
 		addAll: model roots
-]
-
-{ #category : #selection }
-SpToploTreeAdapter >> updateSelection [
-
-	suspendUpdateSelection ifTrue: [ ^ self ].
-
-	self suspendUpdateSelectionDuring: [
-			widget selecter deselectAll.
-			model selection selectedPaths do: [ :each | self selectPath: each ] ]
 ]
 
 { #category : #'updating widget' }
