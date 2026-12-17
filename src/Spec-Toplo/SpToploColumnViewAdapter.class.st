@@ -4,6 +4,8 @@ The `activatedList` keep a trace of the selected index to correctly deactivate t
 Class {
 	#name : #SpToploColumnViewAdapter,
 	#superclass : #SpToploAbstractListAdapter,
+	#traits : 'SpToploTWithDecoratedText',
+	#classTraits : 'SpToploTWithDecoratedText classTrait',
 	#instVars : [
 		'additionnalActivationBlocks',
 		'additionnalDeactivationBlocks',
@@ -71,6 +73,13 @@ SpToploColumnViewAdapter >> buildWidget [
 SpToploColumnViewAdapter >> columns [
 
 	^ widget columns
+]
+
+{ #category : #testing }
+SpToploColumnViewAdapter >> firstLabelOf: anItem [
+	"Answer the first label in the row that shows anItem, which must be visible."
+
+	^ ((widget list nodes detect: [ :node | node holder dataItem = anItem ]) allChildrenBreadthFirstSelect: [ :element | element isKindOf: ToLabel ]) first
 ]
 
 { #category : #accessing }
@@ -253,21 +262,10 @@ SpToploColumnViewAdapter >> visitStringColumn: aSpTableColumn [
 	| column |
 	column := self buildGenericToTableColumnFrom: aSpTableColumn.
 	column cellBuilder: [ :element :dataItem :holder |
-		| label skin |
-		aSpTableColumn evaluation
-			ifNil: [ label := ToLabel text: dataItem asString ]
-			ifNotNil: [ :evalBlock |
-				label := ToLabel text: (evalBlock value: holder dataItem) ].
-		skin := SpToploTableColumnSkin new.
-		label defaultSkin: skin.
-		aSpTableColumn displayColor ifNotNil: [ :displayColorBlock |
-			skin foreground: (displayColorBlock value: holder dataItem) ].
-		aSpTableColumn displayItalic ifNotNil: [ :displayItalicBlock |
-			(displayItalicBlock value: holder dataItem) ifTrue: [
-				skin italic: true ] ].
-		aSpTableColumn displayBold ifNotNil: [ :displayBoldBlock |
-			(displayBoldBlock value: holder dataItem) ifTrue: [
-				skin bold: true ] ].
+		| label |
+		aSpTableColumn evaluation ifNil: [ label := ToLabel text: dataItem asString ] ifNotNil: [ :evalBlock | label := ToLabel text: (evalBlock value: holder dataItem) ].
+		self decorateText: label as: aSpTableColumn for: holder dataItem.
+		aSpTableColumn displayBackgroundColor ifNotNil: [ :block | (block cull: holder dataItem) ifNotNil: [ :color | element background: color ] ].
 		element addChild: label ].
 	^ column
 ]
