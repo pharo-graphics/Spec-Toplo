@@ -66,6 +66,22 @@ SpToploTableAdapterTest >> dataSourceOfChooserList: aChooserList [
 	^ (((aChooserList listPresenter adapter widget childWithId: #singleChild) childAt: 1) childAt: 2) dataSource
 ]
 
+{ #category : #'test - building' }
+SpToploTableAdapterTest >> openTableWithColumn: aBlock [
+	"Open a table of #a, #b and #c with one column configured by aBlock."
+
+	| column |
+	column := SpStringTableColumn title: 'Name' evaluated: [ :item | item asString ].
+	aBlock value: column.
+	tablePresenter := SpTablePresenter new
+		                  items: { #a. #b. #c };
+		                  addColumn: column;
+		                  yourself.
+	tablePresenter application: application.
+	tablePresenter open.
+	self waitUntilUIRedrawed
+]
+
 { #category : #chooser }
 SpToploTableAdapterTest >> testChooserSelectAll [
 
@@ -164,6 +180,46 @@ SpToploTableAdapterTest >> testContextMenuWithDisabledAction [
 
 	self assert: contextMenu items size equals: 1.
 	self deny: contextMenu items first isEnabled
+]
+
+{ #category : #tests }
+SpToploTableAdapterTest >> testDisplayBackgroundColorOfAColumn [
+
+	self openTableWithColumn: [ :column | column displayBackgroundColor: [ :item | item = #b ifTrue: [ Color yellow ] ] ].
+	self assert: (tablePresenter adapter firstLabelOf: #b) parent background equals: Color yellow asBlBackground.
+	self assert: (tablePresenter adapter firstLabelOf: #a) parent background isTransparent
+]
+
+{ #category : #tests }
+SpToploTableAdapterTest >> testDisplayColorAndBoldOfAColumn [
+
+	| styles |
+	styles := {
+		          (BlTextForegroundAttribute paint: Color red).
+		          BlFontWeightAttribute bold.
+		          BlFontEmphasisAttribute italic }.
+	self openTableWithColumn: [ :column |
+		column
+			displayColor: [ :item | item = #b ifTrue: [ Color red ] ];
+			displayBold: [ :item | item = #b ];
+			displayItalic: [ :item | item = #b ] ].
+	self assertCollection: ((tablePresenter adapter firstLabelOf: #b) text attributesAt: 1) includesAll: styles.
+	self denyCollection: ((tablePresenter adapter firstLabelOf: #a) text attributesAt: 1) includesAny: styles
+]
+
+{ #category : #tests }
+SpToploTableAdapterTest >> testDisplayUnderlineAndStrikethroughOfAColumn [
+
+	self openTableWithColumn: [ :column |
+		column
+			displayUnderline: [ :item | item ~= #a ];
+			displayStrikethrough: [ :item | item = #c ] ].
+	self denyCollection: ((tablePresenter adapter firstLabelOf: #a) text attributesAt: 1) includesAll: { BlTextDecorationAttribute new underline }.
+	self assertCollection: ((tablePresenter adapter firstLabelOf: #b) text attributesAt: 1) includesAll: { BlTextDecorationAttribute new underline }.
+	self assertCollection: ((tablePresenter adapter firstLabelOf: #c) text attributesAt: 1) includesAll: { (BlTextDecorationAttribute new
+		 underline;
+		 lineThrough;
+		 yourself) }
 ]
 
 { #category : #tests }
