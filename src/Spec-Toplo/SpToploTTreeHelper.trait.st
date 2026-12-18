@@ -45,31 +45,41 @@ SpToploTTreeHelper >> suspendUpdateSelectionDuring: aBlock [
 	aBlock ensure: [ suspendUpdateSelection := false ]
 ]
 
-{ #category : #initialization }
-SpToploTTreeHelper >> transferSelectionChange: evt [
+{ #category : #'updating presenter' }
+SpToploTTreeHelper >> transferSelection [
+	"Give the selection of the widget to the presenter, unless the widget is receiving it from the presenter."
 
-	| currentPaths selectedIndexes currentIndex |
-	"Ignore the selection changes made by the adapter itself while updating the widget from the presenter"
 	suspendUpdateSelection ifTrue: [ ^ self ].
-	self suspendUpdateSelectionDuring: [
-			evt selectedIndexes ifEmpty: [ "The user unselect everything"
-					self model selection selectPaths: {  }.
-					^ self ].
-			selectedIndexes := evt selectedIndexes asArray.
-
-			selectedIndexes last > evt currentTarget dataSource size ifTrue: [ ^ self flag: #'might be a bug' ].
-			"Toplo keeps the selected indexes sorted. As Morphic fast tables do, put the last selected index first"
-			currentIndex := evt currentTarget selecter currentIndex.
-			(selectedIndexes includes: currentIndex) ifTrue: [
-				selectedIndexes := (selectedIndexes copyWithout: currentIndex) copyWithFirst: currentIndex ].
-			currentPaths := selectedIndexes collect: [ :each | (evt currentTarget dataSource pathOfIndex: each) asArray ].
-			currentPaths = self model selection selectedPaths ifTrue: [ ^ self ].
-
-			self model selection selectPaths: currentPaths ]
+	self whenTreeIsUpToDateDo: [
+		| selecter selectedIndexes selectedPaths |
+		selecter := self treeWidget selecter.
+		selectedIndexes := selecter selectedIndexes asArray.
+		"Toplo keeps the selected indexes sorted. As Morphic fast tables do, put the last selected index first"
+		(selectedIndexes includes: selecter currentIndex) ifTrue: [ selectedIndexes := (selectedIndexes copyWithout: selecter currentIndex) copyWithFirst: selecter currentIndex ].
+		selectedPaths := selectedIndexes collect: [ :each | (self treeWidget dataSource pathOfIndex: each) asArray ].
+		selectedPaths = self model selection selectedPaths ifFalse: [ self suspendUpdateSelectionDuring: [ self model selection selectPaths: selectedPaths ] ] ]
 ]
 
 { #category : #initialization }
 SpToploTTreeHelper >> treeWidget [
 
 	^ self shouldBeImplemented
+]
+
+{ #category : #'updating widget' }
+SpToploTTreeHelper >> updateSelection [
+	"Give the selection of the presenter to the widget, unless the presenter is receiving it from the widget."
+
+	suspendUpdateSelection ifTrue: [ ^ self ].
+	self whenTreeIsUpToDateDo: [
+		self suspendUpdateSelectionDuring: [
+			self treeWidget selecter deselectAll.
+			self model selection selectedPaths do: [ :each | self selectPath: each ] ] ]
+]
+
+{ #category : #'updating widget' }
+SpToploTTreeHelper >> whenTreeIsUpToDateDo: aBlock [
+	"Toplo waits for the next layout to change the items and the selection of a displayed tree. Evaluate aBlock after these changes, to not read or replace a selection that is out of date."
+
+	self treeWidget isAttachedToSceneGraph ifTrue: [ self treeWidget postponeAction: aBlock ] ifFalse: [ aBlock value ]
 ]

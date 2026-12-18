@@ -31,6 +31,18 @@ SpToploListAdapterTest >> openListWith: aBlock [
 ]
 
 { #category : #tests }
+SpToploListAdapterTest >> testChangeTheHeaderTitleOfAnOpenList [
+
+	self buildListPresenter.
+	listPresenter headerTitle: 'Title'.
+	self waitUntilUIRedrawed.
+	self assert: listPresenter adapter headerLabel text asString equals: 'Title'.
+	listPresenter headerTitle: 'Other'.
+	self waitUntilUIRedrawed.
+	self assert: listPresenter adapter headerLabel text asString equals: 'Other'
+]
+
+{ #category : #tests }
 SpToploListAdapterTest >> testDisplayBackgroundColor [
 
 	self openListWith: [ :list | list displayBackgroundColor: [ :item | item = #b ifTrue: [ Color yellow ] ] ].
@@ -75,6 +87,30 @@ SpToploListAdapterTest >> testDisplayUnderlineAndStrikethrough [
 		 underline;
 		 lineThrough;
 		 yourself) }
+]
+
+{ #category : #tests }
+SpToploListAdapterTest >> testHeaderTitleIsAboveTheItems [
+
+	listPresenter := SpListPresenter new
+		                 items: { #a. #b. #c };
+		                 headerTitle: 'Title';
+		                 yourself.
+	listPresenter application: application.
+	listPresenter open.
+	self waitUntilUIRedrawed.
+	self assert: listPresenter adapter headerLabel boundsInSpace bottom <= listPresenter adapter widget nodes first boundsInSpace top
+]
+
+{ #category : #tests }
+SpToploListAdapterTest >> testHideHeaderTitle [
+
+	self buildListPresenter.
+	listPresenter headerTitle: 'Title'.
+	self waitUntilUIRedrawed.
+	listPresenter hideHeaderTitle.
+	self waitUntilUIRedrawed.
+	self assert: listPresenter adapter headerLabel isNil
 ]
 
 { #category : #tests }

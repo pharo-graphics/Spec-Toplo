@@ -107,6 +107,56 @@ SpToploPanedAdapterTest >> testPositionOfSliderOfAVerticalLayout [
 ]
 
 { #category : #tests }
+SpToploPanedAdapterTest >> testReplaceFirstKeepsThePlaceAndTheSize [
+
+	| presenter left right replacement |
+	presenter := SpPresenter newApplication: application.
+	left := presenter newLabel.
+	right := presenter newLabel.
+	replacement := presenter newLabel.
+	presenter layout: (SpPanedLayout newLeftToRight
+		 positionOfSlider: 30 percent;
+		 add: left;
+		 add: right;
+		 yourself).
+	presenter open.
+	self waitUntilUIRedrawed.
+	presenter adapter widgetSpace deferAndSettle: [ presenter layout replaceFirst: replacement ].
+	self assert: presenter adapter children asArray equals: {
+		replacement adapter widget.
+		right adapter widget }.
+	self assert: presenter adapter widget dividers size equals: 1.
+	self assert: (replacement adapter widget width closeTo: presenter adapter widget width * 0.3 precision: 1).
+	self assert: right adapter widget position x >= replacement adapter widget width
+]
+
+{ #category : #tests }
+SpToploPanedAdapterTest >> testReplaceSecondKeepsTheSizeChosenByTheUser [
+
+	| presenter left right replacement divider |
+	presenter := SpPresenter newApplication: application.
+	left := presenter newLabel.
+	right := presenter newLabel.
+	replacement := presenter newLabel.
+	presenter layout: (SpPanedLayout newLeftToRight
+		 add: left;
+		 add: right;
+		 yourself).
+	presenter open.
+	self waitUntilUIRedrawed.
+	divider := presenter adapter widget dividers first.
+	divider eventSimulator dragBy: 60 @ 0.
+	self waitUntilUIRedrawed.
+	self assert: left adapter widget width > right adapter widget width.
+	presenter adapter widgetSpace deferAndSettle: [ presenter layout replaceSecond: replacement ].
+	self assert: presenter adapter children asArray equals: {
+		left adapter widget.
+		replacement adapter widget }.
+	self assert: (replacement adapter widget width closeTo: presenter adapter widget width - left adapter widget width precision: 1).
+	self assert: left adapter widget width > replacement adapter widget width
+]
+
+{ #category : #tests }
 SpToploPanedAdapterTest >> testVerticalPanedContainsBothChildrenAndDivider [
 
 	| presenter top bottom widget |

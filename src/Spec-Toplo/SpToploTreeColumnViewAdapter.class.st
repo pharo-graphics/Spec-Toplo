@@ -80,12 +80,8 @@ SpToploTreeColumnViewAdapter >> subscribeToPresenter [
 SpToploTreeColumnViewAdapter >> subscribeToWidget [
 
 	self
-		subscribeToWidgetEvent: ToListPrimarySelectionChangedEvent
-			on: widget list
-			do: [ :event | self transferSelectionChange: event ];
-		subscribeToWidgetEvent: ToListStrongSelectionEvent
-			on: widget list
-			do: [ :event | self transferStrongSelection: event ]
+		subscribeToWidgetEvent: ToListPrimarySelectionChangedEvent on: widget list do: [ self transferSelection ];
+		subscribeToWidgetEvent: ToListStrongSelectionEvent on: widget list do: [ :event | self transferStrongSelection: event ]
 ]
 
 { #category : #initialization }
@@ -106,18 +102,6 @@ SpToploTreeColumnViewAdapter >> updateItems [
 	widget dataAccessor
 		removeAll;
 		addAll: model roots
-]
-
-{ #category : #'updating widget' }
-SpToploTreeColumnViewAdapter >> updateSelection [
-
-	suspendUpdateSelection ifTrue: [ ^ self ].
-
-	self suspendUpdateSelectionDuring: [
-			model selection selectedPaths ifEmpty: [ ^ widget selecter deselectAll ].
-
-			widget selecter deselectAll.
-			model selection selectedPaths do: [ :each | self selectPath: each ] ]
 ]
 
 { #category : #'updating widget' }

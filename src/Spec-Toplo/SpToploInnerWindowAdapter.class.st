@@ -57,6 +57,13 @@ SpToploInnerWindowAdapter >> updateMenu [
 
 ]
 
+{ #category : #'updating widget' }
+SpToploInnerWindowAdapter >> updateResizable [
+	"A ToInnerWindow can always be resized."
+
+	
+]
+
 { #category : #'widget creation' }
 SpToploInnerWindowAdapter >> updateStatusBar [
 

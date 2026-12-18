@@ -4,8 +4,8 @@ I'm a Spec adapter for `SpLabelPresenter`.
 Class {
 	#name : #SpToploLabelAdapter,
 	#superclass : #SpToploWidgetAdapter,
-	#traits : 'SpToploTWithContextMenu',
-	#classTraits : 'SpToploTWithContextMenu classTrait',
+	#traits : 'SpToploTWithContextMenu + SpToploTWithDecoratedText',
+	#classTraits : 'SpToploTWithContextMenu classTrait + SpToploTWithDecoratedText classTrait',
 	#category : #'Spec-Toplo-Adapters'
 }
 
@@ -54,6 +54,12 @@ SpToploLabelAdapter >> subscribeToPresenter [
 		whenWrapChangedDo: [ self updateWrap ]
 ]
 
+{ #category : #testing }
+SpToploLabelAdapter >> textAttributes [
+
+	^ widget text attributesAt: 1
+]
+
 { #category : #initialization }
 SpToploLabelAdapter >> updateAll [
 
@@ -62,21 +68,23 @@ SpToploLabelAdapter >> updateAll [
 	self
 		updateLabel;
 		updateWrap;
-		updateMenu;
-		updateBackgroundColor
+		updateMenu
 ]
 
 { #category : #'updating widget' }
 SpToploLabelAdapter >> updateBackgroundColor [
 
-	model displayBackgroundColor ifNotNil: [ :backgroundColorAction |
-		widget attributesBuilder background: backgroundColorAction value ]
+	model displayBackgroundColor ifNotNil: [ :block | widget attributesBuilder background: ((block cull: model label) ifNil: [ Color transparent ]) ]
 ]
 
 { #category : #'updating widget' }
 SpToploLabelAdapter >> updateLabel [
+	"The styles can depend on the label."
 
-	widget text: model label
+	widget text: model label.
+	self
+		decorateText: widget as: model for: model label;
+		updateBackgroundColor
 ]
 
 { #category : #'updating widget' }

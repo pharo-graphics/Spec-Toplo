@@ -9,9 +9,8 @@ Class {
 
 { #category : #activation }
 SpToploWindowLikeAdapter >> activate [
-	"widget toFront"
 
-	self flag: #'toImplement - seem to have missing stuff in BlOSWindowSDL2HostSpace'
+	widget toFront
 ]
 
 { #category : #API }
@@ -25,6 +24,18 @@ SpToploWindowLikeAdapter >> addPresenterIn: aBlSpace withSpecLayout: aSpExecutab
 		updateToolbar;
 		updateContentWithSpecLayout: aSpExecutableLayout;
 		updateStatusBar
+]
+
+{ #category : #'window management' }
+SpToploWindowLikeAdapter >> beep [
+	"Bloc cannot play a sound, so make the window flash, as Morphic does."
+
+	widget root
+		opacity: 0.3;
+		addAnimation: (BlOpacityAnimation new
+			 opacity: 1;
+			 duration: 150 milliSeconds;
+			 yourself)
 ]
 
 { #category : #factory }
@@ -108,6 +119,12 @@ SpToploWindowLikeAdapter >> minimize [
 	widget minimize
 ]
 
+{ #category : #'window management' }
+SpToploWindowLikeAdapter >> moveTo: aPoint [
+
+	widget position: aPoint
+]
+
 { #category : #hook }
 SpToploWindowLikeAdapter >> newRootElement [
 
@@ -169,6 +186,12 @@ SpToploWindowLikeAdapter >> openWithDeferredAction: aBlockClosure [
 	self defer: aBlockClosure
 ]
 
+{ #category : #API }
+SpToploWindowLikeAdapter >> rebuildWithSpecLayout: aSpecLayout [
+
+	self updateContentWithSpecLayout: aSpecLayout
+]
+
 { #category : #'window management' }
 SpToploWindowLikeAdapter >> resize: aPoint [
 
@@ -181,6 +204,12 @@ SpToploWindowLikeAdapter >> restore [
 	widget show
 ]
 
+{ #category : #accessing }
+SpToploWindowLikeAdapter >> size [
+
+	^ widget extent
+]
+
 { #category : #initialization }
 SpToploWindowLikeAdapter >> subscribeToPresenter [
 
@@ -188,8 +217,8 @@ SpToploWindowLikeAdapter >> subscribeToPresenter [
 
 	model
 		whenDecorationsChangedDo: [ self updateDecorationsAsBorderless ];
+		whenResizableChangedDo: [ self updateResizable ];
 		whenToolbarChangedDo: [ self updateToolbar ]
-
 ]
 
 { #category : #initialization }
@@ -211,7 +240,9 @@ SpToploWindowLikeAdapter >> title: aString [
 SpToploWindowLikeAdapter >> updateAll [
 	"Important: this update is done BEFORE window's initializeWindow:"
 
-	self updateDecorationsAsBorderless
+	self
+		updateDecorationsAsBorderless;
+		updateResizable
 ]
 
 { #category : #accessing }
@@ -242,6 +273,12 @@ SpToploWindowLikeAdapter >> updateMenu [
 	"Build new Toplo menu from presenter spec and set it."	
 	widget root menu: model menu buildWithSpecAsPopup
 
+]
+
+{ #category : #'updating widget' }
+SpToploWindowLikeAdapter >> updateResizable [
+
+	widget resizable: model isResizable
 ]
 
 { #category : #'widget creation' }

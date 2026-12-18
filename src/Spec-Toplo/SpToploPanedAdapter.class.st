@@ -1,21 +1,34 @@
 "
 I'm a Spec adapter for `SpPanedLayout`.
+
+## Variables
+
+### Instance variables
+
+- **constraintsToReuse** (`BlLayoutCommonConstraints`): the constraints of an element that was just removed next to another one. The element added in its place takes them, so the divider stays where the user left it. Nil when there is nothing to replace.
 "
 Class {
 	#name : #SpToploPanedAdapter,
 	#superclass : #SpToploDirectionableLayoutAdapter,
+	#instVars : [
+		'constraintsToReuse'
+	],
 	#category : #'Spec-Toplo-Adapters'
 }
 
 { #category : #adding }
 SpToploPanedAdapter >> addChildElement: aBlElement with: aSpPanedConstraints [
+	"The elements are not always added in their order, for example when the first one is replaced."
 
-	widget childrenCount = 1
-		ifTrue: [
-			widget addChild: aBlElement as: #firstPaned.
-			widget addDividers.
-			self updatePositionOfSlider ]
-		ifFalse: [ widget addChild: aBlElement as: #secondPaned ]
+	| isReplacement |
+	isReplacement := constraintsToReuse isNotNil.
+	isReplacement ifTrue: [
+		aBlElement constraints: constraintsToReuse.
+		constraintsToReuse := nil ].
+	(self isFirstPlace: aSpPanedConstraints) ifTrue: [ widget addChildFirst: aBlElement as: #firstPaned ] ifFalse: [ widget addChild: aBlElement as: #secondPaned ].
+	self children size = 2 ifFalse: [ ^ self ].
+	widget addDividers.
+	isReplacement ifFalse: [ self updatePositionOfSlider ]
 ]
 
 { #category : #adding }
@@ -33,6 +46,12 @@ SpToploPanedAdapter >> children [
 	"Answer the pane contents only, not the dividers added between them."
 
 	^ widget children copyWithoutAll: widget dividers
+]
+
+{ #category : #testing }
+SpToploPanedAdapter >> isFirstPlace: aSpPanedConstraints [
+
+	^ (layout constraintsFor: layout children first) == aSpPanedConstraints
 ]
 
 { #category : #'instance creation' }
@@ -56,16 +75,20 @@ SpToploPanedAdapter >> newVertical [
 
 { #category : #adding }
 SpToploPanedAdapter >> remove: aPresenter [
+	"The element that replaces this one takes its constraints, to keep the divider where it is."
 
 	| aBlElement adapter |
 	adapter := aPresenter adapter.
 	adapter ifNil: [ ^ self ].
-	
+
 	adapter unsubscribe.
 	aBlElement := adapter widget.
-	
-	aBlElement parent = widget ifTrue: [
-		widget removeChild: aBlElement ]
+
+	aBlElement parent = widget ifFalse: [ ^ self ].
+	constraintsToReuse := widget dividers ifEmpty: [ nil ] ifNotEmpty: [ aBlElement constraints ].
+	widget
+		removeDividers;
+		removeChild: aBlElement
 ]
 
 { #category : #'updating widget' }
