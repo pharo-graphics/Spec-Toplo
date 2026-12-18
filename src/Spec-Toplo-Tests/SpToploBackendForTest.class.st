@@ -71,6 +71,13 @@ SpToploBackendForTest >> assertList: anAdapter displayItems: aCollection [
 	self assert: tableRowContents third = aCollection third.
 ]
 
+{ #category : #asserting }
+SpToploBackendForTest >> assertListHeaderOf: aSpToploListAdapter equals: aCollection [
+
+	self waitUntilUIRedrawed.
+	self assert: { aSpToploListAdapter headerLabel text asString } = aCollection asArray
+]
+
 { #category : #simulating }
 SpToploBackendForTest >> clickFirstRowAndColumn: aSpToploListAdapter [
 
@@ -85,6 +92,13 @@ SpToploBackendForTest >> closeAllWindows [
 	[ app windows copy do: [ :each | each delete ] ] ensure: [
 		self host spaces reject: [ :each | initialSpaces includes: each ] thenDo: [ :each | each close ].
 		self host isRunning ifTrue: [ self host settle ] ]
+]
+
+{ #category : #asserting }
+SpToploBackendForTest >> denyHasHeader: aSpToploListAdapter [
+
+	self waitUntilUIRedrawed.
+	self assert: aSpToploListAdapter isShowColumnHeaders not
 ]
 
 { #category : #simulating }
