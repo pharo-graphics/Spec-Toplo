@@ -66,7 +66,22 @@ SpToploBackend >> host: aHost [
 ]
 
 { #category : #'ui - dialogs' }
-SpToploBackend >> inform: aMsg [
+SpToploBackend >> inform: aString [
+
+	self inform: aString action: [ ]
+]
+
+{ #category : #'ui - dialogs' }
+SpToploBackend >> inform: aString action: aBlock [
+	"Show aString for some seconds in the focused window. Clicking on it evaluates aBlock.
+	This is deferred because the sender is often a dialog that closes just after."
+
+	self defer: [
+		self spaceForMessages ifNil: [ aString traceCr ] ifNotNil: [ :space |
+			SpToploMessageElement new
+				text: aString;
+				action: aBlock;
+				openIn: space ] ]
 ]
 
 { #category : #accessing }
@@ -89,6 +104,15 @@ SpToploBackend >> openInnerWindow: aToInnerWindow on: aSpApplication [
 SpToploBackend >> runOn: anApplication [
 	"this is an adpater coming from recent version of Spec (> pharo 13)"
 	^ anApplication start
+]
+
+{ #category : #private }
+SpToploBackend >> spaceForMessages [
+	"Answer the focused space, or any open one, or nil."
+
+	| spaces |
+	spaces := self host spaces reject: [ :space | self host isSpaceClosing: space ].
+	^ spaces detect: [ :space | space isFocused ] ifNone: [ spaces ifEmpty: [ nil ] ifNotEmpty: [ spaces anyOne ] ]
 ]
 
 { #category : #accessing }
