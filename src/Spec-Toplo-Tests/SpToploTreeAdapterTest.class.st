@@ -34,6 +34,44 @@ SpToploTreeAdapterTest >> buildTreeTablePresenter [
 	^ treeTablePresenter build
 ]
 
+{ #category : #'test - building' }
+SpToploTreeAdapterTest >> openTreePresenter [
+	"Open a tree whose roots have children, in a window where all of them are visible."
+
+	treePresenter := SpTreePresenter new
+		                 roots: #( 10 20 30 );
+		                 children: [ :item |
+			                 item \\ 10 = 0
+				                 ifTrue: [
+					                 {
+						                 (item + 1).
+						                 (item + 2) } ]
+				                 ifFalse: [ #(  ) ] ];
+		                 yourself.
+	treePresenter application: application.
+	treePresenter open.
+	self waitUntilUIRedrawed
+]
+
+{ #category : #'test - building' }
+SpToploTreeAdapterTest >> openTreeTablePresenter [
+
+	treeTablePresenter := SpTreeTablePresenter new
+		                      roots: #( 10 20 30 );
+		                      children: [ :item |
+			                      item \\ 10 = 0
+				                      ifTrue: [
+					                      {
+						                      (item + 1).
+						                      (item + 2) } ]
+				                      ifFalse: [ #(  ) ] ];
+		                      addColumn: (SpStringTableColumn title: 'Name' evaluated: [ :item | item asString ]);
+		                      yourself.
+	treeTablePresenter application: application.
+	treeTablePresenter open.
+	self waitUntilUIRedrawed
+]
+
 { #category : #tests }
 SpToploTreeAdapterTest >> testDisplayColorAndBold [
 
@@ -55,6 +93,68 @@ SpToploTreeAdapterTest >> testDisplayColorAndBold [
 	self assertCollection: rootB includesAll: {
 		(BlTextForegroundAttribute paint: Color red).
 		BlFontWeightAttribute bold }
+]
+
+{ #category : #tests }
+SpToploTreeAdapterTest >> testSelectAChildAfterChangingTheRootsInTheSameFrame [
+
+	self openTreePresenter.
+	treePresenter adapter widgetSpace deferAndSettle: [
+		treePresenter
+			roots: #( 20 30 );
+			selectPath: #( 2 1 ) ].
+	self assert: treePresenter selectedItem equals: 31.
+	self assert: treePresenter adapter selectedPaths asArray equals: #( #( 2 1 ) )
+]
+
+{ #category : #tests }
+SpToploTreeAdapterTest >> testSelectAfterChangingTheRootsInTheSameFrame [
+	"This is what happens in the action of a button or of any other event."
+
+	self openTreePresenter.
+	treePresenter selectPath: #( 1 ).
+	self waitUntilUIRedrawed.
+	treePresenter adapter widgetSpace deferAndSettle: [
+		treePresenter
+			roots: #( 20 30 );
+			selectPath: #( 1 ) ].
+	self assert: treePresenter selectedItem equals: 20.
+	self assert: treePresenter adapter selectedPaths asArray equals: #( #( 1 ) )
+]
+
+{ #category : #tests }
+SpToploTreeAdapterTest >> testSelectInATreeTableAfterChangingTheRootsInTheSameFrame [
+
+	self openTreeTablePresenter.
+	treeTablePresenter selectPath: #( 1 ).
+	self waitUntilUIRedrawed.
+	treeTablePresenter adapter widgetSpace deferAndSettle: [
+		treeTablePresenter
+			roots: #( 20 30 );
+			selectPath: #( 1 ) ].
+	self assert: treeTablePresenter selectedItem equals: 20.
+	self assert: treeTablePresenter adapter selectedPaths asArray equals: #( #( 1 ) )
+]
+
+{ #category : #tests }
+SpToploTreeAdapterTest >> testSelectInTheWidgetAndInThePresenterInTheSameFrame [
+	"The widget and the presenter must not exchange their selections endlessly."
+
+	self openTreePresenter.
+	treePresenter adapter widgetSpace deferAndSettle: [
+		treePresenter adapter widget selecter selectOnlyIndex: 3.
+		treePresenter selectPath: #( 2 ) ].
+	self assert: treePresenter selectedItem equals: 20.
+	self assert: treePresenter adapter selectedPaths asArray equals: #( #( 2 ) )
+]
+
+{ #category : #tests }
+SpToploTreeAdapterTest >> testSelectInTheWidgetOfATreeTable [
+
+	self openTreeTablePresenter.
+	treeTablePresenter adapter treeWidget selecter selectOnlyIndex: 2.
+	self waitUntilUIRedrawed.
+	self assert: treeTablePresenter selectedItem equals: 20
 ]
 
 { #category : #tests }
