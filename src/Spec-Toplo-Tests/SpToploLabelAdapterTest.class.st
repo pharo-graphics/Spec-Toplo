@@ -1,3 +1,6 @@
+"
+I test the Toplo adapter of `SpLabelPresenter`.
+"
 Class {
 	#name : #SpToploLabelAdapterTest,
 	#superclass : #SpToploAbstractAdapterTest,
@@ -79,4 +82,14 @@ SpToploLabelAdapterTest >> testDisplayUnderlineAndStrikethrough [
 		 underline;
 		 lineThrough;
 		 yourself) }
+]
+
+{ #category : #tests }
+SpToploLabelAdapterTest >> testWrap [
+
+	label beWrap.
+	label build.
+	self assert: label adapter widget isWrap.
+	label beNotWrap.
+	self deny: label adapter widget isWrap
 ]
