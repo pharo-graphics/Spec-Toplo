@@ -247,10 +247,10 @@ SpToploWindowLikeAdapter >> updateAll [
 
 { #category : #accessing }
 SpToploWindowLikeAdapter >> updateContentWithSpecLayout: aSpExecutableLayout [
-	"Build the presenter of the window, and establish the Toplo widget as content of the window."
+	"Build the presenter of the window, and establish the Toplo widget as content of the window. The current content is removed first: building with a new layout sets the layout of the presenter, and the presenter must not replace an element that is still shown."
 
-	widget root content:
-		(model presenter buildWithLayout: aSpExecutableLayout)
+	widget root content: BlElement new.
+	widget root content: (model presenter buildWithLayout: aSpExecutableLayout)
 ]
 
 { #category : #accessing }

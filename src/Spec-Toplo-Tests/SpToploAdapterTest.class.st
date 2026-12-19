@@ -191,6 +191,69 @@ SpToploAdapterTest >> testElementAdapterSubscribeToWidgetEvent [
 ]
 
 { #category : #tests }
+SpToploAdapterTest >> testLayoutAdapterShowsTheNewLayoutOfAChildAtItsPlace [
+
+	| presenter child newLabel before after window childElement |
+	presenter := SpPresenter newApplication: application.
+	child := presenter newPresenter.
+	child layout: (SpBoxLayout newTopToBottom
+		 add: (child newLabel
+			  label: 'old';
+			  yourself);
+		 yourself).
+	before := presenter newLabel
+		          label: 'before';
+		          yourself.
+	after := presenter newLabel
+		         label: 'after';
+		         yourself.
+	presenter layout: (SpBoxLayout newTopToBottom
+		 add: before expand: false;
+		 add: child;
+		 add: after expand: false;
+		 yourself).
+	window := presenter open.
+	[
+		newLabel := child newLabel
+			            label: 'new';
+			            yourself.
+		child layout: (SpBoxLayout newTopToBottom
+			 add: newLabel;
+			 yourself).
+		self waitUntilUIRedrawed.
+		self assert: newLabel adapter isNotNil.
+		self assert: newLabel adapter widget isAttachedToSceneGraph.
+		childElement := child adapter widget.
+		self assert: (childElement parent childIndexOf: childElement) equals: (childElement parent childIndexOf: before adapter widget) + 1.
+		self assert: (childElement parent childIndexOf: after adapter widget) equals: (childElement parent childIndexOf: childElement) + 1 ] ensure: [ window close ]
+]
+
+{ #category : #tests }
+SpToploAdapterTest >> testLayoutAdapterShowsTheNewLayoutOfAnOpenPresenter [
+
+	| presenter oldLabel newLabel window |
+	presenter := SpPresenter newApplication: application.
+	oldLabel := presenter newLabel
+		            label: 'old';
+		            yourself.
+	newLabel := presenter newLabel
+		            label: 'new';
+		            yourself.
+	presenter layout: (SpBoxLayout newTopToBottom
+		 add: oldLabel;
+		 yourself).
+	window := presenter open.
+	[
+		presenter layout: (SpBoxLayout newTopToBottom
+			 add: newLabel;
+			 yourself).
+		self waitUntilUIRedrawed.
+		self assert: newLabel adapter isNotNil.
+		self assert: newLabel adapter widget isAttachedToSceneGraph.
+		self deny: oldLabel adapter widget isAttachedToSceneGraph ] ensure: [ window close ]
+]
+
+{ #category : #tests }
 SpToploAdapterTest >> testLayoutAdapterUnsubscribeRemovesLayoutSubscriptions [
 
 	| presenter layout layoutAdapter |

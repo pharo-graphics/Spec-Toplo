@@ -35,10 +35,12 @@ SpToploInnerWindowAdapter >> open [
 
 { #category : #accessing }
 SpToploInnerWindowAdapter >> updateContentWithSpecLayout: aSpExecutableLayout [
-	"Build the presenter of the window, and establish the Toplo widget as content of the window."
+	"Build the presenter of the window, and establish the Toplo widget as content of the window. The current content is removed first: building with a new layout sets the layout of the presenter, and the presenter must not replace an element that is still shown."
 
-	(widget pane childWithId: #container) content:
-		(model presenter buildWithLayout: aSpExecutableLayout)
+	| container |
+	container := widget pane childWithId: #container.
+	container content: BlElement new.
+	container content: (model presenter buildWithLayout: aSpExecutableLayout)
 ]
 
 { #category : #accessing }
