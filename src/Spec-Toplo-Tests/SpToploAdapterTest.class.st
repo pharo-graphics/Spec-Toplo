@@ -191,6 +191,40 @@ SpToploAdapterTest >> testElementAdapterSubscribeToWidgetEvent [
 ]
 
 { #category : #tests }
+SpToploAdapterTest >> testImageAdapterKeepsTheSizeOfAnImageThatIsNotAutoScaled [
+
+	| presenter window |
+	presenter := SpImagePresenter newApplication: application.
+	presenter image: (Form extent: 1000 @ 500 depth: 32).
+	window := presenter asWindow
+		          initialExtent: 300 @ 300;
+		          open.
+	[
+		self waitUntilUIRedrawed.
+		self deny: presenter adapter hasImageAutoscaled.
+		self assert: presenter adapter imageElement identicalTo: presenter adapter widget ] ensure: [ window close ]
+]
+
+{ #category : #tests }
+SpToploAdapterTest >> testImageAdapterScalesAnAutoScaledImageToFit [
+
+	| presenter window |
+	presenter := SpImagePresenter newApplication: application.
+	presenter
+		image: (Form extent: 1000 @ 500 depth: 32);
+		autoScale: true;
+		help: 'A wide image'.
+	window := presenter asWindow
+		          initialExtent: 300 @ 300;
+		          open.
+	[
+		self waitUntilUIRedrawed.
+		self assert: presenter adapter hasImageAutoscaled.
+		self assert: presenter adapter image extent equals: 1000 @ 500.
+		self assert: presenter adapter imageElement boundsInSpace width <= 300 ] ensure: [ window close ]
+]
+
+{ #category : #tests }
 SpToploAdapterTest >> testLayoutAdapterUnsubscribeRemovesLayoutSubscriptions [
 
 	| presenter layout layoutAdapter |
