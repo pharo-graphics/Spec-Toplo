@@ -101,6 +101,22 @@ SpToploBackendForTest >> closeAllWindows [
 		self host isRunning ifTrue: [ self host settle ] ]
 ]
 
+{ #category : #accessing }
+SpToploBackendForTest >> colorOfTextWith: attributes [
+	"Return the color that draws a text with these attributes, whichever attribute gives it"
+
+	| builder |
+	builder := BlTextFontAndStyleBuilder new.
+	attributes do: [ :attribute | attribute applyOnFontAndStyleBuilder: builder ].
+	^ builder color
+]
+
+{ #category : #accessing }
+SpToploBackendForTest >> colorShownByLabel: anAdapter [
+
+	^ self colorOfTextWith: (anAdapter widget text attributesAt: 1)
+]
+
 { #category : #asserting }
 SpToploBackendForTest >> denyHasHeader: aSpToploListAdapter [
 

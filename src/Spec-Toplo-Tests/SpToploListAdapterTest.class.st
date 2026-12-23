@@ -62,8 +62,21 @@ SpToploListAdapterTest >> testDisplayBold [
 SpToploListAdapterTest >> testDisplayColor [
 
 	self openListWith: [ :list | list displayColor: [ :item | item = #b ifTrue: [ Color red ] ] ].
-	self assertCollection: (listPresenter adapter textAttributesOf: #b) includesAll: { (BlTextForegroundAttribute paint: Color red) }.
-	self denyCollection: (listPresenter adapter textAttributesOf: #a) includesAll: { (BlTextForegroundAttribute paint: Color red) }
+	self assert: (backend colorOfTextWith: (listPresenter adapter textAttributesOf: #b)) equals: Color red.
+	self deny: (backend colorOfTextWith: (listPresenter adapter textAttributesOf: #a)) equals: Color red
+]
+
+{ #category : #tests }
+SpToploListAdapterTest >> testDisplayColorReplacesTheColorsOfTheText [
+
+	self openListWith: [ :list |
+		list
+			display: [ :item |
+				item asString asText
+					addAttribute: (TextColor color: Color red);
+					yourself ];
+			displayColor: [ :item | item = #b ifTrue: [ Color blue ] ] ].
+	self assert: (backend colorOfTextWith: (listPresenter adapter textAttributesOf: #b)) equals: Color blue
 ]
 
 { #category : #tests }
