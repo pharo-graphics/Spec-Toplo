@@ -107,6 +107,31 @@ SpToploPanedAdapterTest >> testPositionOfSliderOfAVerticalLayout [
 ]
 
 { #category : #tests }
+SpToploPanedAdapterTest >> testReplaceFirstKeepsTheBorderWidthOfTheReplacement [
+
+	| presenter left replacement |
+	presenter := SpPresenter newApplication: application.
+	left := presenter newPresenter
+		        layout: (SpBoxLayout newTopToBottom
+			         borderWidth: 3;
+			         yourself);
+		        yourself.
+	replacement := presenter newPresenter
+		               layout: (SpBoxLayout newTopToBottom
+			                borderWidth: 30;
+			                yourself);
+		               yourself.
+	presenter layout: (SpPanedLayout newLeftToRight
+		 add: left;
+		 add: presenter newLabel;
+		 yourself).
+	presenter open.
+	self waitUntilUIRedrawed.
+	presenter adapter widgetSpace deferAndSettle: [ presenter layout replaceFirst: replacement ].
+	self assert: replacement adapter widget padding equals: (BlInsets all: 30)
+]
+
+{ #category : #tests }
 SpToploPanedAdapterTest >> testReplaceFirstKeepsThePlaceAndTheSize [
 
 	| presenter left right replacement |
