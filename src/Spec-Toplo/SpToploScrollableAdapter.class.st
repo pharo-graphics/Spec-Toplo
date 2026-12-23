@@ -51,6 +51,12 @@ SpToploScrollableAdapter >> children [
 	^ self scrollableElement children
 ]
 
+{ #category : #accessing }
+SpToploScrollableAdapter >> defaultMargin [
+
+	^ BlInsets all: 8
+]
+
 { #category : #'instance creation' }
 SpToploScrollableAdapter >> newChildBlElement: aPresenter constrainedBy: aSpBoxConstraints [
 
@@ -85,7 +91,7 @@ SpToploScrollableAdapter >> newToploWidget [
 		              addChild: scrollableElement;
 		              addChild: vBar;
 		              addChild: hBar;
-		              margin: (BlInsets all: 8);
+		              margin: self defaultMargin;
 		              constraintsDo: [ :c |
 				              c horizontal matchParent.
 				              c vertical matchParent ];

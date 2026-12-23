@@ -191,6 +191,92 @@ SpToploAdapterTest >> testElementAdapterSubscribeToWidgetEvent [
 ]
 
 { #category : #tests }
+SpToploAdapterTest >> testLayoutAdapterForgetsTheBorderWidthOfTheOldLayout [
+
+	| presenter child label window |
+	presenter := SpPresenter newApplication: application.
+	child := presenter newPresenter.
+	child layout: (SpBoxLayout newTopToBottom
+		 borderWidth: 30;
+		 yourself).
+	presenter layout: (SpBoxLayout newTopToBottom
+		 add: child;
+		 yourself).
+	window := presenter open.
+	[
+		label := child newLabel
+			         label: 'new';
+			         yourself.
+		child layout: (SpPanedLayout newTopToBottom
+			 add: label;
+			 yourself).
+		self waitUntilUIRedrawed.
+		self assert: label adapter widget boundsInSpace origin equals: child adapter widget boundsInSpace origin ] ensure: [ window close ]
+]
+
+{ #category : #tests }
+SpToploAdapterTest >> testLayoutAdapterGivesItsMarginToANewScrollableLayout [
+
+	| presenter child window |
+	presenter := SpPresenter newApplication: application.
+	child := presenter newPresenter.
+	child layout: (SpScrollableLayout with: child newLabel).
+	presenter layout: (SpBoxLayout newTopToBottom
+		 add: child;
+		 yourself).
+	window := presenter open.
+	[
+		| margin |
+		margin := child adapter widget margin.
+		self deny: margin equals: BlInsets empty.
+		child layout: SpBoxLayout newTopToBottom.
+		self assert: child adapter widget margin equals: BlInsets empty.
+		child layout: (SpScrollableLayout with: child newLabel).
+		self assert: child adapter widget margin equals: margin ] ensure: [ window close ]
+]
+
+{ #category : #tests }
+SpToploAdapterTest >> testLayoutAdapterKeepsTheBorderWidthOfTheNewLayout [
+
+	| presenter child label window |
+	presenter := SpPresenter newApplication: application.
+	child := presenter newPresenter.
+	child layout: SpBoxLayout newTopToBottom.
+	presenter layout: (SpBoxLayout newTopToBottom
+		 add: child;
+		 yourself).
+	window := presenter open.
+	[
+		label := child newLabel
+			         label: 'new';
+			         yourself.
+		child layout: (SpBoxLayout newTopToBottom
+			 borderWidth: 30;
+			 add: label;
+			 yourself).
+		self waitUntilUIRedrawed.
+		self assert: label adapter widget boundsInSpace origin equals: child adapter widget boundsInSpace origin + 30 ] ensure: [ window close ]
+]
+
+{ #category : #tests }
+SpToploAdapterTest >> testLayoutAdapterKeepsTheMarginGivenByItsParent [
+
+	| presenter child window |
+	presenter := SpPresenter newApplication: application.
+	child := presenter newPresenter.
+	child layout: SpBoxLayout newTopToBottom.
+	presenter layout: (SpBoxLayout newTopToBottom
+		 add: child withConstraints: [ :constraints | constraints padding: 10 ];
+		 yourself).
+	window := presenter open.
+	[
+		child layout: (SpScrollableLayout with: child newLabel).
+		self assert: child adapter widget margin equals: (BlInsets vertical: 10).
+		child layout: SpBoxLayout newTopToBottom.
+		self assert: child adapter widget margin equals: (BlInsets vertical: 10) ] ensure: [ window close ]
+]
+
+{ #category : #tests }
 SpToploAdapterTest >> testLayoutAdapterShowsTheNewLayoutOfAChildAtItsPlace [
 
 	| presenter child newLabel before after window childElement |
