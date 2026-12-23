@@ -66,6 +66,13 @@ SpToploLayoutAdapter >> children [
 	^ widget children
 ]
 
+{ #category : #accessing }
+SpToploLayoutAdapter >> defaultMargin [
+	"Answer the margin of my element when its parent gives it none."
+
+	^ BlInsets empty
+]
+
 { #category : #testing }
 SpToploLayoutAdapter >> isEmpty [
 	
@@ -124,15 +131,20 @@ SpToploLayoutAdapter >> remove: aPresenter [
 
 { #category : #private }
 SpToploLayoutAdapter >> replaceLayoutWith: aLayout [
-	"Show aLayout, the new layout of my presenter, in place of my element. The new element takes the layout constraints of mine, so it keeps my place in my parent. Before my element is shown, there is nothing to replace: aLayout is built when the presenter is."
+	"Show aLayout, the new layout of my presenter, in place of my element. The new element takes the layout constraints of mine, so it keeps my place in my parent. Only its padding, which is the border width of aLayout, stays its own, and its margin when my parent gave me none. Before my element is shown, there is nothing to replace: aLayout is built when the presenter is."
 
-	| oldElement newElement |
+	| oldElement newElement padding margin |
 	oldElement := self widget.
 	(oldElement isNotNil and: [ oldElement hasParent ]) ifFalse: [ ^ self ].
 
 	self model adapter: (aLayout buildAdapterFor: self model bindings: self model application adapterBindings).
 	newElement := self model adapter widget.
-	newElement constraints: oldElement constraints.
+	padding := newElement padding.
+	margin := (oldElement margin = self defaultMargin ifTrue: [ newElement ] ifFalse: [ oldElement ]) margin.
+	newElement
+		constraints: oldElement constraints;
+		padding: padding;
+		margin: margin.
 	oldElement parent replaceChild: oldElement with: newElement
 ]
 
