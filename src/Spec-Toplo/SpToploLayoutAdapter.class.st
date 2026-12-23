@@ -122,6 +122,20 @@ SpToploLayoutAdapter >> remove: aPresenter [
 	widget removeChild: aPresenter adapter widget
 ]
 
+{ #category : #private }
+SpToploLayoutAdapter >> replaceLayoutWith: aLayout [
+	"Show aLayout, the new layout of my presenter, in place of my element. The new element takes the layout constraints of mine, so it keeps my place in my parent. Before my element is shown, there is nothing to replace: aLayout is built when the presenter is."
+
+	| oldElement newElement |
+	oldElement := self widget.
+	(oldElement isNotNil and: [ oldElement hasParent ]) ifFalse: [ ^ self ].
+
+	self model adapter: (aLayout buildAdapterFor: self model bindings: self model application adapterBindings).
+	newElement := self model adapter widget.
+	newElement constraints: oldElement constraints.
+	oldElement parent replaceChild: oldElement with: newElement
+]
+
 { #category : #initialization }
 SpToploLayoutAdapter >> subscribeToPresenter [
 
