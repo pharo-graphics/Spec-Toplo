@@ -15,10 +15,12 @@ SpToploButtonBarAdapter >> buildWidget [
 
 { #category : #factory }
 SpToploButtonBarAdapter >> newToploButtons [
+	"The space between the buttons is a margin, because Bloc v3.2.0 does not count the spacing of a layout when it aligns the buttons"
 
-	^ model items collect: [ :each | 
-		  each build
+	^ model items collect: [ :button |
+		  button build
 			  hExact: 100;
+			  margin: (BlInsets left: 5);
 			  yourself ]
 ]
 
@@ -58,10 +60,11 @@ SpToploButtonBarAdapter >> updateItems [
 SpToploButtonBarAdapter >> updateLayout [
 
 	widget
-		layout:
-			(BlLinearLayout horizontal
-				cellSpacing: 5;
-				yourself);
-		 padding: (BlInsets top: 0 left: 5 bottom: 5 right: 10);
-		 margin: (BlInsets horizontal: 5)
+		layout: BlLinearLayout horizontal;
+		padding: (BlInsets
+			 top: 0
+			 left: 5
+			 bottom: 5
+			 right: 0);
+		margin: (BlInsets horizontal: 5)
 ]
