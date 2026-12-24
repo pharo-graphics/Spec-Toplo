@@ -103,6 +103,21 @@ SpToploListAdapterTest >> testDisplayUnderlineAndStrikethrough [
 ]
 
 { #category : #tests }
+SpToploListAdapterTest >> testEnableDragOnAnOpenList [
+
+	self buildListPresenter.
+	listPresenter selectIndex: 2.
+	self waitUntilUIRedrawed.
+	listPresenter dragEnabled: true.
+	self waitUntilUIRedrawed.
+	self assert: listPresenter selectedItem equals: #b.
+	listPresenter adapter widget nodes first eventSimulator
+		mouseDown;
+		mouseMoveBy: 0 @ 20.
+	self assert: listPresenter adapter widgetSpace mouseProcessor isDragging
+]
+
+{ #category : #tests }
 SpToploListAdapterTest >> testHeaderTitleIsAboveTheItems [
 
 	listPresenter := SpListPresenter new

@@ -26,6 +26,12 @@ SpToploWindowLikeAdapter >> addPresenterIn: aBlSpace withSpecLayout: aSpExecutab
 		updateStatusBar
 ]
 
+{ #category : #accessing }
+SpToploWindowLikeAdapter >> addShortcut: aBlShortcut [
+
+	self widgetElement addShortcut: aBlShortcut
+]
+
 { #category : #'window management' }
 SpToploWindowLikeAdapter >> beep [
 	"Bloc cannot play a sound, so make the window flash, as Morphic does."
@@ -190,6 +196,12 @@ SpToploWindowLikeAdapter >> openWithDeferredAction: aBlockClosure [
 SpToploWindowLikeAdapter >> rebuildWithSpecLayout: aSpecLayout [
 
 	self updateContentWithSpecLayout: aSpecLayout
+]
+
+{ #category : #accessing }
+SpToploWindowLikeAdapter >> removeShortcut: aBlShortcut [
+
+	self widgetElement removeShortcut: aBlShortcut
 ]
 
 { #category : #'window management' }

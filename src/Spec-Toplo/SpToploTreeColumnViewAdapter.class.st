@@ -71,9 +71,11 @@ SpToploTreeColumnViewAdapter >> selectedItem [
 SpToploTreeColumnViewAdapter >> subscribeToPresenter [
 
 	model
+		whenVisibleChangedDo: [ self updateVisible ];
 		whenRootsChangedDo: [ self updateItems ];
 		whenSelectionChangedDo: [ self updateSelection ];
-		whenSearchEnabledChangedDo: [ self updateSearch ]
+		whenSearchEnabledChangedDo: [ self updateSearch ];
+		whenActionsChangedDo: [ self updateShortcuts ]
 ]
 
 { #category : #initialization }

@@ -75,6 +75,13 @@ SpToploColumnViewAdapter >> columns [
 	^ widget columns
 ]
 
+{ #category : #private }
+SpToploColumnViewAdapter >> eventHandlerReceiver: aTable [
+	"The list inside the table takes the focus and the clicks"
+
+	^ aTable list
+]
+
 { #category : #testing }
 SpToploColumnViewAdapter >> firstLabelOf: anItem [
 	"Answer the first label in the row that shows anItem, which must be visible."
@@ -139,6 +146,12 @@ SpToploColumnViewAdapter >> subscribeToWidget [
 	self
 		subscribeToWidgetEvent: ToListPrimarySelectionChangedEvent on: widget list do: [ self transferSelection ];
 		subscribeToWidgetEvent: ToListStrongSelectionEvent on: widget list do: [ model doActivateAtIndex: model selection selectedIndex ]
+]
+
+{ #category : #protocol }
+SpToploColumnViewAdapter >> takeKeyboardFocus [
+
+	widget list requestFocus
 ]
 
 { #category : #enumerating }
