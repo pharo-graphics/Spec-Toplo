@@ -123,6 +123,15 @@ SpToploBackendForTest >> firstRowNodeOf: aSpToploListAdapter [
 ]
 
 { #category : #accessing }
+SpToploBackendForTest >> fontSizeShownByLabel: anAdapter [
+
+	| builder |
+	builder := BlTextFontAndStyleBuilder new.
+	(anAdapter widget text attributesAt: 1) do: [ :attribute | attribute applyOnFontAndStyleBuilder: builder ].
+	^ builder resolvedFontSize value
+]
+
+{ #category : #accessing }
 SpToploBackendForTest >> host [
 
 	^ host ifNil: [ host := BlHeadlessHost default ]

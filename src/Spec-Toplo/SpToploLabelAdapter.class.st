@@ -60,6 +60,13 @@ SpToploLabelAdapter >> textAttributes [
 	^ widget text attributesAt: 1
 ]
 
+{ #category : #accessing }
+SpToploLabelAdapter >> textColorIn: aStyle [
+	"Style sheets give the color of a label as a drawing color"
+
+	^ (aStyle colorOf: SpDrawStyle) ifNil: [ super textColorIn: aStyle ]
+]
+
 { #category : #initialization }
 SpToploLabelAdapter >> updateAll [
 
@@ -85,6 +92,14 @@ SpToploLabelAdapter >> updateLabel [
 	self
 		decorateText: widget as: model for: model label;
 		updateBackgroundColor
+]
+
+{ #category : #'updating widget' }
+SpToploLabelAdapter >> updateStyle [
+	"The display blocks win over the style sheet, so they are applied again"
+
+	super updateStyle.
+	self decorateText: widget as: model for: model label
 ]
 
 { #category : #'updating widget' }

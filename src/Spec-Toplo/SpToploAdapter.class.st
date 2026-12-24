@@ -71,9 +71,7 @@ SpToploAdapter >> addShortcuts [
 
 { #category : #adding }
 SpToploAdapter >> addStyle: aString [
-	"Ignore style and just apply it again (the new style will not there).
-	
-	Inspired on SpAbstractMorphicAdapter>>#addStyle:"
+	"The presenter already has the new style, so apply them all again"
 
 	self updateStyle
 ]
@@ -119,10 +117,8 @@ SpToploAdapter >> isVisible [
 ]
 
 { #category : #accessing }
-SpToploAdapter >> removeStyle: aString [ 
-	"ignore style and just apply it again (the removed style will not be there).
-	
-	Inspired on: SpAbstractMorphicAdapter>>#removeStyle:"
+SpToploAdapter >> removeStyle: aString [
+	"The presenter does not have the style anymore, so apply the other ones again"
 
 	self updateStyle
 ]
@@ -221,10 +217,11 @@ SpToploAdapter >> updateLayout [
 	widget matchParent
 ]
 
-{ #category : #adding }
+{ #category : #'updating widget' }
 SpToploAdapter >> updateStyle [
+	"Hook: only the text of the widgets has a look for the styles"
 
-	self flag: #todo
+	
 ]
 
 { #category : #'updating widget' }
