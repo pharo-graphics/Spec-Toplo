@@ -193,9 +193,8 @@ SpToploTableAdapterTest >> testDisplayBackgroundColorOfAColumn [
 { #category : #tests }
 SpToploTableAdapterTest >> testDisplayColorAndBoldOfAColumn [
 
-	| styles |
+	| styles decorated other |
 	styles := {
-		          (BlTextForegroundAttribute paint: Color red).
 		          BlFontWeightAttribute bold.
 		          BlFontEmphasisAttribute italic }.
 	self openTableWithColumn: [ :column |
@@ -203,8 +202,12 @@ SpToploTableAdapterTest >> testDisplayColorAndBoldOfAColumn [
 			displayColor: [ :item | item = #b ifTrue: [ Color red ] ];
 			displayBold: [ :item | item = #b ];
 			displayItalic: [ :item | item = #b ] ].
-	self assertCollection: ((tablePresenter adapter firstLabelOf: #b) text attributesAt: 1) includesAll: styles.
-	self denyCollection: ((tablePresenter adapter firstLabelOf: #a) text attributesAt: 1) includesAny: styles
+	decorated := (tablePresenter adapter firstLabelOf: #b) text attributesAt: 1.
+	other := (tablePresenter adapter firstLabelOf: #a) text attributesAt: 1.
+	self assertCollection: decorated includesAll: styles.
+	self denyCollection: other includesAny: styles.
+	self assert: (backend colorOfTextWith: decorated) equals: Color red.
+	self deny: (backend colorOfTextWith: other) equals: Color red
 ]
 
 { #category : #tests }

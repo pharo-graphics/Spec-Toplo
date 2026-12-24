@@ -40,7 +40,7 @@ SpToploLabelAdapterTest >> testDisplayColor [
 	label displayColor: [ Color red ].
 	label open.
 	self waitUntilUIRedrawed.
-	self assertCollection: label adapter textAttributes includesAll: { (BlTextForegroundAttribute paint: Color red) }
+	self assert: (backend colorOfTextWith: label adapter textAttributes) equals: Color red
 ]
 
 { #category : #tests }
