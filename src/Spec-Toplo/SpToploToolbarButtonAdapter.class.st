@@ -24,8 +24,16 @@ SpToploToolbarButtonAdapter >> iconSourceForWidgetFrom: anIcon [
 	^ anIcon sourceImage
 ]
 
+{ #category : #testing }
+SpToploToolbarButtonAdapter >> keepsClicks [
+
+	^ true
+]
+
 { #category : #initialization }
 SpToploToolbarButtonAdapter >> subscribeToPresenter [
+
+	super subscribeToPresenter.
 
 	model
 		whenLabelChangedDo: [ self updateLabel ];

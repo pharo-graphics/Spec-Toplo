@@ -13,6 +13,12 @@ SpToploRadioButtonAdapter >> buildWidget [
 	^ ToRadioButton new
 ]
 
+{ #category : #testing }
+SpToploRadioButtonAdapter >> keepsClicks [
+
+	^ true
+]
+
 { #category : #accessing }
 SpToploRadioButtonAdapter >> label [
 	

@@ -57,6 +57,13 @@ SpToploAbstractListAdapter >> children [
 	^ widget dataSource
 ]
 
+{ #category : #'drag and drop' }
+SpToploAbstractListAdapter >> dragEnabled: aBoolean [
+	"An item gets its drag handler when it is built, so build the items again"
+
+	self searchListElement notifyDataSourceChanged
+]
+
 { #category : #accessing }
 SpToploAbstractListAdapter >> elementAt: anInteger [ 
 	

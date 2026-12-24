@@ -7,6 +7,12 @@ Class {
 	#category : #'Spec-Toplo-Adapters'
 }
 
+{ #category : #testing }
+SpToploLinkAdapter >> keepsClicks [
+
+	^ true
+]
+
 { #category : #initialization }
 SpToploLinkAdapter >> subscribeToWidget [
 	

@@ -82,6 +82,15 @@ SpToploTableAdapterTest >> openTableWithColumn: aBlock [
 	self waitUntilUIRedrawed
 ]
 
+{ #category : #tests }
+SpToploTableAdapterTest >> testArrowDownSelectsARowWhenTheTableHasTheFocus [
+
+	self openTableWithColumn: [ :column |  ].
+	tablePresenter takeKeyboardFocus.
+	tablePresenter adapter widget eventSimulator keyPress: KeyboardKey down.
+	self assert: tablePresenter selectedItem equals: #a
+]
+
 { #category : #chooser }
 SpToploTableAdapterTest >> testChooserSelectAll [
 

@@ -10,6 +10,18 @@ Class {
 	#category : #'Spec-Toplo-Adapters'
 }
 
+{ #category : #initialization }
+SpToploWidgetAdapter >> addEventsTo: anElement [
+	"As with Morphic, a click on a button is not for the owners of the button, even if the button has no handler. For example, a row that reacts to the mouse must not undo a click on its check box."
+
+	super addEventsTo: anElement.
+	self keepsClicks ifTrue: [
+		{
+			BlMouseDownEvent.
+			BlMouseUpEvent.
+			BlDoubleClickEvent } do: [ :eventClass | self addAction: [ ] for: eventClass on: anElement ] ]
+]
+
 { #category : #emulating }
 SpToploWidgetAdapter >> clicked [
 
@@ -53,6 +65,13 @@ SpToploWidgetAdapter >> initialize [
 
 	super initialize.
 	styleTokens := Set new
+]
+
+{ #category : #testing }
+SpToploWidgetAdapter >> keepsClicks [
+	"Answer whether the clicks on my widget are not for the owners of my presenter"
+
+	^ false
 ]
 
 { #category : #emulating }

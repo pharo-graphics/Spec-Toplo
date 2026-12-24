@@ -1,12 +1,23 @@
 "
 I'm an abstract Spec adapter for all presenters.
+
+## Variables
+
+### Instance variables
+
+- **widgetSubscriptions** (`IdentityDictionary`): the handlers that I added to elements, with their element. They go away with me.
+- **presenterSubscriptions** (`IdentitySet`): the presenters that I listen to, besides mine.
+- **eventActions** (`IdentityDictionary`): the actions of the event handlers of my presenter (see `SpEventHandler`), by class of event of Bloc.
+- **shortcuts** (`OrderedCollection of BlShortcutWithAction`): the shortcuts that I added for my presenter. I remove them when it gets other actions.
 "
 Class {
 	#name : #SpToploAdapter,
 	#superclass : #SpAbstractAdapter,
 	#instVars : [
 		'widgetSubscriptions',
-		'presenterSubscriptions'
+		'presenterSubscriptions',
+		'eventActions',
+		'shortcuts'
 	],
 	#category : #'Spec-Toplo-Adapters'
 }
@@ -42,7 +53,21 @@ SpToploAdapter >> adaptToploWidget [
 		updateAll;
 		addShortcuts;
 		subscribeToPresenter;
-		subscribeToWidget
+		subscribeToWidget;
+		addEventsTo: widget
+]
+
+{ #category : #'event installing' }
+SpToploAdapter >> addAction: aBlock for: aBlEventClass on: anElement [
+	"As with Morphic, the owners of my presenter do not receive the event, unless one of the actions sends wasHandled: false to it.
+	The event is not consumed, because the widgets need it too: Bloc makes no click of a consumed mouse up, and a text does not always take the focus from a consumed mouse down."
+
+	eventActions at: aBlEventClass ifPresent: [ :actions | ^ actions add: aBlock ].
+	eventActions at: aBlEventClass put: (OrderedCollection with: aBlock).
+	self subscribeToWidgetEvent: aBlEventClass on: anElement do: [ :event |
+		event wasHandled ifFalse: [
+			event wasHandled: true.
+			(eventActions at: aBlEventClass) do: [ :action | action cull: event ] ] ]
 ]
 
 { #category : #initialization }
@@ -52,6 +77,12 @@ SpToploAdapter >> addKeyBindingsFromGroup: anActionGroup [
 		self
 			bindKeyCombination: each shortcut
 			toAction: each action ]
+]
+
+{ #category : #compatibility }
+SpToploAdapter >> addShortcut: aBlShortcut [
+
+	widget addShortcut: aBlShortcut
 ]
 
 { #category : #initialization }
@@ -85,11 +116,13 @@ SpToploAdapter >> backend [
 { #category : #compatibility }
 SpToploAdapter >> bindKeyCombination: aKMKeyCombination toAction: aBlock [
 
-	widget addShortcut: 
-		(BlShortcutWithAction new
-			 combination: (aKMKeyCombination acceptVisitor: SpToploKMVisitor new);
-			 action: aBlock;
-			 yourself).
+	| shortcut |
+	shortcut := BlShortcutWithAction new
+		            combination: (aKMKeyCombination acceptVisitor: SpToploKMVisitor new);
+		            action: aBlock;
+		            yourself.
+	shortcuts add: shortcut.
+	self addShortcut: shortcut
 ]
 
 { #category : #'deferred message' }
@@ -101,19 +134,117 @@ SpToploAdapter >> defer: aBlockClosure [
 		 yourself)
 ]
 
+{ #category : #'drag and drop' }
+SpToploAdapter >> dragEnabled: aBoolean [
+	"Hook: only the items of a list can be dragged"
+
+	
+]
+
+{ #category : #'drag and drop' }
+SpToploAdapter >> dropEnabled: aBoolean [
+	"Nothing to do: a list accepts a drop whatever this value is"
+
+	
+]
+
+{ #category : #'event installing' }
+SpToploAdapter >> hasShortcutFor: aBlKeyDownEvent [
+
+	| pressedKeys |
+	pressedKeys := aBlKeyDownEvent target space keyboardProcessor buffer.
+	^ shortcuts anySatisfy: [ :shortcut | shortcut matches: pressedKeys ]
+]
+
 { #category : #initialization }
 SpToploAdapter >> initialize [
 
 	super initialize.
 
 	widgetSubscriptions := IdentityDictionary new.
-	presenterSubscriptions := IdentitySet new
+	presenterSubscriptions := IdentitySet new.
+	eventActions := IdentityDictionary new.
+	shortcuts := OrderedCollection new
+]
+
+{ #category : #'event installing' }
+SpToploAdapter >> installEvent: anEvent [
+	"Sent when a handler is added to a presenter that is already open"
+
+	anEvent installOn: self target: (self eventHandlerReceiver: widget)
+]
+
+{ #category : #'event installing' }
+SpToploAdapter >> installFocusLostEvent: anEvent to: anElement [
+
+	self addAction: anEvent action for: BlBlurEvent on: anElement
+]
+
+{ #category : #'event installing' }
+SpToploAdapter >> installFocusReceivedEvent: anEvent to: anElement [
+
+	self addAction: anEvent action for: BlFocusEvent on: anElement
+]
+
+{ #category : #'event installing' }
+SpToploAdapter >> installKeyDownEvent: anEvent to: anElement [
+	"As with Morphic, the handlers do not receive the keys of a shortcut. Bloc looks for the shortcut after this event."
+
+	self addAction: [ :event | (self hasShortcutFor: event) ifFalse: [ anEvent action cull: event ] ] for: BlKeyDownEvent on: anElement
+]
+
+{ #category : #'event installing' }
+SpToploAdapter >> installKeyUpEvent: anEvent to: anElement [
+
+	self addAction: anEvent action for: BlKeyUpEvent on: anElement
+]
+
+{ #category : #'event installing' }
+SpToploAdapter >> installMouseDoubleClickEvent: anEvent to: anElement [
+
+	self addAction: anEvent action for: BlDoubleClickEvent on: anElement
+]
+
+{ #category : #'event installing' }
+SpToploAdapter >> installMouseDownEvent: anEvent to: anElement [
+
+	self addAction: anEvent action for: BlMouseDownEvent on: anElement
+]
+
+{ #category : #'event installing' }
+SpToploAdapter >> installMouseEnterEvent: anEvent to: anElement [
+
+	self addAction: anEvent action for: BlMouseEnterEvent on: anElement
+]
+
+{ #category : #'event installing' }
+SpToploAdapter >> installMouseLeaveEvent: anEvent to: anElement [
+
+	self addAction: anEvent action for: BlMouseLeaveEvent on: anElement
+]
+
+{ #category : #'event installing' }
+SpToploAdapter >> installMouseMoveEvent: anEvent to: anElement [
+
+	self addAction: anEvent action for: BlMouseMoveEvent on: anElement
+]
+
+{ #category : #'event installing' }
+SpToploAdapter >> installMouseUpEvent: anEvent to: anElement [
+
+	self addAction: anEvent action for: BlMouseUpEvent on: anElement
 ]
 
 { #category : #testing }
 SpToploAdapter >> isVisible [
 	
 	^ widget isVisible
+]
+
+{ #category : #compatibility }
+SpToploAdapter >> removeShortcut: aBlShortcut [
+
+	widget removeShortcut: aBlShortcut
 ]
 
 { #category : #accessing }
@@ -123,11 +254,20 @@ SpToploAdapter >> removeStyle: aString [
 	self updateStyle
 ]
 
+{ #category : #protocol }
+SpToploAdapter >> showContextMenu [
+	"Hook: only the widgets of the adapters that use SpToploTWithContextMenu have a context menu"
+
+	
+]
+
 { #category : #initialization }
 SpToploAdapter >> subscribeToPresenter [
 	"Subscribe to the presenter so the widget updates on every change announcement."
 
-	model whenVisibleChangedDo: [ self updateVisible ]
+	model
+		whenVisibleChangedDo: [ self updateVisible ];
+		whenActionsChangedDo: [ self updateShortcuts ]
 ]
 
 { #category : #initialization }
@@ -215,6 +355,15 @@ SpToploAdapter >> updateAll [
 SpToploAdapter >> updateLayout [
 
 	widget matchParent
+]
+
+{ #category : #'updating widget' }
+SpToploAdapter >> updateShortcuts [
+	"The shortcuts of the previous actions must not work anymore"
+
+	shortcuts do: [ :shortcut | self removeShortcut: shortcut ].
+	shortcuts removeAll.
+	self addShortcuts
 ]
 
 { #category : #'updating widget' }

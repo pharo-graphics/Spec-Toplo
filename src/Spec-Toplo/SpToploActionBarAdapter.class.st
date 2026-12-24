@@ -9,8 +9,11 @@ Class {
 
 { #category : #initialization }
 SpToploActionBarAdapter >> subscribeToPresenter [
+	"No super: a toolbar announces that its items change, an action bar does not"
 
-	"super subscribeToPresenter."
+	model
+		whenVisibleChangedDo: [ self updateVisible ];
+		whenActionsChangedDo: [ self updateShortcuts ]
 ]
 
 { #category : #'updating widget' }

@@ -45,6 +45,13 @@ SpToploLayoutAdapter >> addConstraints: constraints toChild: childBlElement [
 	^ self subclassResponsibility
 ]
 
+{ #category : #initialization }
+SpToploLayoutAdapter >> addEventsTo: anElement [
+	"The layouts inside the layout of a presenter have this presenter as model too. Only the outermost one adds the handlers, so that each of them runs once."
+
+	model layout == layout ifTrue: [ super addEventsTo: anElement ]
+]
+
 { #category : #factory }
 SpToploLayoutAdapter >> buildWidget [
 	"Postpone creation to #layout:"

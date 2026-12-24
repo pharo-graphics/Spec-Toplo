@@ -12,13 +12,16 @@ Class {
 }
 
 { #category : #compatibility }
-SpToploAbstractTextAdapter >> bindKeyCombination: aKMKeyCombination toAction: aBlock [
+SpToploAbstractTextAdapter >> addShortcut: aBlShortcut [
 
-	widget editor addEditorShortcut: 
-		(BlShortcutWithAction new
-			 combination: (aKMKeyCombination acceptVisitor: SpToploKMVisitor new);
-			 action: aBlock;
-			 yourself).
+	widget editor addEditorShortcut: aBlShortcut
+]
+
+{ #category : #initialization }
+SpToploAbstractTextAdapter >> addShortcuts [
+
+	super addShortcuts.
+	self addKeyBindingsFromGroup: model rootCommandsGroup
 ]
 
 { #category : #'accessing widget' }
@@ -133,6 +136,12 @@ SpToploAbstractTextAdapter >> placeHolderText [
 	^ widget userData at: #specPlaceholder ifAbsent: [ nil ]
 ]
 
+{ #category : #compatibility }
+SpToploAbstractTextAdapter >> removeShortcut: aBlShortcut [
+
+	widget editor removeEditorShortcut: aBlShortcut
+]
+
 { #category : #'accessing widget' }
 SpToploAbstractTextAdapter >> selectAll [
 	
@@ -166,9 +175,12 @@ SpToploAbstractTextAdapter >> selectionInterval [
 
 { #category : #initialization }
 SpToploAbstractTextAdapter >> setPresenterText: aBlText [
+	"The widget also gives its text when it receives the one of the presenter, which did not change then"
 
-	eventHandler suspendEventHandlingDuring: [
-		model text: aBlText asString ]
+	| string |
+	string := aBlText asString.
+	model text asString = string ifTrue: [ ^ self ].
+	eventHandler suspendEventHandlingDuring: [ model text: string ]
 ]
 
 { #category : #'accessing widget' }
@@ -217,8 +229,7 @@ SpToploAbstractTextAdapter >> subscribeToWidget [
 
 	super subscribeToWidget.
 
-	widget addEventHandler: eventHandler.
-	self addKeyBindingsFromGroup: model rootCommandsGroup
+	widget addEventHandler: eventHandler
 ]
 
 { #category : #'accessing widget' }
