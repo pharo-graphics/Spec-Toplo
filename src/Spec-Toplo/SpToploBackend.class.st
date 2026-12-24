@@ -75,6 +75,12 @@ SpToploBackend >> listClass [
 	^ SpListPresenter
 ]
 
+{ #category : #'ui - dialogs' }
+SpToploBackend >> openFileDialog: aFileDialog [
+
+	^ self executeFileDialog: aFileDialog
+]
+
 { #category : #private }
 SpToploBackend >> openInnerWindow: aToInnerWindow on: aSpApplication [
 
