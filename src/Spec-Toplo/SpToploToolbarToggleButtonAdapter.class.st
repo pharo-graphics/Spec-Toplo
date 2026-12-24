@@ -26,9 +26,17 @@ SpToploToolbarToggleButtonAdapter >> subscribeToPresenter [
 ]
 
 { #category : #initialization }
-SpToploToolbarToggleButtonAdapter >> updateAction [
+SpToploToolbarToggleButtonAdapter >> subscribeToWidget [
+	"A state given by the program has no source event. As with Morphic, it does not run the action."
 
-	model action ifNotNil: [ widget checkAction: model action ]
+	super subscribeToWidget.
+
+	self subscribeToWidgetEvent: ToCheckableChangedEvent do: [ :event | event sourceEvent ifNotNil: [ self widgetToggled ] ]
+]
+
+{ #category : #initialization }
+SpToploToolbarToggleButtonAdapter >> updateAction [
+	"Nothing to do because the action runs when the user toggles the widget, see subscribeToWidget."
 ]
 
 { #category : #initialization }
@@ -42,4 +50,11 @@ SpToploToolbarToggleButtonAdapter >> updateAll [
 SpToploToolbarToggleButtonAdapter >> updateToggledState [
 
 	widget checked: model state
+]
+
+{ #category : #'updating presenter' }
+SpToploToolbarToggleButtonAdapter >> widgetToggled [
+
+	model state: widget checked.
+	model action ifNotNil: [ :action | action cull: model ]
 ]
