@@ -9,32 +9,19 @@ Class {
 
 { #category : #adding }
 SpToploScrollableAdapter >> addChildElement: aToElement with: aSpBoxConstraints [
-	 
-	widget children first addChild: aToElement
+
+	self scrolledElement addChild: aToElement
 ]
 
 { #category : #adding }
 SpToploScrollableAdapter >> addConstraints: aSpBoxConstraints toChild: childBlElement [
-	"Add constraint from Spec2 and apply custom constraint required by Toplo"
+	"The layout of my scrolled element gives its extent to a child that fits its content.
+	I do not send #fitContent, because a label keeps a limited width when it wraps or when it is ellipsized."
 
-	"Compute size in fit context"
-
-	childBlElement whenLayoutedDoOnce: [ :layout |
-			childBlElement fitContent.
-			childBlElement whenLayoutedDoOnce: [ 
-			"Set min values. These values will be used when computing when to display scrollbar"
-			childBlElement minWidth: childBlElement width.
-			childBlElement minHeight: childBlElement height.
-			"reset to default matchParent"
-			childBlElement matchParent ] ].
-
-
-
-
-	aSpBoxConstraints isExpand ifFalse: [
-		self
-			updateAsNonExpandedChild: childBlElement
-			with: aSpBoxConstraints ].
+	childBlElement
+		hFitContent;
+		vFitContent.
+	aSpBoxConstraints isExpand ifFalse: [ self updateAsNonExpandedChild: childBlElement with: aSpBoxConstraints ].
 
 	^ childBlElement
 ]
@@ -48,13 +35,18 @@ SpToploScrollableAdapter >> childWidget [
 SpToploScrollableAdapter >> children [
 	"Debug API. Answer the widgets added to this layout."
 
-	^ self scrollableElement children
+	^ self scrolledElement children
 ]
 
 { #category : #accessing }
 SpToploScrollableAdapter >> defaultMargin [
+	"The scrollbars are in the other half of the margin: see #newToploWidget"
 
-	^ BlInsets all: 8
+	^ BlInsets
+		  top: 8
+		  left: 8
+		  bottom: 0
+		  right: 0
 ]
 
 { #category : #'instance creation' }
@@ -65,51 +57,63 @@ SpToploScrollableAdapter >> newChildBlElement: aPresenter constrainedBy: aSpBoxC
 
 { #category : #'instance creation' }
 SpToploScrollableAdapter >> newToploWidget [
+	"The scrollbars are in the margin of the scrollable element, so they do not cover its content"
 
-	| scrollableElement hBar vBar scrollPane |
+	| scrollableElement horizontalBar verticalBar |
 	scrollableElement := ToScrollableElement new
-		                     constraintsDo: [ :c |
-				                     c horizontal matchParent.
-				                     c vertical matchParent ];
+		                     matchParent;
+		                     margin: (BlInsets
+			                      top: 0
+			                      left: 0
+			                      bottom: 8
+			                      right: 8);
+		                     addChild: (ToElement new
+			                      layout: SpToploScrolledLayout new;
+			                      matchParent;
+			                      yourself);
 		                     yourself.
 
-	hBar := BlHorizontalScrollbarElement new
-		        constraintsDo: [ :c |
-				        c ignoreByLayout.
-				        c ignored vertical alignBottom ];
-		        attachTo: scrollableElement;
-		        yourself.
+	horizontalBar := BlHorizontalScrollbarElement new
+		                 constraintsDo: [ :constraints |
+			                 constraints ignoreByLayout.
+			                 constraints ignored vertical alignBottom ];
+		                 attachTo: scrollableElement;
+		                 yourself.
 
-	vBar := BlVerticalScrollbarElement new
-		        constraintsDo: [ :c |
-				        c ignoreByLayout.
-				        c ignored horizontal alignRight ];
-		        attachTo: scrollableElement;
-		        yourself.
+	verticalBar := BlVerticalScrollbarElement new
+		               constraintsDo: [ :constraints |
+			               constraints ignoreByLayout.
+			               constraints ignored horizontal alignRight ];
+		               attachTo: scrollableElement;
+		               yourself.
 
-	scrollPane := ToElement new
-		              addChild: scrollableElement;
-		              addChild: vBar;
-		              addChild: hBar;
-		              margin: self defaultMargin;
-		              constraintsDo: [ :c |
-				              c horizontal matchParent.
-				              c vertical matchParent ];
-		              yourself.
-
-	^ scrollPane
+	^ ToElement new
+		  layout: BlFrameLayout new;
+		  addChild: scrollableElement;
+		  addChild: verticalBar;
+		  addChild: horizontalBar;
+		  margin: self defaultMargin;
+		  matchParent;
+		  yourself
 ]
 
 { #category : #adding }
 SpToploScrollableAdapter >> remove: aPresenter [
 
-	self scrollableElement removeChild: aPresenter adapter widget
+	self scrolledElement removeChild: aPresenter adapter widget
 ]
 
 { #category : #accessing }
 SpToploScrollableAdapter >> scrollableElement [
 
 	^ widget children first
+]
+
+{ #category : #accessing }
+SpToploScrollableAdapter >> scrolledElement [
+	"The element that holds my child. It fills the visible area even if my child is hidden."
+
+	^ self scrollableElement scrolledElement
 ]
 
 { #category : #adding }
