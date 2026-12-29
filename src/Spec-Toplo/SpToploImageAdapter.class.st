@@ -9,40 +9,23 @@ Class {
 
 { #category : #factory }
 SpToploImageAdapter >> buildWidget [
-	"When the presenter scales its image, the image is the content of a scalable element, which fits it in my bounds and keeps its aspect ratio. The scalable element is inside a Toplo element, so that the help and the enablement work as for the other widgets."
+	"Only a new widget takes the `autoScale:` of the presenter into account."
 
-	| imageElement |
-	imageElement := ToImage new.
-	model isAutoScale ifFalse: [ ^ imageElement ].
-	^ ToElement new
-		  layout: BlFrameLayout new;
-		  addChild: (BlScalableElement new
-			   fitAll;
-			   contentElement: imageElement;
-			   constraintsDo: [ :constraints |
-				   constraints horizontal matchParent.
-				   constraints vertical matchParent ];
-			   yourself);
+	^ ToImage new
+		  fit: (model isAutoScale ifTrue: [ BlImageFit contain ] ifFalse: [ BlImageFit none ]);
 		  yourself
 ]
 
 { #category : #testing }
 SpToploImageAdapter >> hasImageAutoscaled [
 
-	^ self imageElement ~~ widget
+	^ widget fit = BlImageFit contain
 ]
 
 { #category : #accessing }
 SpToploImageAdapter >> image [
 
-	^ self imageElement innerFormImage
-]
-
-{ #category : #accessing }
-SpToploImageAdapter >> imageElement [
-	"Answer the element that shows the image: my widget, or the content of its scalable element when the image is scaled to fit."
-
-	^ model isAutoScale ifTrue: [ widget firstChild contentElement ] ifFalse: [ widget ]
+	^ widget innerFormImage
 ]
 
 { #category : #initialization }
@@ -62,5 +45,5 @@ SpToploImageAdapter >> updateAll [
 { #category : #'updating widget' }
 SpToploImageAdapter >> updateImage [
 
-	self imageElement innerImage: model image
+	widget innerImage: model image
 ]
