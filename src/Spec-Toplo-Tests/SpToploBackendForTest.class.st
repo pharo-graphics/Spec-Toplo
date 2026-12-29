@@ -105,16 +105,13 @@ SpToploBackendForTest >> closeAllWindows [
 SpToploBackendForTest >> colorOfTextWith: attributes [
 	"Return the color that draws a text with these attributes, whichever attribute gives it"
 
-	| builder |
-	builder := BlTextFontAndStyleBuilder new.
-	attributes do: [ :attribute | attribute applyOnFontAndStyleBuilder: builder ].
-	^ builder color
+	^ (self fontAndStyleOfTextWith: attributes) color
 ]
 
 { #category : #accessing }
 SpToploBackendForTest >> colorShownByLabel: anAdapter [
 
-	^ self colorOfTextWith: (anAdapter widget text attributesAt: 1)
+	^ (self fontAndStyleOfLabel: anAdapter) color
 ]
 
 { #category : #asserting }
@@ -138,13 +135,33 @@ SpToploBackendForTest >> firstRowNodeOf: aSpToploListAdapter [
 	^ aSpToploListAdapter firstRowNode
 ]
 
-{ #category : #accessing }
-SpToploBackendForTest >> fontSizeShownByLabel: anAdapter [
+{ #category : #private }
+SpToploBackendForTest >> fontAndStyleOfLabel: anAdapter [
+	"Answer the font and the color that draw the beginning of the text."
+
+	^ self fontAndStyleOfTextWith: ((self textElementsOfLabel: anAdapter) first text attributesAt: 1)
+]
+
+{ #category : #private }
+SpToploBackendForTest >> fontAndStyleOfTextWith: attributes [
 
 	| builder |
 	builder := BlTextFontAndStyleBuilder new.
-	(anAdapter widget text attributesAt: 1) do: [ :attribute | attribute applyOnFontAndStyleBuilder: builder ].
-	^ builder resolvedFontSize value
+	attributes do: [ :attribute | attribute applyOnFontAndStyleBuilder: builder ].
+	^ builder
+]
+
+{ #category : #accessing }
+SpToploBackendForTest >> fontFamilyShownByLabel: anAdapter [
+	"A font keeps the name that was asked, even when Bloc does not have this font: the face is the one that draws."
+
+	^ (self fontAndStyleOfLabel: anAdapter) font asAeFTFace familyName
+]
+
+{ #category : #accessing }
+SpToploBackendForTest >> fontSizeShownByLabel: anAdapter [
+
+	^ (self fontAndStyleOfLabel: anAdapter) resolvedFontSize value
 ]
 
 { #category : #accessing }
@@ -157,6 +174,14 @@ SpToploBackendForTest >> host [
 SpToploBackendForTest >> host: aHost [
 
 	host := aHost
+]
+
+{ #category : #accessing }
+SpToploBackendForTest >> linesShownByLabel: anAdapter [
+
+	| elementsByLine |
+	elementsByLine := (self textElementsOfLabel: anAdapter) groupedBy: [ :element | element boundsInSpace top ].
+	^ elementsByLine values collect: [ :elements | '' join: (elements collect: [ :element | element text asString ]) ]
 ]
 
 { #category : #opening }
@@ -240,7 +265,27 @@ SpToploBackendForTest >> stylesOf: aText [
 { #category : #accessing }
 SpToploBackendForTest >> stylesShownByLabel: anAdapter [
 
-	^ self stylesOf: anAdapter widget text
+	^ self stylesOf: (self textElementsOfLabel: anAdapter) first text
+]
+
+{ #category : #accessing }
+SpToploBackendForTest >> textBottomShownByLabel: anAdapter [
+
+	^ ((self textElementsOfLabel: anAdapter) max: [ :element | element boundsInSpace bottom ]) + anAdapter widgetSpace position y
+]
+
+{ #category : #private }
+SpToploBackendForTest >> textElementsOfLabel: anAdapter [
+	"A wrapping label has a text element for each word, with its own look."
+
+	^ anAdapter widget allChildrenBreadthFirstSelect: [ :element | element isTextElement ]
+]
+
+{ #category : #accessing }
+SpToploBackendForTest >> textShownByLabel: anAdapter [
+	"An element whose text is ellipsized draws another text than its own"
+
+	^ '' join: ((self textElementsOfLabel: anAdapter) collect: [ :element | element paragraph text asString ])
 ]
 
 { #category : #testing }

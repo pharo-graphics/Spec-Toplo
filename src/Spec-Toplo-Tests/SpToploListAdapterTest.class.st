@@ -51,6 +51,22 @@ SpToploListAdapterTest >> testDisplayBackgroundColor [
 ]
 
 { #category : #tests }
+SpToploListAdapterTest >> testDisplayBlocksThatAnswerNilLeaveTheLookOfTheTheme [
+
+	| attributesOfTheTheme |
+	self openListWith: [ :list |  ].
+	attributesOfTheTheme := (listPresenter adapter textAttributesOf: #a) asSet.
+	self openListWith: [ :list |
+		list
+			displayColor: [ nil ];
+			displayBold: [ nil ];
+			displayItalic: [ nil ];
+			displayUnderline: [ nil ];
+			displayStrikethrough: [ nil ] ].
+	self assert: (listPresenter adapter textAttributesOf: #a) asSet equals: attributesOfTheTheme
+]
+
+{ #category : #tests }
 SpToploListAdapterTest >> testDisplayBold [
 
 	self openListWith: [ :list | list displayBold: [ :item | item = #b ] ].

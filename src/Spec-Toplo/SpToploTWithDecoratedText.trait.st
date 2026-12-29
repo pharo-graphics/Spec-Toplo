@@ -8,28 +8,37 @@ Trait {
 
 { #category : #'updating widget' }
 SpToploTWithDecoratedText >> decorateText: aToLabel as: aDecoratedText for: anObject [
-	"Give aToLabel the styles that aDecoratedText asks for anObject. A label can be decorated again, so the styles that do not apply anymore are removed.
+	"Give the new label aToLabel the styles that aDecoratedText asks for anObject.
 	The skin of a label writes the color and the weight of its text from the tokens, so these two styles are set with tokens.
 	The color that aDecoratedText asks for replaces the ones of the text, as with Morphic."
 
-	aDecoratedText displayColor ifNotNil: [ :block |
-		(block cull: anObject) ifNotNil: [ :color |
-			aToLabel text: (aToLabel text copy
-				 clearAttributesOfClass: BlTextForegroundAttribute;
-				 yourself).
-			aToLabel addTokenNamed: #'color-text' withValue: color ] ].
-	aDecoratedText displayBold ifNotNil: [ :block |
-		aToLabel addTokenNamed: #'font-weight-attribute' withValue: ((block cull: anObject) ifTrue: [ BlFontWeightAttribute bold ] ifFalse: [ BlFontWeightAttribute normal ]) ].
-	aDecoratedText displayItalic ifNotNil: [ :block | (block cull: anObject) ifTrue: [ aToLabel italic ] ifFalse: [ aToLabel normal ] ].
-	self underlineOrStrikeThrough: aToLabel as: aDecoratedText for: anObject
+	(self valueOf: aDecoratedText displayColor for: anObject) ifNotNil: [ :color |
+		aToLabel text: (aToLabel text copy
+			 clearAttributesOfClass: BlTextForegroundAttribute;
+			 yourself).
+		aToLabel addTokenNamed: #'color-text' withValue: color ].
+	(self valueOf: aDecoratedText displayBold for: anObject) ifNotNil: [ :isBold |
+		aToLabel addTokenNamed: #'font-weight-attribute' withValue: (isBold ifTrue: [ BlFontWeightAttribute bold ] ifFalse: [ BlFontWeightAttribute normal ]) ].
+	((self valueOf: aDecoratedText displayItalic for: anObject) ifNil: [ false ]) ifTrue: [ aToLabel text italic ].
+	self underlineOrStrikeThrough: aToLabel text as: aDecoratedText for: anObject
 ]
 
 { #category : #'updating widget' }
-SpToploTWithDecoratedText >> underlineOrStrikeThrough: aToLabel as: aDecoratedText for: anObject [
+SpToploTWithDecoratedText >> underlineOrStrikeThrough: aText as: aDecoratedText for: anObject [
 	"A text has only one decoration attribute, so the two lines are set together."
 
-	(aDecoratedText displayUnderline isNil and: [ aDecoratedText displayStrikethrough isNil ]) ifTrue: [ ^ self ].
-	aToLabel attributesBuilder decorationDo: [ :decoration |
-		aDecoratedText displayUnderline ifNotNil: [ :block | (block cull: anObject) ifTrue: [ decoration underline ] ].
-		aDecoratedText displayStrikethrough ifNotNil: [ :block | (block cull: anObject) ifTrue: [ decoration lineThrough ] ] ]
+	| isUnderlined isStruckThrough |
+	isUnderlined := (self valueOf: aDecoratedText displayUnderline for: anObject) ifNil: [ false ].
+	isStruckThrough := (self valueOf: aDecoratedText displayStrikethrough for: anObject) ifNil: [ false ].
+	(isUnderlined or: [ isStruckThrough ]) ifFalse: [ ^ self ].
+	aText decorationDo: [ :decoration |
+		isUnderlined ifTrue: [ decoration underline ].
+		isStruckThrough ifTrue: [ decoration lineThrough ] ]
+]
+
+{ #category : #private }
+SpToploTWithDecoratedText >> valueOf: aDisplayBlock for: anObject [
+	"nil when nothing is asked for anObject: the block answers nil, or there is no block"
+
+	^ aDisplayBlock ifNotNil: [ aDisplayBlock cull: anObject ]
 ]

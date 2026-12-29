@@ -1,11 +1,17 @@
 "
 I'm a Spec adapter for widgets.
+
+## Variables
+
+### Instance variables
+
+- **styleValues** (`Dictionary`): the last value that the styles gave to each part of the look of my widget.
 "
 Class {
 	#name : #SpToploWidgetAdapter,
 	#superclass : #SpToploAdapter,
 	#instVars : [
-		'styleTokens'
+		'styleValues'
 	],
 	#category : #'Spec-Toplo-Adapters'
 }
@@ -64,7 +70,7 @@ SpToploWidgetAdapter >> helpText [
 SpToploWidgetAdapter >> initialize [
 
 	super initialize.
-	styleTokens := Set new
+	styleValues := Dictionary new
 ]
 
 { #category : #testing }
@@ -101,6 +107,16 @@ SpToploWidgetAdapter >> textColorIn: aStyle [
 	^ aStyle colorOf: SpFontStyle
 ]
 
+{ #category : #'updating widget' }
+SpToploWidgetAdapter >> update: aSymbol with: aValue do: aBlock [
+	"Give a new value of the styles to my widget with aBlock, or nil when the styles give none anymore.
+	The same value again does nothing, because an application can change the look of the widget too."
+
+	(styleValues at: aSymbol ifAbsent: [ nil ]) = aValue ifTrue: [ ^ self ].
+	styleValues at: aSymbol put: aValue.
+	aBlock value: aValue
+]
+
 { #category : #initialization }
 SpToploWidgetAdapter >> updateAll [
 
@@ -121,30 +137,32 @@ SpToploWidgetAdapter >> updateEnabled [
 { #category : #'updating widget' }
 SpToploWidgetAdapter >> updateHelp [
 
-	widget userData at: #specHelpText put: model help.
+	| help |
+	help := model help ifNotNil: [ :string | string localizedForPresenter: model ].
+	widget userData at: #specHelpText put: help.
 
-	model help
-		ifNil: [ widget removeTooltip ]
-		ifNotNil: [ :help | widget tooltipString: help  ]
+	help ifNil: [ widget removeTooltip ] ifNotNil: [ widget tooltipString: help ]
 ]
 
 { #category : #'updating widget' }
 SpToploWidgetAdapter >> updateStyle [
-	"A style gives the size, the weight and the color of the text. The skins read them from the tokens, and set the background, the borders and the extent themselves."
 
-	| style |
-	style := SpToploStyle fromStylesheet: model application styleSheet adapter: self.
+	self updateStyleWith: (SpToploStyle fromStylesheet: model application styleSheet adapter: self)
+]
+
+{ #category : #'updating widget' }
+SpToploWidgetAdapter >> updateStyleWith: aStyle [
+	"A style gives the font and the color of the text. The skins read them from the tokens, and set the background, the borders and the extent themselves."
+
 	self
-		updateToken: #'font-size' with: style fontSize;
-		updateToken: #'font-weight-attribute' with: style fontWeight;
-		updateToken: #'color-text' with: (self textColorIn: style)
+		updateToken: #'font-name' with: aStyle fontName;
+		updateToken: #'font-size' with: aStyle fontSize;
+		updateToken: #'font-weight-attribute' with: aStyle fontWeight;
+		updateToken: #'color-text' with: (self textColorIn: aStyle)
 ]
 
 { #category : #'updating widget' }
 SpToploWidgetAdapter >> updateToken: aSymbol with: aValue [
-	"Remove the token only if a style gave it, because an application can give tokens to the widget too"
 
-	aValue ifNil: [ (styleTokens remove: aSymbol ifAbsent: [ nil ]) ifNotNil: [ widget removeTokenNamed: aSymbol ] ] ifNotNil: [
-		styleTokens add: aSymbol.
-		widget addTokenNamed: aSymbol withValue: aValue ]
+	self update: aSymbol with: aValue do: [ :value | value ifNil: [ widget removeTokenNamed: aSymbol ] ifNotNil: [ widget addTokenNamed: aSymbol withValue: value ] ]
 ]
