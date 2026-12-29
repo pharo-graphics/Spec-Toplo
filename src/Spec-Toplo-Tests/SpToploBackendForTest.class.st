@@ -288,6 +288,14 @@ SpToploBackendForTest >> textShownByLabel: anAdapter [
 	^ '' join: ((self textElementsOfLabel: anAdapter) collect: [ :element | element paragraph text asString ])
 ]
 
+{ #category : #accessing }
+SpToploBackendForTest >> textsInFirstRowOf: anAdapter [
+
+	| textElements |
+	textElements := anAdapter firstRowNode allChildrenBreadthFirstSelect: [ :element | element isTextElement ].
+	^ (textElements asArray sorted: [ :element | element boundsInSpace left ] ascending) collect: [ :element | element paragraph text asString ]
+]
+
 { #category : #testing }
 SpToploBackendForTest >> waitUntilUIRedrawed [
 	"Wait until the space of every open window is settled."
