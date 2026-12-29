@@ -29,6 +29,17 @@ SpToploTWithContextMenu >> menuPresenterIfAbsent: aBlock [
 	^ aMenuPresenter ifNil: [ aBlock value ]
 ]
 
+{ #category : #protocol }
+SpToploTWithContextMenu >> showContextMenu [
+	"Open the menu that a right click opens, at the center of my widget"
+
+	(self model actions isNil and: [ self model contextMenu isNil ]) ifTrue: [ ^ self ].
+	self widget ensuredContextMenuManager popupEvent: (BlMouseDownEvent new
+		 position: self widget boundsInSpace center;
+		 currentTarget: self widget;
+		 yourself)
+]
+
 { #category : #'updating widget' }
 SpToploTWithContextMenu >> updateMenu [
 	"Some presenters with context menu send this message to their adapters."

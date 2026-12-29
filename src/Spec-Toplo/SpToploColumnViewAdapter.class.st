@@ -75,6 +75,13 @@ SpToploColumnViewAdapter >> columns [
 	^ widget columns
 ]
 
+{ #category : #private }
+SpToploColumnViewAdapter >> eventHandlerReceiver: aTable [
+	"The list inside the table takes the focus and the clicks"
+
+	^ aTable list
+]
+
 { #category : #testing }
 SpToploColumnViewAdapter >> firstLabelOf: anItem [
 	"Answer the first label in the row that shows anItem, which must be visible."
@@ -141,6 +148,12 @@ SpToploColumnViewAdapter >> subscribeToWidget [
 		subscribeToWidgetEvent: ToListStrongSelectionEvent on: widget list do: [ model doActivateAtIndex: model selection selectedIndex ]
 ]
 
+{ #category : #protocol }
+SpToploColumnViewAdapter >> takeKeyboardFocus [
+
+	widget list requestFocus
+]
+
 { #category : #enumerating }
 SpToploColumnViewAdapter >> traversePresentersDo: aFullBlockClosure excluding: aCollection [ 
 	self flag: #todo
@@ -204,26 +217,20 @@ SpToploColumnViewAdapter >> visitCompositeColumn: aSpTableColumn [
 
 	| column |
 	column := self buildGenericToTableColumnFrom: aSpTableColumn.
-	(aSpTableColumn columns isNotEmpty and: [
-		 aSpTableColumn columns first isKindOf: SpCheckBoxTableColumn ])
+	(aSpTableColumn columns isNotEmpty and: [ aSpTableColumn columns first isKindOf: SpCheckBoxTableColumn ])
 		ifTrue: [
 			widget useCheckbox: true.
-			aSpTableColumn columns first onActivation ifNotNil: [ :activationBlock |
-				additionnalActivationBlocks add: activationBlock ].
-			aSpTableColumn columns first onDeactivation ifNotNil: [ :deactivationBlock |
-				additionnalDeactivationBlocks add: deactivationBlock ] ]
+			aSpTableColumn columns first onActivation ifNotNil: [ :activationBlock | additionnalActivationBlocks add: activationBlock ].
+			aSpTableColumn columns first onDeactivation ifNotNil: [ :deactivationBlock | additionnalDeactivationBlocks add: deactivationBlock ] ]
 		ifFalse: [
 			column cellBuilder: [ :element :dataItem :holder |
 				| pane |
 				pane := ToElement new.
 				pane
-					layout: BlLinearLayout horizontal;
-					fitContent.
-				aSpTableColumn columns do: [ :innerColumn |
-					(innerColumn acceptColumnVisitor: self) cellBuilder
-						value: pane
-						value: dataItem
-						value: holder ].
+					layout: SpToploRowLayout horizontal;
+					hFitContentLimited;
+					vFitContent.
+				aSpTableColumn columns do: [ :innerColumn | (innerColumn acceptColumnVisitor: self) cellBuilder value: pane value: dataItem value: holder ].
 				element addChild: pane ] ].
 	^ column
 ]

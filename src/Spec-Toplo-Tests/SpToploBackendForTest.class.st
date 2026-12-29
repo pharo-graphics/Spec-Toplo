@@ -101,6 +101,22 @@ SpToploBackendForTest >> closeAllWindows [
 		self host isRunning ifTrue: [ self host settle ] ]
 ]
 
+{ #category : #accessing }
+SpToploBackendForTest >> colorOfTextWith: attributes [
+	"Return the color that draws a text with these attributes, whichever attribute gives it"
+
+	| builder |
+	builder := BlTextFontAndStyleBuilder new.
+	attributes do: [ :attribute | attribute applyOnFontAndStyleBuilder: builder ].
+	^ builder color
+]
+
+{ #category : #accessing }
+SpToploBackendForTest >> colorShownByLabel: anAdapter [
+
+	^ self colorOfTextWith: (anAdapter widget text attributesAt: 1)
+]
+
 { #category : #asserting }
 SpToploBackendForTest >> denyHasHeader: aSpToploListAdapter [
 
@@ -126,6 +142,15 @@ SpToploBackendForTest >> firstRowNodeOf: aSpToploListAdapter [
 	"Answer the node of the first row of the adapted list or table."
 
 	^ aSpToploListAdapter firstRowNode
+]
+
+{ #category : #accessing }
+SpToploBackendForTest >> fontSizeShownByLabel: anAdapter [
+
+	| builder |
+	builder := BlTextFontAndStyleBuilder new.
+	(anAdapter widget text attributesAt: 1) do: [ :attribute | attribute applyOnFontAndStyleBuilder: builder ].
+	^ builder resolvedFontSize value
 ]
 
 { #category : #accessing }

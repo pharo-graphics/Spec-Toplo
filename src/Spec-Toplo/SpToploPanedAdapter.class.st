@@ -22,9 +22,7 @@ SpToploPanedAdapter >> addChildElement: aBlElement with: aSpPanedConstraints [
 
 	| isReplacement |
 	isReplacement := constraintsToReuse isNotNil.
-	isReplacement ifTrue: [
-		aBlElement constraints: constraintsToReuse.
-		constraintsToReuse := nil ].
+	isReplacement ifTrue: [ self reuseConstraintsFor: aBlElement ].
 	(self isFirstPlace: aSpPanedConstraints) ifTrue: [ widget addChildFirst: aBlElement as: #firstPaned ] ifFalse: [ widget addChild: aBlElement as: #secondPaned ].
 	self children size = 2 ifFalse: [ ^ self ].
 	widget addDividers.
@@ -89,6 +87,18 @@ SpToploPanedAdapter >> remove: aPresenter [
 	widget
 		removeDividers;
 		removeChild: aBlElement
+]
+
+{ #category : #adding }
+SpToploPanedAdapter >> reuseConstraintsFor: aBlElement [
+	"Give the size of the replaced element to its replacement. The padding is the border width of the layout of aBlElement, so it stays its own."
+
+	| padding |
+	padding := aBlElement padding.
+	aBlElement
+		constraints: constraintsToReuse;
+		padding: padding.
+	constraintsToReuse := nil
 ]
 
 { #category : #'updating widget' }

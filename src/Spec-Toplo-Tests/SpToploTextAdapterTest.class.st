@@ -27,3 +27,21 @@ SpToploTextAdapterTest >> testCursorPosition [
 	textPresenter cursorPositionIndex: 5.
 	self assert: textPresenter cursorPosition equals: 1 @ 2
 ]
+
+{ #category : #tests }
+SpToploTextAdapterTest >> testOpeningDoesNotChangeTheText [
+
+	| text numberOfChanges |
+	numberOfChanges := 0.
+	text := SpTextPresenter newApplication: application.
+	text
+		text: 'Some text';
+		whenTextChangedDo: [ numberOfChanges := numberOfChanges + 1 ].
+	text open.
+	self waitUntilUIRedrawed.
+	self assert: numberOfChanges equals: 0.
+
+	text adapter type: 'More'.
+	self waitUntilUIRedrawed.
+	self assert: numberOfChanges equals: 1
+]

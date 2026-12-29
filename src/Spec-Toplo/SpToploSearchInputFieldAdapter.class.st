@@ -6,9 +6,3 @@ Class {
 	#superclass : #SpToploTextInputFieldAdapter,
 	#category : #'Spec-Toplo-Adapters'
 }
-
-{ #category : #protocol }
-SpToploSearchInputFieldAdapter >> takeKeyboardFocus [
-
-	self flag: #toImplement
-]

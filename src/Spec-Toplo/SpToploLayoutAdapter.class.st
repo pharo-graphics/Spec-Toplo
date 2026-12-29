@@ -45,6 +45,13 @@ SpToploLayoutAdapter >> addConstraints: constraints toChild: childBlElement [
 	^ self subclassResponsibility
 ]
 
+{ #category : #initialization }
+SpToploLayoutAdapter >> addEventsTo: anElement [
+	"The layouts inside the layout of a presenter have this presenter as model too. Only the outermost one adds the handlers, so that each of them runs once."
+
+	model layout == layout ifTrue: [ super addEventsTo: anElement ]
+]
+
 { #category : #factory }
 SpToploLayoutAdapter >> buildWidget [
 	"Postpone creation to #layout:"
@@ -64,6 +71,13 @@ SpToploLayoutAdapter >> children [
 	"Debug API. Answer the widgets added to this layout."
 
 	^ widget children
+]
+
+{ #category : #accessing }
+SpToploLayoutAdapter >> defaultMargin [
+	"Answer the margin of my element when its parent gives it none."
+
+	^ BlInsets empty
 ]
 
 { #category : #testing }
@@ -120,6 +134,25 @@ SpToploLayoutAdapter >> newToploWidget [
 SpToploLayoutAdapter >> remove: aPresenter [
 
 	widget removeChild: aPresenter adapter widget
+]
+
+{ #category : #private }
+SpToploLayoutAdapter >> replaceLayoutWith: aLayout [
+	"Show aLayout, the new layout of my presenter, in place of my element. The new element takes the layout constraints of mine, so it keeps my place in my parent. Only its padding, which is the border width of aLayout, stays its own, and its margin when my parent gave me none. Before my element is shown, there is nothing to replace: aLayout is built when the presenter is."
+
+	| oldElement newElement padding margin |
+	oldElement := self widget.
+	(oldElement isNotNil and: [ oldElement hasParent ]) ifFalse: [ ^ self ].
+
+	self model adapter: (aLayout buildAdapterFor: self model bindings: self model application adapterBindings).
+	newElement := self model adapter widget.
+	padding := newElement padding.
+	margin := (oldElement margin = self defaultMargin ifTrue: [ newElement ] ifFalse: [ oldElement ]) margin.
+	newElement
+		constraints: oldElement constraints;
+		padding: padding;
+		margin: margin.
+	oldElement parent replaceChild: oldElement with: newElement
 ]
 
 { #category : #initialization }

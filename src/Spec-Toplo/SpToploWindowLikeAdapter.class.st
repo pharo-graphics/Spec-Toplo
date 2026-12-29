@@ -26,6 +26,12 @@ SpToploWindowLikeAdapter >> addPresenterIn: aBlSpace withSpecLayout: aSpExecutab
 		updateStatusBar
 ]
 
+{ #category : #accessing }
+SpToploWindowLikeAdapter >> addShortcut: aBlShortcut [
+
+	self widgetElement addShortcut: aBlShortcut
+]
+
 { #category : #'window management' }
 SpToploWindowLikeAdapter >> beep [
 	"Bloc cannot play a sound, so make the window flash, as Morphic does."
@@ -192,6 +198,12 @@ SpToploWindowLikeAdapter >> rebuildWithSpecLayout: aSpecLayout [
 	self updateContentWithSpecLayout: aSpecLayout
 ]
 
+{ #category : #accessing }
+SpToploWindowLikeAdapter >> removeShortcut: aBlShortcut [
+
+	self widgetElement removeShortcut: aBlShortcut
+]
+
 { #category : #'window management' }
 SpToploWindowLikeAdapter >> resize: aPoint [
 
@@ -247,10 +259,10 @@ SpToploWindowLikeAdapter >> updateAll [
 
 { #category : #accessing }
 SpToploWindowLikeAdapter >> updateContentWithSpecLayout: aSpExecutableLayout [
-	"Build the presenter of the window, and establish the Toplo widget as content of the window."
+	"Build the presenter of the window, and establish the Toplo widget as content of the window. The current content is removed first: building with a new layout sets the layout of the presenter, and the presenter must not replace an element that is still shown."
 
-	widget root content:
-		(model presenter buildWithLayout: aSpExecutableLayout)
+	widget root content: BlElement new.
+	widget root content: (model presenter buildWithLayout: aSpExecutableLayout)
 ]
 
 { #category : #accessing }

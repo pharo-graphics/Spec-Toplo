@@ -13,6 +13,12 @@ SpToploCheckBoxAdapter >> buildWidget [
 	^ ToCheckbox new
 ]
 
+{ #category : #testing }
+SpToploCheckBoxAdapter >> keepsClicks [
+
+	^ true
+]
+
 { #category : #accessing }
 SpToploCheckBoxAdapter >> label [
 	
