@@ -10,9 +10,10 @@ Class {
 { #category : #'instance creation' }
 SpToploDirectionableLayoutAdapter >> newHorizontalPane [
 
-	^ ToPane horizontal
-		matchParent;
-		yourself
+	^ ToPane new
+		  layout: SpToploRowLayout horizontal;
+		  matchParent;
+		  yourself
 ]
 
 { #category : #'instance creation' }
