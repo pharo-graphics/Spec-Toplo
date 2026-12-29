@@ -27,7 +27,8 @@ SpToploAdapter >> adaptToploWidget [
 		updateAll;
 		addShortcuts;
 		subscribeToPresenter;
-		subscribeToWidget
+		subscribeToWidget;
+		addEventsTo: widget
 ]
 ```
 
@@ -41,6 +42,7 @@ Each stage has a single, well-defined responsibility:
 | `addShortcuts` | Binds key combinations from presenter actions to the widget. | Handled automatically in base `SpToploAdapter`. |
 | `subscribeToPresenter` | Listens to model announcements (`when<Prop>ChangedDo:`). | **Always send `super subscribeToPresenter` first**. Each callback delegates directly to `self update<Prop>`. |
 | `subscribeToWidget` | Listens to Toplo widget events to update `model`. | **Always send `super subscribeToWidget` first**. Must use lifecycle-tracked subscription helpers. |
+| `addEventsTo:` | Calls the blocks that the presenter received with `eventHandler`. | Handled automatically in base `SpToploAdapter`. Answer `true` in `keepsClicks` when a click on the widget is not for the owners of the presenter, as for a button. |
 
 ---
 

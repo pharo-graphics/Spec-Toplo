@@ -9,9 +9,15 @@ Trait {
 { #category : #'updating widget' }
 SpToploTWithDecoratedText >> decorateText: aToLabel as: aDecoratedText for: anObject [
 	"Give aToLabel the styles that aDecoratedText asks for anObject. A label can be decorated again, so the styles that do not apply anymore are removed.
-	The skin of a label writes the color and the weight of its text from the tokens, so these two styles are set with tokens."
+	The skin of a label writes the color and the weight of its text from the tokens, so these two styles are set with tokens.
+	The color that aDecoratedText asks for replaces the ones of the text, as with Morphic."
 
-	aDecoratedText displayColor ifNotNil: [ :block | (block cull: anObject) ifNotNil: [ :color | aToLabel addTokenNamed: #'color-text' withValue: color ] ].
+	aDecoratedText displayColor ifNotNil: [ :block |
+		(block cull: anObject) ifNotNil: [ :color |
+			aToLabel text: (aToLabel text copy
+				 clearAttributesOfClass: BlTextForegroundAttribute;
+				 yourself).
+			aToLabel addTokenNamed: #'color-text' withValue: color ] ].
 	aDecoratedText displayBold ifNotNil: [ :block |
 		aToLabel addTokenNamed: #'font-weight-attribute' withValue: ((block cull: anObject) ifTrue: [ BlFontWeightAttribute bold ] ifFalse: [ BlFontWeightAttribute normal ]) ].
 	aDecoratedText displayItalic ifNotNil: [ :block | (block cull: anObject) ifTrue: [ aToLabel italic ] ifFalse: [ aToLabel normal ] ].

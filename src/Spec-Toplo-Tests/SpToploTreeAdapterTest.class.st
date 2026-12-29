@@ -87,12 +87,10 @@ SpToploTreeAdapterTest >> testDisplayColorAndBold [
 	self waitUntilUIRedrawed.
 	rootA := treePresenter adapter textAttributesOf: #rootA.
 	rootB := treePresenter adapter textAttributesOf: #rootB.
-	self denyCollection: rootA includesAny: {
-		(BlTextForegroundAttribute paint: Color red).
-		BlFontWeightAttribute bold }.
-	self assertCollection: rootB includesAll: {
-		(BlTextForegroundAttribute paint: Color red).
-		BlFontWeightAttribute bold }
+	self deny: (backend colorOfTextWith: rootA) equals: Color red.
+	self denyCollection: rootA includesAny: { BlFontWeightAttribute bold }.
+	self assert: (backend colorOfTextWith: rootB) equals: Color red.
+	self assertCollection: rootB includesAll: { BlFontWeightAttribute bold }
 ]
 
 { #category : #tests }

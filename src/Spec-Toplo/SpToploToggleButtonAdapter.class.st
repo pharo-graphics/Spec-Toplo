@@ -13,6 +13,12 @@ SpToploToggleButtonAdapter >> buildWidget [
 	^ ToToggleButton new
 ]
 
+{ #category : #testing }
+SpToploToggleButtonAdapter >> keepsClicks [
+
+	^ true
+]
+
 { #category : #accessing }
 SpToploToggleButtonAdapter >> label [
 	

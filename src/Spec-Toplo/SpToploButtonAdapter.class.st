@@ -23,6 +23,12 @@ SpToploButtonAdapter >> icon [
 	^ widget userData at: #specIcon ifAbsent: [ nil ]
 ]
 
+{ #category : #testing }
+SpToploButtonAdapter >> keepsClicks [
+
+	^ true
+]
+
 { #category : #accessing }
 SpToploButtonAdapter >> label [
 

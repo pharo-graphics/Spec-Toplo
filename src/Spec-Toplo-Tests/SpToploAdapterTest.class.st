@@ -4,6 +4,16 @@ Class {
 	#category : #'Spec-Toplo-Tests-Adapters'
 }
 
+{ #category : #helpers }
+SpToploAdapterTest >> bind: aKeyboardKey of: aPresenter toAction: aBlock [
+
+	aPresenter actionsWith: [ :group |
+		group addShortcutWith: [ :action |
+			action
+				shortcutKey: aKeyboardKey asKeyCombination;
+				action: aBlock ] ]
+]
+
 { #category : #tests }
 SpToploAdapterTest >> testAdapterInstallsShortcutsFromActions [
 
@@ -54,6 +64,31 @@ SpToploAdapterTest >> testAthensAdapterUnsubscribesFromWidget [
 	adapter unsubscribe.
 	self deny: (adapter widget eventDispatcher hasHandler: handler).
 	self assertEmpty: adapter widgetEventHandlers
+]
+
+{ #category : #tests }
+SpToploAdapterTest >> testChangeTheActionsOfAnOpenPresenter [
+	"After the button, the adapter of each presenter has its own way to add shortcuts or to follow the presenter"
+
+	{
+		SpButtonPresenter.
+		SpTextPresenter.
+		SpTreeTablePresenter.
+		SpImagePresenter.
+		SpToolbarButtonPresenter.
+		SpActionBarPresenter } do: [ :presenterClass |
+			| presenter performed |
+			performed := OrderedCollection new.
+			presenter := presenterClass newApplication: application.
+			self bind: KeyboardKey F1 of: presenter toAction: [ performed add: #previous ].
+			presenter open.
+			self waitUntilUIRedrawed.
+			self bind: KeyboardKey F2 of: presenter toAction: [ performed add: #new ].
+			presenter adapter widget requestFocus.
+			presenter adapter widget eventSimulator
+				keyPress: KeyboardKey F1;
+				keyPress: KeyboardKey F2.
+			self assert: performed asArray equals: #( new ) ]
 ]
 
 { #category : #tests }
@@ -188,6 +223,45 @@ SpToploAdapterTest >> testElementAdapterSubscribeToWidgetEvent [
 	adapter unsubscribe.
 	self deny: (adapter widget eventDispatcher hasHandler: handler).
 	self assertEmpty: adapter widgetEventHandlers
+]
+
+{ #category : #tests }
+SpToploAdapterTest >> testEnableDragAndDropOnAnOpenPresenter [
+
+	{
+		SpLabelPresenter.
+		SpTablePresenter } do: [ :presenterClass |
+			| presenter |
+			presenter := presenterClass newApplication: application.
+			presenter open.
+			presenter
+				dragEnabled: true;
+				dropEnabled: true.
+			self assert: presenter dragEnabled.
+			self assert: presenter dropEnabled ]
+]
+
+{ #category : #tests }
+SpToploAdapterTest >> testHideAnOpenPresenter [
+	"After the button, the adapter of each presenter has its own way to follow the presenter"
+
+	{
+		SpButtonPresenter.
+		SpTreeTablePresenter.
+		SpImagePresenter.
+		SpToolbarButtonPresenter.
+		SpActionBarPresenter } do: [ :presenterClass |
+			| presenter |
+			presenter := presenterClass newApplication: application.
+			presenter open.
+			self waitUntilUIRedrawed.
+			self assert: presenter adapter widget isVisible.
+
+			presenter hide.
+			self deny: presenter adapter widget isVisible.
+
+			presenter show.
+			self assert: presenter adapter widget isVisible ]
 ]
 
 { #category : #tests }
@@ -453,6 +527,51 @@ SpToploAdapterTest >> testRadioButtonAdapterUpdatesPresenterState [
 	adapter unsubscribe.
 	adapter widget checked: false.
 	self assert: presenter state
+]
+
+{ #category : #tests }
+SpToploAdapterTest >> testShortcutOfAWindow [
+
+	| window performed |
+	performed := false.
+	window := (SpPresenter newApplication: application) asWindow.
+	self bind: KeyboardKey F1 of: window toAction: [ performed := true ].
+	window presenter layout: SpBoxLayout newTopToBottom.
+	window open.
+	self waitUntilUIRedrawed.
+	window adapter widgetElement eventSimulator keyPress: KeyboardKey F1.
+	self assert: performed
+]
+
+{ #category : #tests }
+SpToploAdapterTest >> testShowContextMenu [
+
+	{
+		SpLabelPresenter.
+		SpButtonPresenter.
+		SpListPresenter.
+		SpTablePresenter } do: [ :presenterClass |
+			| presenter |
+			presenter := presenterClass newApplication: application.
+			presenter actionsWith: [ :group | group addActionWith: [ :action | action name: 'Action' ] ].
+			presenter open.
+			self waitUntilUIRedrawed.
+			presenter showContextMenu.
+			self assert: presenter adapter widget currentContextMenu items size equals: 1 ]
+]
+
+{ #category : #tests }
+SpToploAdapterTest >> testShowContextMenuWithoutMenu [
+
+	{
+		SpLabelPresenter.
+		SpTextPresenter } do: [ :presenterClass |
+			| presenter |
+			presenter := presenterClass newApplication: application.
+			presenter open.
+			self waitUntilUIRedrawed.
+			presenter showContextMenu.
+			self deny: presenter adapter widget hasContextMenu ]
 ]
 
 { #category : #tests }

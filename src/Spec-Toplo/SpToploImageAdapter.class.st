@@ -28,6 +28,8 @@ SpToploImageAdapter >> image [
 { #category : #initialization }
 SpToploImageAdapter >> subscribeToPresenter [
 
+	super subscribeToPresenter.
+
 	model whenImageChangeDo: [ self updateImage ]
 ]
 
