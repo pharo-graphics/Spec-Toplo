@@ -73,9 +73,10 @@ SpToploButtonAdapter >> updateAll [
 
 { #category : #'updating widget' }
 SpToploButtonAdapter >> updateIcon [
+	"Do not send `iconImage: nil`, because Toplo makes an empty image of it and keeps the space between an icon and the label."
 
 	widget userData at: #specIcon put: model icon.
-	widget iconImage: (model icon ifNotNil: [ :icon | icon form ])
+	model icon ifNil: [ widget icon: nil ] ifNotNil: [ :icon | widget iconImage: icon form ]
 ]
 
 { #category : #'updating widget' }
