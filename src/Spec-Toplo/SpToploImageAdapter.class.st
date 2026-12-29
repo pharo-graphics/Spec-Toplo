@@ -9,14 +9,17 @@ Class {
 
 { #category : #factory }
 SpToploImageAdapter >> buildWidget [
+	"Only a new widget takes the `autoScale:` of the presenter into account."
 
 	^ ToImage new
+		  fit: (model isAutoScale ifTrue: [ BlImageFit contain ] ifFalse: [ BlImageFit none ]);
+		  yourself
 ]
 
 { #category : #testing }
 SpToploImageAdapter >> hasImageAutoscaled [
 
-	^ false
+	^ widget fit = BlImageFit contain
 ]
 
 { #category : #accessing }

@@ -128,6 +128,12 @@ SpToploBackendForTest >> doubleClickFirstRowAndColumn: aSpToploListAdapter [
 	(self firstRowNodeOf: aSpToploListAdapter) eventSimulator doubleClick
 ]
 
+{ #category : #accessing }
+SpToploBackendForTest >> extentShownByImage: anAdapter [
+
+	^ anAdapter widget innerImage imageBounds extent
+]
+
 { #category : #simulating }
 SpToploBackendForTest >> firstRowNodeOf: aSpToploListAdapter [
 	"Answer the node of the first row of the adapted list or table."
