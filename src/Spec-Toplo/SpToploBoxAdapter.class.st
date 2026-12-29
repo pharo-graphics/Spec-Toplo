@@ -41,10 +41,11 @@ SpToploBoxAdapter >> addConstraints: aSpBoxConstraints toChild: childBlElement [
 { #category : #private }
 SpToploBoxAdapter >> applyAlignmentToChild: aToElement [
 	"Inspired on SpMorphicBoxAdapter>>#applyAlignmentToChild:
-	They use #rigid, that would equal to exact resizer, but fit content may make sense."
+	They use #rigid, that would equal to exact resizer, but fit content may make sense.
+	A size that the constraints give stays."
 
-	layout vAlign ifNotNil: [ aToElement vFitContent ].
-	layout hAlign ifNotNil: [ aToElement hFitContent ]
+	layout vAlign ifNotNil: [ aToElement constraints vertical resizer isExact ifFalse: [ aToElement vFitContent ] ].
+	layout hAlign ifNotNil: [ aToElement constraints horizontal resizer isExact ifFalse: [ aToElement hFitContent ] ]
 ]
 
 { #category : #accessing }
@@ -160,10 +161,21 @@ SpToploBoxAdapter >> replace: aPresenter with: otherPresenter withConstraints: c
 	parentPane replaceChild: oldElement with: newElement
 ]
 
+{ #category : #updating }
+SpToploBoxAdapter >> updateAlignment [
+
+	{
+		startPane.
+		endPane } do: [ :pane |
+			layout vAlign ifNotNil: [ :alignment | pane layout verticalAlignment: (SpToploBoxAlignment on: alignment asToploAlignment vertical) ].
+			layout hAlign ifNotNil: [ :alignment | pane layout horizontalAlignment: (SpToploBoxAlignment on: alignment asToploAlignment horizontal) ] ]
+]
+
 { #category : #initialization }
 SpToploBoxAdapter >> updateAll [
 
 	super updateAll.
+	self updateAlignment.
 	self updateBorderWidth.
 	self updateSpacing
 ]
