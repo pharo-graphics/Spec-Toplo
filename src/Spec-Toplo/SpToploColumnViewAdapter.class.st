@@ -277,6 +277,7 @@ SpToploColumnViewAdapter >> visitStringColumn: aSpTableColumn [
 	column cellBuilder: [ :element :dataItem :holder |
 		| label |
 		aSpTableColumn evaluation ifNil: [ label := ToLabel text: dataItem asString ] ifNotNil: [ :evalBlock | label := ToLabel text: (evalBlock value: holder dataItem) ].
+		label ellipsized: aSpTableColumn isEllipsized.
 		self decorateText: label as: aSpTableColumn for: holder dataItem.
 		aSpTableColumn displayBackgroundColor ifNotNil: [ :block | (block cull: holder dataItem) ifNotNil: [ :color | element background: color ] ].
 		element addChild: label ].
