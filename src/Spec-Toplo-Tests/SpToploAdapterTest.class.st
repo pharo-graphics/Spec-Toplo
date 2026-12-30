@@ -4,6 +4,19 @@ Class {
 	#category : #'Spec-Toplo-Tests-Adapters'
 }
 
+{ #category : #asserting }
+SpToploAdapterTest >> assertUnsubscribesFromWidget: adapter [
+
+	| subscriptions |
+	subscriptions := adapter widgetEventHandlers copy.
+	self denyEmpty: subscriptions.
+	subscriptions keysAndValuesDo: [ :handler :element | self assert: (element eventDispatcher hasHandler: handler) ].
+
+	adapter unsubscribe.
+	subscriptions keysAndValuesDo: [ :handler :element | self deny: (element eventDispatcher hasHandler: handler) ].
+	self assertEmpty: adapter widgetEventHandlers
+]
+
 { #category : #helpers }
 SpToploAdapterTest >> bind: aKeyboardKey of: aPresenter toAction: aBlock [
 
@@ -159,19 +172,12 @@ SpToploAdapterTest >> testCodeAdapterUnsubscribesFromWidget [
 { #category : #tests }
 SpToploAdapterTest >> testColumnViewAdapterUnsubscribesFromWidget [
 
-	| presenter adapter handlers |
+	| presenter |
 	presenter := application instantiate: SpTablePresenter.
 	presenter items: #( 'a' 'b' 'c' ).
 	presenter addColumn: (SpStringTableColumn title: 'Col' evaluated: #asString).
 	presenter build.
-	adapter := presenter adapter.
-	handlers := adapter widgetEventHandlers keys.
-	self assert: handlers size equals: 2.
-	handlers do: [ :each | self assert: (adapter widget list eventDispatcher hasHandler: each) ].
-
-	adapter unsubscribe.
-	handlers do: [ :each | self deny: (adapter widget list eventDispatcher hasHandler: each) ].
-	self assertEmpty: adapter widgetEventHandlers
+	self assertUnsubscribesFromWidget: presenter adapter
 ]
 
 { #category : #tests }
@@ -431,18 +437,11 @@ SpToploAdapterTest >> testLayoutAdapterUnsubscribeRemovesLayoutSubscriptions [
 { #category : #tests }
 SpToploAdapterTest >> testListAdapterUnsubscribesFromWidget [
 
-	| presenter adapter handlers |
+	| presenter |
 	presenter := application instantiate: SpListPresenter.
 	presenter items: #( 'a' 'b' 'c' ).
 	presenter build.
-	adapter := presenter adapter.
-	handlers := adapter widgetEventHandlers keys.
-	self assert: handlers size equals: 2.
-	handlers do: [ :each | self assert: (adapter widget eventDispatcher hasHandler: each) ].
-
-	adapter unsubscribe.
-	handlers do: [ :each | self deny: (adapter widget eventDispatcher hasHandler: each) ].
-	self assertEmpty: adapter widgetEventHandlers
+	self assertUnsubscribesFromWidget: presenter adapter
 ]
 
 { #category : #tests }

@@ -3,6 +3,8 @@ I am the superclass of the adapters that show a `SpAbstractListPresenter`, such 
 
 I keep the items and the selection of the presenter and of the widget identical. The items only go from the presenter to the widget. The selection goes both ways, because the application and the user can both change it.
 
+I also connect the scrolling of the list to the `SpVerticalAlignment` of the presenter: I scroll to its desired row, and I give it the first and the last visible rows.
+
 ## Implementation Notes
 
 Toplo does not change the items and the selection of a displayed list at once, but during the next layout. Until then, the selection of the widget is out of date. This is why I copy a selection, in both directions, through `SpToploAbstractListAdapter>>#whenListIsUpToDateDo:`. Otherwise, a selection made just after a change of the items would be lost.
@@ -57,6 +59,16 @@ SpToploAbstractListAdapter >> children [
 	^ widget dataSource
 ]
 
+{ #category : #scrolling }
+SpToploAbstractListAdapter >> configureScrolling [
+	"The inner element of the list announces a scroll after each layout too, so the presenter also knows the visible rows of a list that nobody scrolled."
+
+	self
+		scrollToDesiredRow;
+		subscribeToWidgetEvent: BlElementScrolledEvent on: self searchListElement innerElement do: [ self updateVisibleRows ].
+	model verticalAlignment whenChangedDo: [ self scrollToDesiredRow ]
+]
+
 { #category : #'drag and drop' }
 SpToploAbstractListAdapter >> dragEnabled: aBoolean [
 	"An item gets its drag handler when it is built, so build the items again"
@@ -107,6 +119,16 @@ SpToploAbstractListAdapter >> refreshWidgetSelection [
 	self updateSelection
 ]
 
+{ #category : #scrolling }
+SpToploAbstractListAdapter >> scrollToDesiredRow [
+	"Scroll after the next layout. Before the first one, or before the layout of new items, the list has no row to scroll from, and Toplo then puts the desired row at the top instead of the bottom.
+	Toplo ignores an index that is not in the list, so go to the closest row."
+
+	| list |
+	list := self searchListElement.
+	list postponeAction: [ model items ifNotEmpty: [ :items | list scrollToDataSourcePosition: ((model verticalAlignment desiredVisibleRow max: 1) min: items size) ] ]
+]
+
 { #category : #accessing }
 SpToploAbstractListAdapter >> selectIndex: anInteger [ 
 	
@@ -128,7 +150,8 @@ SpToploAbstractListAdapter >> subscribeToPresenter [
 		whenModelChangedDo: [ self updateItems ];
 		whenSelectionChangedDo: [ self updateSelection ];
 		whenSelectionModeChangedDo: [ self updateSelectionMode ];
-		whenSearchEnabledChangedDo: [ self updateSearch ]
+		whenSearchEnabledChangedDo: [ self updateSearch ].
+	self configureScrolling
 ]
 
 { #category : #initialization }
@@ -185,6 +208,20 @@ SpToploAbstractListAdapter >> updateSelection [
 SpToploAbstractListAdapter >> updateSelectionMode [
 
 	widget selecter multiple: model isMultipleSelection
+]
+
+{ #category : #scrolling }
+SpToploAbstractListAdapter >> updateVisibleRows [
+	"Give the first and the last visible rows to the presenter, with the rows that are cut by the top or the bottom of the list. The inner element can also hold rows that are out of its bounds."
+
+	| innerElement visibleRows |
+	innerElement := self searchListElement innerElement.
+	visibleRows := innerElement nodeContainers
+		               select: [ :container | container position y + container height > 0 and: [ container position y < innerElement height ] ]
+		               thenCollect: [ :container | container holder position ].
+	model verticalAlignment
+		firstVisibleRowIndex: (visibleRows ifEmpty: [ 0 ] ifNotEmpty: [ visibleRows min ]);
+		lastVisibleRowIndex: (visibleRows ifEmpty: [ 0 ] ifNotEmpty: [ visibleRows max ])
 ]
 
 { #category : #'updating widget' }
