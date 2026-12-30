@@ -119,6 +119,20 @@ SpToploListAdapterTest >> testDisplayUnderlineAndStrikethrough [
 ]
 
 { #category : #tests }
+SpToploListAdapterTest >> testDoubleClickActivatesOnlyOnceInSingleClickActivationMode [
+
+	| activatedItems |
+	activatedItems := OrderedCollection new.
+	self openListWith: [ :list |
+		list
+			activateOnSingleClick;
+			whenActivatedDo: [ :selection | activatedItems add: selection selectedItem ] ].
+	listPresenter adapter firstRowNode eventSimulator doubleClick.
+	self waitUntilUIRedrawed.
+	self assert: activatedItems asArray equals: #( #a )
+]
+
+{ #category : #tests }
 SpToploListAdapterTest >> testEnableDragOnAnOpenList [
 
 	self buildListPresenter.
@@ -190,6 +204,24 @@ SpToploListAdapterTest >> testSelectAfterChangingTheItemsInTheSameFrame [
 	self assert: listPresenter selectedItem equals: #b.
 	self assert: listPresenter adapter widget selecter selectedIndexes equals: #( 1 ).
 	self assert: selectedItems asArray equals: #( nil #b )
+]
+
+{ #category : #tests }
+SpToploListAdapterTest >> testSelectAfterReplacingTheItemsDoesNotActivateTheRow [
+
+	| activatedItems |
+	activatedItems := OrderedCollection new.
+	self openListWith: [ :list |
+		list
+			activateOnSingleClick;
+			whenActivatedDo: [ :selection | activatedItems add: selection selectedItem ] ].
+	listPresenter selectIndex: 2.
+	self waitUntilUIRedrawed.
+	listPresenter adapter widgetSpace deferAndSettle: [
+		listPresenter model collection: { #d. #e. #f }.
+		listPresenter selectIndex: 2 ].
+	self assert: listPresenter selectedItem equals: #e.
+	self assertEmpty: activatedItems
 ]
 
 { #category : #tests }

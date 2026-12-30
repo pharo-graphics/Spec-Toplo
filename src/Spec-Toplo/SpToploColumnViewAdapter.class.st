@@ -150,10 +150,11 @@ SpToploColumnViewAdapter >> subscribeToPresenter [
 
 { #category : #initialization }
 SpToploColumnViewAdapter >> subscribeToWidget [
+	"The application can sort the table or replace its items, which must not activate a row. The table announces the change of its items before the one of its selection. So the presenter gets the new indexes of the selected rows here first, and transferSelection finds no new row to activate."
 
-	self
-		subscribeToWidgetEvent: ToListPrimarySelectionChangedEvent on: widget list do: [ self transferSelection ];
-		subscribeToWidgetEvent: ToListStrongSelectionEvent on: widget list do: [ model doActivateAtIndex: model selection selectedIndex ]
+	super subscribeToWidget.
+
+	self subscribeToWidgetEvent: ToCollectionUpdateEvent on: widget list dataSource do: [ self whenSelectionIsUpToDateDo: [ self giveSelectionToPresenter ] ]
 ]
 
 { #category : #protocol }

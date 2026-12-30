@@ -7,7 +7,7 @@ I also connect the scrolling of the list to the `SpVerticalAlignment` of the pre
 
 ## Implementation Notes
 
-Toplo does not change the items and the selection of a displayed list at once, but during the next layout. Until then, the selection of the widget is out of date. This is why I copy a selection, in both directions, through `SpToploAbstractListAdapter>>#whenListIsUpToDateDo:`. Otherwise, a selection made just after a change of the items would be lost.
+Toplo does not change the items and the selection of a displayed list at once, but during the next layout. Until then, the selection of the widget is out of date. This is why I give the selection of the presenter to the widget through `SpToploAbstractListAdapter>>#whenListIsUpToDateDo:`, and the selection of the widget to the presenter through `SpToploAbstractListAdapter>>#whenSelectionIsUpToDateDo:`. Otherwise, a selection made just after a change of the items would be lost, or taken for a click of the user.
 
 Each copy announces a new selection, which asks for a copy in the other direction. The variable `isTransferringSelection` stops this loop.
 
@@ -27,6 +27,19 @@ Class {
 	],
 	#category : #'Spec-Toplo-Adapters'
 }
+
+{ #category : #'updating presenter' }
+SpToploAbstractListAdapter >> activateOnDoubleClick [
+
+	model isActiveOnDoubleClick ifTrue: [ model doActivateAtIndex: model selection selectedIndex ]
+]
+
+{ #category : #'updating presenter' }
+SpToploAbstractListAdapter >> activateOnSingleClickAt: newlySelectedIndexes [
+	"As with Morphic, a click on a row that is already selected does not activate it."
+
+	(newlySelectedIndexes isNotEmpty and: [ model isActiveOnSingleClick ]) ifTrue: [ model doActivateAtIndex: newlySelectedIndexes last ]
+]
 
 { #category : #factory }
 SpToploAbstractListAdapter >> addEventsToChild: child [
@@ -80,6 +93,19 @@ SpToploAbstractListAdapter >> dragEnabled: aBoolean [
 SpToploAbstractListAdapter >> elementAt: anInteger [ 
 	
 	^ widget dataAccessor at: anInteger
+]
+
+{ #category : #'updating presenter' }
+SpToploAbstractListAdapter >> giveSelectionToPresenter [
+	"Answer the selected indexes that the presenter did not have."
+
+	| selectedIndexes previousIndexes |
+	selectedIndexes := widget selecter selectedIndexes asArray.
+	previousIndexes := model selection selectedIndexes asArray.
+	selectedIndexes = previousIndexes ifTrue: [ ^ #(  ) ].
+	isTransferringSelection := true.
+	[ model selection selectIndexes: selectedIndexes ] ensure: [ isTransferringSelection := false ].
+	^ selectedIndexes difference: previousIndexes
 ]
 
 { #category : #initialization }
@@ -160,20 +186,15 @@ SpToploAbstractListAdapter >> subscribeToWidget [
 	super subscribeToWidget.
 
 	self
-		subscribeToWidgetEvent: ToListPrimarySelectionChangedEvent do: [ self transferSelection ];
-		subscribeToWidgetEvent: ToListStrongSelectionEvent do: [ model doActivateAtIndex: model selection selectedIndex ]
+		subscribeToWidgetEvent: ToListPrimarySelectionChangedEvent on: self searchListElement do: [ self transferSelection ];
+		subscribeToWidgetEvent: ToListStrongSelectionEvent on: self searchListElement do: [ self activateOnDoubleClick ]
 ]
 
 { #category : #'updating presenter' }
 SpToploAbstractListAdapter >> transferSelection [
-	"Give the selection of the widget to the presenter."
+	"Give the selection of the widget to the presenter. A new selected row comes from the user, so it can activate this row."
 
-	self whenListIsUpToDateDo: [
-		| selectedIndexes |
-		selectedIndexes := widget selecter selectedIndexes asArray.
-		selectedIndexes = model selection selectedIndexes asArray ifFalse: [
-			isTransferringSelection := true.
-			[ model selection selectIndexes: selectedIndexes ] ensure: [ isTransferringSelection := false ] ] ]
+	self whenSelectionIsUpToDateDo: [ self activateOnSingleClickAt: self giveSelectionToPresenter ]
 ]
 
 { #category : #initialization }
@@ -231,4 +252,11 @@ SpToploAbstractListAdapter >> whenListIsUpToDateDo: aBlock [
 	| list |
 	list := self searchListElement.
 	list isAttachedToSceneGraph ifTrue: [ list postponeAction: aBlock ] ifFalse: [ aBlock value ]
+]
+
+{ #category : #'updating widget' }
+SpToploAbstractListAdapter >> whenSelectionIsUpToDateDo: aBlock [
+	"The application can sort or replace the items, then select other ones in the same frame. The widget receives this selection one step after the items and applies it one step later, so I wait for the third step."
+
+	self whenListIsUpToDateDo: [ self whenListIsUpToDateDo: [ self whenListIsUpToDateDo: aBlock ] ]
 ]

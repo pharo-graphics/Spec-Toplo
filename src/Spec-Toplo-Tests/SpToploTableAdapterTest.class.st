@@ -73,6 +73,21 @@ SpToploTableAdapterTest >> dataSourceOfChooserList: aChooserList [
 	^ (((aChooserList listPresenter adapter widget childWithId: #singleChild) childAt: 1) childAt: 2) dataSource
 ]
 
+{ #category : #private }
+SpToploTableAdapterTest >> openSortableTableActivatedOnSingleClick [
+	"The item #a is selected. Answer a collection that receives the activated items."
+
+	| activatedItems |
+	activatedItems := OrderedCollection new.
+	self openTableWithColumn: [ :column | column beSortable ].
+	tablePresenter
+		activateOnSingleClick;
+		whenActivatedDo: [ :selection | activatedItems add: selection selectedItem ];
+		selectIndex: 1.
+	self waitUntilUIRedrawed.
+	^ activatedItems
+]
+
 { #category : #'test - building' }
 SpToploTableAdapterTest >> openTableOf: aColumn [
 	"Open a table of #a, #b and #c whose only column is aColumn."
@@ -94,6 +109,16 @@ SpToploTableAdapterTest >> openTableWithColumn: aBlock [
 	column := SpStringTableColumn title: 'Name' evaluated: [ :item | item asString ].
 	aBlock value: column.
 	self openTableOf: column
+]
+
+{ #category : #private }
+SpToploTableAdapterTest >> sortTable: aSortOrder [
+
+	| table |
+	table := tablePresenter adapter widget.
+	table dispatchEvent: (ToTableColumnSortRequestEvent column: (table columns first
+		  sortOrder: aSortOrder;
+		  yourself))
 ]
 
 { #category : #tests }
@@ -295,6 +320,17 @@ SpToploTableAdapterTest >> testLinkColumnWithoutActionNorUrl [
 ]
 
 { #category : #tests }
+SpToploTableAdapterTest >> testReplacingThenSortingTheItemsDoesNotActivateTheSelectedRow [
+
+	| activatedItems |
+	activatedItems := self openSortableTableActivatedOnSingleClick.
+	tablePresenter adapter widgetSpace deferAndSettle: [
+		tablePresenter model collection: #( e f d ).
+		self sortTable: #ascending ].
+	self assertEmpty: activatedItems
+]
+
+{ #category : #tests }
 SpToploTableAdapterTest >> testSelectAfterChangingTheItemsInTheSameFrame [
 
 	tablePresenter := self buildThreeColumnTablePresenter.
@@ -307,6 +343,30 @@ SpToploTableAdapterTest >> testSelectAfterChangingTheItemsInTheSameFrame [
 			selectFirst ].
 	self assert: tablePresenter selectedItem equals: 'second'.
 	self assert: tablePresenter adapter widget list selecter selectedIndexes equals: #( 1 )
+]
+
+{ #category : #tests }
+SpToploTableAdapterTest >> testSortDoesNotActivateTheSelectedRow [
+
+	| activatedItems |
+	activatedItems := self openSortableTableActivatedOnSingleClick.
+	#( descending ascending ) do: [ :sortOrder |
+		tablePresenter adapter widgetSpace deferAndSettle: [ self sortTable: sortOrder ].
+		self assert: tablePresenter selectedItem equals: #a.
+		self assert: tablePresenter selection selectedIndex equals: tablePresenter adapter widget selecter selectedIndex ].
+	self assertEmpty: activatedItems
+]
+
+{ #category : #tests }
+SpToploTableAdapterTest >> testSortingThenSelectingARowDoesNotActivateIt [
+
+	| activatedItems |
+	activatedItems := self openSortableTableActivatedOnSingleClick.
+	tablePresenter adapter widgetSpace deferAndSettle: [
+		self sortTable: #descending.
+		tablePresenter selectIndex: 2 ].
+	self assert: tablePresenter selectedItem equals: #b.
+	self assertEmpty: activatedItems
 ]
 
 { #category : #chooser }
