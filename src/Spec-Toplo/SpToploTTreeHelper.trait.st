@@ -44,6 +44,12 @@ SpToploTTreeHelper >> isExpanded: aPath [
 	^ (self shownItemAtPath: aPath) ifNil: [ false ] ifNotNil: [ :item | item isExpanded ]
 ]
 
+{ #category : #'updating presenter' }
+SpToploTTreeHelper >> selectOnlyRowInPresenter: anIndex [
+
+	self model selection selectPaths: { (self treeWidget dataSource pathOfIndex: anIndex) asArray }
+]
+
 { #category : #initialization }
 SpToploTTreeHelper >> selectPath: aPath [
 

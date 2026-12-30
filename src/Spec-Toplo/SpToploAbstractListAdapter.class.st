@@ -20,8 +20,8 @@ Each copy announces a new selection, which asks for a copy in the other directio
 Class {
 	#name : #SpToploAbstractListAdapter,
 	#superclass : #SpToploWidgetAdapter,
-	#traits : 'SpToploTWithContextMenu + SpToploTWithEmbeddedListItem + SpToploTWithSearch',
-	#classTraits : 'SpToploTWithContextMenu classTrait + SpToploTWithEmbeddedListItem classTrait + SpToploTWithSearch classTrait',
+	#traits : 'SpToploTWithRowsContextMenu + SpToploTWithEmbeddedListItem + SpToploTWithSearch',
+	#classTraits : 'SpToploTWithRowsContextMenu classTrait + SpToploTWithEmbeddedListItem classTrait + SpToploTWithSearch classTrait',
 	#instVars : [
 		'isTransferringSelection'
 	],
@@ -161,6 +161,12 @@ SpToploAbstractListAdapter >> selectIndex: anInteger [
 	widget selecter selectOnlyIndex: anInteger
 ]
 
+{ #category : #'updating presenter' }
+SpToploAbstractListAdapter >> selectOnlyRowInPresenter: anIndex [
+
+	model selection selectIndexes: { anIndex }
+]
+
 { #category : #accessing }
 SpToploAbstractListAdapter >> selectedIndexes [
 	
@@ -187,7 +193,8 @@ SpToploAbstractListAdapter >> subscribeToWidget [
 
 	self
 		subscribeToWidgetEvent: ToListPrimarySelectionChangedEvent on: self searchListElement do: [ self transferSelection ];
-		subscribeToWidgetEvent: ToListStrongSelectionEvent on: self searchListElement do: [ self activateOnDoubleClick ]
+		subscribeToWidgetEvent: ToListStrongSelectionEvent on: self searchListElement do: [ self activateOnDoubleClick ];
+		subscribeToSecondaryClicks
 ]
 
 { #category : #'updating presenter' }

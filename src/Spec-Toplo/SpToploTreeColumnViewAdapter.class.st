@@ -77,7 +77,8 @@ SpToploTreeColumnViewAdapter >> subscribeToWidget [
 
 	self
 		subscribeToWidgetEvent: ToListPrimarySelectionChangedEvent on: widget list do: [ self transferSelection ];
-		subscribeToWidgetEvent: ToListStrongSelectionEvent on: widget list do: [ :event | self transferStrongSelection: event ]
+		subscribeToWidgetEvent: ToListStrongSelectionEvent on: widget list do: [ :event | self transferStrongSelection: event ];
+		subscribeToSecondaryClicks
 ]
 
 { #category : #initialization }

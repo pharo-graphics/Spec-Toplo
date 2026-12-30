@@ -188,6 +188,51 @@ SpToploListAdapterTest >> testProgrammaticSelectionNotifiesOnce [
 ]
 
 { #category : #tests }
+SpToploListAdapterTest >> testRightClickOnADisabledListKeepsTheSelection [
+
+	self openListWith: [ :list |
+		list
+			enabled: false;
+			contextMenu: [ list newMenu ] ].
+	listPresenter selectIndex: 1.
+	self waitUntilUIRedrawed.
+	(listPresenter adapter elementOf: #c) eventSimulator secondaryClick.
+	self assert: listPresenter selectedItem equals: #a
+]
+
+{ #category : #tests }
+SpToploListAdapterTest >> testRightClickOnARowThatIsNotSelectedSelectsItBeforeTheMenu [
+
+	| selectedItems |
+	self openListWith: [ :list |
+		list contextMenu: [
+			selectedItems := list selection selectedItems asArray.
+			list newMenu ] ].
+	listPresenter selectIndex: 1.
+	self waitUntilUIRedrawed.
+	(listPresenter adapter elementOf: #c) eventSimulator secondaryClick.
+	self assert: selectedItems equals: { #c }.
+	self waitUntilUIRedrawed.
+	self assert: listPresenter adapter selectedIndexes asArray equals: #( 3 )
+]
+
+{ #category : #tests }
+SpToploListAdapterTest >> testRightClickOnASelectedRowKeepsTheSelection [
+
+	| selectedItems |
+	self openListWith: [ :list |
+		list
+			beMultipleSelection;
+			contextMenu: [
+				selectedItems := list selection selectedItems asArray.
+				list newMenu ] ].
+	listPresenter selection selectIndexes: #( 1 3 ).
+	self waitUntilUIRedrawed.
+	(listPresenter adapter elementOf: #c) eventSimulator secondaryClick.
+	self assert: selectedItems equals: { #a. #c }
+]
+
+{ #category : #tests }
 SpToploListAdapterTest >> testSelectAfterChangingTheItemsInTheSameFrame [
 	"This is what happens in the action of a button or of any other event."
 
@@ -234,4 +279,19 @@ SpToploListAdapterTest >> testSelectInTheWidgetAndInThePresenterInTheSameFrame [
 		listPresenter selectIndex: 2 ].
 	self assert: listPresenter selectedItem equals: #b.
 	self assert: listPresenter adapter widget selecter selectedIndexes equals: #( 2 )
+]
+
+{ #category : #tests }
+SpToploListAdapterTest >> testShowContextMenuKeepsTheSelection [
+
+	| selectedItems |
+	self openListWith: [ :list |
+		list contextMenu: [
+			selectedItems := list selection selectedItems asArray.
+			list newMenu ] ].
+	#( 1 3 ) do: [ :index |
+		listPresenter selectIndex: index.
+		self waitUntilUIRedrawed.
+		listPresenter showContextMenu.
+		self assert: selectedItems equals: { (listPresenter itemAt: index) } ]
 ]

@@ -4,8 +4,8 @@ I'm a Spec adapter for `SpTreePresenter`.
 Class {
 	#name : #SpToploTreeAdapter,
 	#superclass : #SpToploWidgetAdapter,
-	#traits : 'SpToploTTreeHelper + SpToploTWithEmbeddedListItem + SpToploTWithSearch + SpToploTWithDecoratedItems',
-	#classTraits : 'SpToploTTreeHelper classTrait + SpToploTWithEmbeddedListItem classTrait + SpToploTWithSearch classTrait + SpToploTWithDecoratedItems classTrait',
+	#traits : 'SpToploTTreeHelper + SpToploTWithRowsContextMenu + SpToploTWithEmbeddedListItem + SpToploTWithSearch + SpToploTWithDecoratedItems',
+	#classTraits : 'SpToploTTreeHelper classTrait + SpToploTWithRowsContextMenu classTrait + SpToploTWithEmbeddedListItem classTrait + SpToploTWithSearch classTrait + SpToploTWithDecoratedItems classTrait',
 	#category : #'Spec-Toplo-Adapters'
 }
 
@@ -85,7 +85,8 @@ SpToploTreeAdapter >> subscribeToWidget [
 
 	self
 		subscribeToWidgetEvent: ToListPrimarySelectionChangedEvent do: [ self transferSelection ];
-		subscribeToWidgetEvent: ToListStrongSelectionEvent do: [ :evt | self transferStrongSelection: evt ]
+		subscribeToWidgetEvent: ToListStrongSelectionEvent do: [ :evt | self transferStrongSelection: evt ];
+		subscribeToSecondaryClicks
 ]
 
 { #category : #initialization }
@@ -108,6 +109,7 @@ SpToploTreeAdapter >> updateAll [
 	self
 		updateRoots;
 		updateSelection;
+		updateMenu;
 		updateSearch
 ]
 

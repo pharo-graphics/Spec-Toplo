@@ -608,36 +608,22 @@ SpToploAdapterTest >> testToggleButtonAdapterUpdatesPresenterState [
 { #category : #tests }
 SpToploAdapterTest >> testTreeAdapterUnsubscribesFromWidget [
 
-	| presenter adapter handlers |
+	| presenter |
 	presenter := application instantiate: SpTreePresenter.
 	presenter roots: #( 'root' ).
 	presenter build.
-	adapter := presenter adapter.
-	handlers := adapter widgetEventHandlers keys.
-	self assert: handlers size equals: 2.
-	handlers do: [ :each | self assert: (adapter widget eventDispatcher hasHandler: each) ].
-
-	adapter unsubscribe.
-	handlers do: [ :each | self deny: (adapter widget eventDispatcher hasHandler: each) ].
-	self assertEmpty: adapter widgetEventHandlers
+	self assertUnsubscribesFromWidget: presenter adapter
 ]
 
 { #category : #tests }
 SpToploAdapterTest >> testTreeColumnViewAdapterUnsubscribesFromWidget [
 
-	| presenter adapter handlers |
+	| presenter |
 	presenter := application instantiate: SpTreeTablePresenter.
 	presenter roots: #( 'root' ).
 	presenter addColumn: (SpStringTableColumn title: 'Col' evaluated: #asString).
 	presenter build.
-	adapter := presenter adapter.
-	handlers := adapter widgetEventHandlers keys.
-	self assert: handlers size equals: 2.
-	handlers do: [ :each | self assert: (adapter widget list eventDispatcher hasHandler: each) ].
-
-	adapter unsubscribe.
-	handlers do: [ :each | self deny: (adapter widget list eventDispatcher hasHandler: each) ].
-	self assertEmpty: adapter widgetEventHandlers
+	self assertUnsubscribesFromWidget: presenter adapter
 ]
 
 { #category : #tests }

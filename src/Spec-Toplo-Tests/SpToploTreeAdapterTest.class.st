@@ -120,6 +120,22 @@ SpToploTreeAdapterTest >> testIsExpandedDoesNotExpandTheParents [
 ]
 
 { #category : #tests }
+SpToploTreeAdapterTest >> testRightClickOnARowThatIsNotSelectedSelectsItBeforeTheMenu [
+
+	| selectedItems |
+	self openTreePresenter.
+	treePresenter contextMenu: [
+		selectedItems := treePresenter selection selectedItems asArray.
+		treePresenter newMenu ].
+	treePresenter expandPath: #( 1 ).
+	treePresenter selectPath: #( 1 ).
+	self waitUntilUIRedrawed.
+	(treePresenter adapter elementOf: 12) eventSimulator secondaryClick.
+	self assert: selectedItems equals: #( 12 ).
+	self assert: treePresenter selection selectedPath equals: #( 1 2 )
+]
+
+{ #category : #tests }
 SpToploTreeAdapterTest >> testSelectAChildAfterChangingTheRootsInTheSameFrame [
 
 	self openTreePresenter.
