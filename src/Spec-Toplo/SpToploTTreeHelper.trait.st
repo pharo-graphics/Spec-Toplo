@@ -7,9 +7,41 @@ Trait {
 }
 
 { #category : #'expanding-collapsing' }
+SpToploTTreeHelper >> collapseAll [
+
+	self treeWidget collapseAll
+]
+
+{ #category : #'expanding-collapsing' }
+SpToploTTreeHelper >> collapsePath: aPath [
+	"Toplo forgets the items below a collapsed one, so there is nothing to collapse when a parent of the item is collapsed."
+
+	(self shownItemAtPath: aPath) ifNotNil: [ :item | item collapse ]
+]
+
+{ #category : #'expanding-collapsing' }
+SpToploTTreeHelper >> expandAll [
+
+	self treeWidget expandAll
+]
+
+{ #category : #'expanding-collapsing' }
+SpToploTTreeHelper >> expandPath: aPath [
+	"itemsAtPath: expands the parents of the last item."
+
+	(self treeWidget dataSource itemsAtPath: aPath) ifNotEmpty: [ :items | items last expand ]
+]
+
+{ #category : #'expanding-collapsing' }
 SpToploTTreeHelper >> expandRoots [
 
 	self treeWidget expandRoots
+]
+
+{ #category : #'expanding-collapsing' }
+SpToploTTreeHelper >> isExpanded: aPath [
+
+	^ (self shownItemAtPath: aPath) ifNil: [ false ] ifNotNil: [ :item | item isExpanded ]
 ]
 
 { #category : #initialization }
@@ -36,6 +68,19 @@ SpToploTTreeHelper >> selectedPaths [
 	modelPaths := (self model selection selectedPaths collect: [ :each | each asArray ]) select: [ :each |
 		              widgetPaths includes: each ].
 	^ modelPaths , (widgetPaths reject: [ :each | modelPaths includes: each ])
+]
+
+{ #category : #accessing }
+SpToploTTreeHelper >> shownItemAtPath: aPath [
+	"Answer the wrapper of the item at this path, or nil if the tree does not show it because a parent is collapsed. Unlike itemsAtPath:, I do not expand the parents."
+
+	| item siblings |
+	item := nil.
+	siblings := self treeWidget dataSource roots.
+	aPath do: [ :index |
+		item := siblings at: index ifAbsent: [ ^ nil ].
+		siblings := item childWrappers select: [ :child | child parentWrapper = item ] ].
+	^ item
 ]
 
 { #category : #initialization }

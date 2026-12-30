@@ -26,42 +26,11 @@ SpToploTreeAdapter >> buildWidget [
 	^ tree
 ]
 
-{ #category : #'expanding-collapsing' }
-SpToploTreeAdapter >> collapseAll [
-
-	widget collapseAll
-]
-
-{ #category : #private }
-SpToploTreeAdapter >> collapsePath: aPath [
-
-	(widget dataSource itemsAtPath: aPath) last collapse
-]
-
-{ #category : #'expanding-collapsing' }
-SpToploTreeAdapter >> expandAll [
-
-	widget expandAll
-]
-
-{ #category : #accessing }
-SpToploTreeAdapter >> expandPath: aPath [
-	"Benoit Verhaeghe: when I created this method, widget datasource has no API to expand path. So I rely on previous itemsAtPath: that expand all except the last element to avoid rewritting logic"
-
-	(widget dataSource itemsAtPath: aPath) last expand
-]
-
 { #category : #initialization }
 SpToploTreeAdapter >> initialize [
 
 	super initialize.
 	suspendUpdateSelection := false
-]
-
-{ #category : #testing }
-SpToploTreeAdapter >> isExpanded: aPath [
-
-	^ (widget dataSource itemsAtPath: aPath) first isExpanded
 ]
 
 { #category : #testing }

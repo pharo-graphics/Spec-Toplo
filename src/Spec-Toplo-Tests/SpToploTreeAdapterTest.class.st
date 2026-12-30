@@ -73,6 +73,16 @@ SpToploTreeAdapterTest >> openTreeTablePresenter [
 ]
 
 { #category : #tests }
+SpToploTreeAdapterTest >> testCollapsePathOfTreeTable [
+
+	self openTreeTablePresenter.
+	treeTablePresenter expandAll.
+	treeTablePresenter collapsePath: #( 1 ).
+	self deny: (treeTablePresenter isExpanded: #( 1 )).
+	self assert: (treeTablePresenter isExpanded: #( 2 ))
+]
+
+{ #category : #tests }
 SpToploTreeAdapterTest >> testDisplayColorAndBold [
 
 	| rootA rootB |
@@ -91,6 +101,22 @@ SpToploTreeAdapterTest >> testDisplayColorAndBold [
 	self denyCollection: rootA includesAny: { BlFontWeightAttribute bold }.
 	self assert: (backend colorOfTextWith: rootB) equals: Color red.
 	self assertCollection: rootB includesAll: { BlFontWeightAttribute bold }
+]
+
+{ #category : #tests }
+SpToploTreeAdapterTest >> testExpandAnEmptyPath [
+
+	self openTreePresenter.
+	treePresenter expandPath: #(  ).
+	#( 1 2 3 ) do: [ :index | self deny: (treePresenter isExpanded: { index }) ]
+]
+
+{ #category : #tests }
+SpToploTreeAdapterTest >> testIsExpandedDoesNotExpandTheParents [
+
+	self openTreePresenter.
+	self deny: (treePresenter isExpanded: #( 1 1 )).
+	self deny: (treePresenter isExpanded: #( 1 ))
 ]
 
 { #category : #tests }

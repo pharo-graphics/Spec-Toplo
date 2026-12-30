@@ -27,12 +27,6 @@ SpToploTreeColumnViewAdapter >> columnCount [
 	^ widget columns size
 ]
 
-{ #category : #'expanding-collapsing' }
-SpToploTreeColumnViewAdapter >> expandAll [
-
-	widget list expandAll
-]
-
 { #category : #initialization }
 SpToploTreeColumnViewAdapter >> initialize [
 
