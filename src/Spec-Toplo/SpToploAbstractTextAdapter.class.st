@@ -4,8 +4,9 @@ I'm an abstract Spec adapter for all text widgets.
 Class {
 	#name : #SpToploAbstractTextAdapter,
 	#superclass : #SpToploWidgetAdapter,
+	#traits : 'SpToploTWithContextMenu',
+	#classTraits : 'SpToploTWithContextMenu classTrait',
 	#instVars : [
-		'listenTextChanges',
 		'eventHandler'
 	],
 	#category : #'Spec-Toplo-Adapters'
@@ -250,12 +251,13 @@ SpToploAbstractTextAdapter >> typeByChar: aString [
 SpToploAbstractTextAdapter >> updateAll [
 
 	super updateAll.
-	
+
 	self
 		updateText;
 		updatePlaceholder;
 		updateSelection;
-		updateEditable
+		updateEditable;
+		updateMenu
 ]
 
 { #category : #'updating widget' }
