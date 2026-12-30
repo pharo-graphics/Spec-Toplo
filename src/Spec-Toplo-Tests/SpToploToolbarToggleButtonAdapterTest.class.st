@@ -3,10 +3,20 @@ Class {
 	#superclass : #SpToploAbstractAdapterTest,
 	#instVars : [
 		'button',
-		'statesOfRuns'
+		'statesOfRuns',
+		'otherButton'
 	],
 	#category : #'Spec-Toplo-Tests-Adapters'
 }
+
+{ #category : #helpers }
+SpToploToolbarToggleButtonAdapterTest >> assertOnlyTheOtherButtonIsPressed [
+
+	self deny: button state.
+	self deny: button adapter widget checked.
+	self assert: otherButton state.
+	self assert: otherButton adapter widget checked
+]
 
 { #category : #running }
 SpToploToolbarToggleButtonAdapterTest >> setUp [
@@ -19,9 +29,12 @@ SpToploToolbarToggleButtonAdapterTest >> setUp [
 	button
 		label: 'Toggle';
 		action: [ :toggleButton | statesOfRuns add: toggleButton state ].
+	otherButton := presenter newToolbarToggleButton.
+	button associatedToggleButtons: { otherButton }.
 	presenter layout: (SpBoxLayout newTopToBottom
 		 add: (presenter newToolbar
 			  addItem: button;
+			  addItem: otherButton;
 			  yourself)
 		 expand: false;
 		 yourself).
@@ -36,6 +49,15 @@ SpToploToolbarToggleButtonAdapterTest >> testActionThatRefusesTheNewState [
 	button adapter widget eventSimulator click.
 	self deny: button state.
 	self deny: button adapter widget checked
+]
+
+{ #category : #tests }
+SpToploToolbarToggleButtonAdapterTest >> testClickReleasesTheAssociatedButtonWithoutRunningItsAction [
+
+	button state: true.
+	otherButton adapter widget eventSimulator click.
+	self assertOnlyTheOtherButtonIsPressed.
+	self assertEmpty: statesOfRuns
 ]
 
 { #category : #tests }
@@ -75,4 +97,12 @@ SpToploToolbarToggleButtonAdapterTest >> testStateGivenByTheProgramDoesNotRunThe
 	button state: true.
 	self assert: button adapter widget checked.
 	self assertEmpty: statesOfRuns
+]
+
+{ #category : #tests }
+SpToploToolbarToggleButtonAdapterTest >> testStateGivenByTheProgramReleasesTheAssociatedButton [
+
+	button state: true.
+	otherButton state: true.
+	self assertOnlyTheOtherButtonIsPressed
 ]

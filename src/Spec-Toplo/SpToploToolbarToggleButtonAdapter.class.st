@@ -17,12 +17,21 @@ SpToploToolbarToggleButtonAdapter >> buildWidget [
 	^ menu
 ]
 
+{ #category : #'updating presenter' }
+SpToploToolbarToggleButtonAdapter >> releaseAssociatedButtons [
+
+	model state ifTrue: [ model associatedToggleButtons do: [ :button | button state: false ] ]
+]
+
 { #category : #initialization }
 SpToploToolbarToggleButtonAdapter >> subscribeToPresenter [
 
 	super subscribeToPresenter.
 
-	model whenToggledDo: [ self updateToggledState ]
+	model whenToggledDo: [
+		self
+			updateToggledState;
+			releaseAssociatedButtons ]
 ]
 
 { #category : #initialization }
