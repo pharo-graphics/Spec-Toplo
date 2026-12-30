@@ -43,7 +43,7 @@ SpToploToolbarButtonAdapter >> subscribeToPresenter [
 { #category : #initialization }
 SpToploToolbarButtonAdapter >> updateAction [
 
-	model action ifNotNil: [ widget clickAction: model action ]
+	widget clickAction: [ model action ifNotNil: [ :action | action cull: model ] ]
 ]
 
 { #category : #initialization }
