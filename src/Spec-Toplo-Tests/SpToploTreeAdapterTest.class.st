@@ -73,6 +73,16 @@ SpToploTreeAdapterTest >> openTreeTablePresenter [
 ]
 
 { #category : #tests }
+SpToploTreeAdapterTest >> testCollapsePathOfTreeTable [
+
+	self openTreeTablePresenter.
+	treeTablePresenter expandAll.
+	treeTablePresenter collapsePath: #( 1 ).
+	self deny: (treeTablePresenter isExpanded: #( 1 )).
+	self assert: (treeTablePresenter isExpanded: #( 2 ))
+]
+
+{ #category : #tests }
 SpToploTreeAdapterTest >> testDisplayColorAndBold [
 
 	| rootA rootB |
@@ -91,6 +101,38 @@ SpToploTreeAdapterTest >> testDisplayColorAndBold [
 	self denyCollection: rootA includesAny: { BlFontWeightAttribute bold }.
 	self assert: (backend colorOfTextWith: rootB) equals: Color red.
 	self assertCollection: rootB includesAll: { BlFontWeightAttribute bold }
+]
+
+{ #category : #tests }
+SpToploTreeAdapterTest >> testExpandAnEmptyPath [
+
+	self openTreePresenter.
+	treePresenter expandPath: #(  ).
+	#( 1 2 3 ) do: [ :index | self deny: (treePresenter isExpanded: { index }) ]
+]
+
+{ #category : #tests }
+SpToploTreeAdapterTest >> testIsExpandedDoesNotExpandTheParents [
+
+	self openTreePresenter.
+	self deny: (treePresenter isExpanded: #( 1 1 )).
+	self deny: (treePresenter isExpanded: #( 1 ))
+]
+
+{ #category : #tests }
+SpToploTreeAdapterTest >> testRightClickOnARowThatIsNotSelectedSelectsItBeforeTheMenu [
+
+	| selectedItems |
+	self openTreePresenter.
+	treePresenter contextMenu: [
+		selectedItems := treePresenter selection selectedItems asArray.
+		treePresenter newMenu ].
+	treePresenter expandPath: #( 1 ).
+	treePresenter selectPath: #( 1 ).
+	self waitUntilUIRedrawed.
+	(treePresenter adapter elementOf: 12) eventSimulator secondaryClick.
+	self assert: selectedItems equals: #( 12 ).
+	self assert: treePresenter selection selectedPath equals: #( 1 2 )
 ]
 
 { #category : #tests }
@@ -152,6 +194,28 @@ SpToploTreeAdapterTest >> testSelectInTheWidgetOfATreeTable [
 	self openTreeTablePresenter.
 	treeTablePresenter adapter treeWidget selecter selectOnlyIndex: 2.
 	self waitUntilUIRedrawed.
+	self assert: treeTablePresenter selectedItem equals: 20
+]
+
+{ #category : #tests }
+SpToploTreeAdapterTest >> testSortGivesTheNewPathOfTheSelectionToThePresenter [
+	"The item 20 is always in the fourth row, but it moves from the path #( 2 ) to the path #( 4 )."
+
+	| table column |
+	self openTreeTablePresenter.
+	treeTablePresenter roots: #( 10 20 30 40 50 ).
+	self waitUntilUIRedrawed.
+	table := treeTablePresenter adapter widget.
+	table dataSource first expand.
+	treeTablePresenter selectPath: #( 2 ).
+	self waitUntilUIRedrawed.
+	self assert: table selecter selectedIndex equals: 4.
+	column := table columns first.
+	column sortOrder: #descending.
+	table dispatchEvent: (ToTableColumnSortRequestEvent column: column).
+	self waitUntilUIRedrawed.
+	self assert: table selecter selectedIndex equals: 4.
+	self assert: treeTablePresenter selection selectedPath equals: #( 4 ).
 	self assert: treeTablePresenter selectedItem equals: 20
 ]
 

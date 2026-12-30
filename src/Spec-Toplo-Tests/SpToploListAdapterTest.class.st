@@ -119,6 +119,20 @@ SpToploListAdapterTest >> testDisplayUnderlineAndStrikethrough [
 ]
 
 { #category : #tests }
+SpToploListAdapterTest >> testDoubleClickActivatesOnlyOnceInSingleClickActivationMode [
+
+	| activatedItems |
+	activatedItems := OrderedCollection new.
+	self openListWith: [ :list |
+		list
+			activateOnSingleClick;
+			whenActivatedDo: [ :selection | activatedItems add: selection selectedItem ] ].
+	listPresenter adapter firstRowNode eventSimulator doubleClick.
+	self waitUntilUIRedrawed.
+	self assert: activatedItems asArray equals: #( #a )
+]
+
+{ #category : #tests }
 SpToploListAdapterTest >> testEnableDragOnAnOpenList [
 
 	self buildListPresenter.
@@ -174,6 +188,51 @@ SpToploListAdapterTest >> testProgrammaticSelectionNotifiesOnce [
 ]
 
 { #category : #tests }
+SpToploListAdapterTest >> testRightClickOnADisabledListKeepsTheSelection [
+
+	self openListWith: [ :list |
+		list
+			enabled: false;
+			contextMenu: [ list newMenu ] ].
+	listPresenter selectIndex: 1.
+	self waitUntilUIRedrawed.
+	(listPresenter adapter elementOf: #c) eventSimulator secondaryClick.
+	self assert: listPresenter selectedItem equals: #a
+]
+
+{ #category : #tests }
+SpToploListAdapterTest >> testRightClickOnARowThatIsNotSelectedSelectsItBeforeTheMenu [
+
+	| selectedItems |
+	self openListWith: [ :list |
+		list contextMenu: [
+			selectedItems := list selection selectedItems asArray.
+			list newMenu ] ].
+	listPresenter selectIndex: 1.
+	self waitUntilUIRedrawed.
+	(listPresenter adapter elementOf: #c) eventSimulator secondaryClick.
+	self assert: selectedItems equals: { #c }.
+	self waitUntilUIRedrawed.
+	self assert: listPresenter adapter selectedIndexes asArray equals: #( 3 )
+]
+
+{ #category : #tests }
+SpToploListAdapterTest >> testRightClickOnASelectedRowKeepsTheSelection [
+
+	| selectedItems |
+	self openListWith: [ :list |
+		list
+			beMultipleSelection;
+			contextMenu: [
+				selectedItems := list selection selectedItems asArray.
+				list newMenu ] ].
+	listPresenter selection selectIndexes: #( 1 3 ).
+	self waitUntilUIRedrawed.
+	(listPresenter adapter elementOf: #c) eventSimulator secondaryClick.
+	self assert: selectedItems equals: { #a. #c }
+]
+
+{ #category : #tests }
 SpToploListAdapterTest >> testSelectAfterChangingTheItemsInTheSameFrame [
 	"This is what happens in the action of a button or of any other event."
 
@@ -193,6 +252,24 @@ SpToploListAdapterTest >> testSelectAfterChangingTheItemsInTheSameFrame [
 ]
 
 { #category : #tests }
+SpToploListAdapterTest >> testSelectAfterReplacingTheItemsDoesNotActivateTheRow [
+
+	| activatedItems |
+	activatedItems := OrderedCollection new.
+	self openListWith: [ :list |
+		list
+			activateOnSingleClick;
+			whenActivatedDo: [ :selection | activatedItems add: selection selectedItem ] ].
+	listPresenter selectIndex: 2.
+	self waitUntilUIRedrawed.
+	listPresenter adapter widgetSpace deferAndSettle: [
+		listPresenter model collection: { #d. #e. #f }.
+		listPresenter selectIndex: 2 ].
+	self assert: listPresenter selectedItem equals: #e.
+	self assertEmpty: activatedItems
+]
+
+{ #category : #tests }
 SpToploListAdapterTest >> testSelectInTheWidgetAndInThePresenterInTheSameFrame [
 	"The widget and the presenter must not exchange their selections endlessly."
 
@@ -202,4 +279,19 @@ SpToploListAdapterTest >> testSelectInTheWidgetAndInThePresenterInTheSameFrame [
 		listPresenter selectIndex: 2 ].
 	self assert: listPresenter selectedItem equals: #b.
 	self assert: listPresenter adapter widget selecter selectedIndexes equals: #( 2 )
+]
+
+{ #category : #tests }
+SpToploListAdapterTest >> testShowContextMenuKeepsTheSelection [
+
+	| selectedItems |
+	self openListWith: [ :list |
+		list contextMenu: [
+			selectedItems := list selection selectedItems asArray.
+			list newMenu ] ].
+	#( 1 3 ) do: [ :index |
+		listPresenter selectIndex: index.
+		self waitUntilUIRedrawed.
+		listPresenter showContextMenu.
+		self assert: selectedItems equals: { (listPresenter itemAt: index) } ]
 ]

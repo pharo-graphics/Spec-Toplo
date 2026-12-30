@@ -55,20 +55,13 @@ SpToploBackendForTest >> assertImage: actual equals: expected [
 ]
 
 { #category : #asserting }
-SpToploBackendForTest >> assertList: anAdapter displayItems: aCollection [ 
-	| tableContainer tableRowContents |
-	
+SpToploBackendForTest >> assertList: anAdapter displayItems: aCollection [
+	"Only the visible rows are compared, so the list must be high enough to show all the items."
+
+	| shownItems |
 	self waitUntilUIRedrawed.
-	
-	tableContainer := anAdapter widget list innerElement.
-	tableRowContents := tableContainer children collect: [ :row | 
-		| cell |
-		cell := (row node childWithId: #Value) cell.
-		cell children anyOne text asString ].
-	
-	self assert: tableRowContents first = aCollection first.
-	self assert: tableRowContents second = aCollection second.
-	self assert: tableRowContents third = aCollection third.
+	shownItems := anAdapter searchListElement nodes collect: [ :node | (self textsIn: node) first ] as: Array.
+	self assert: shownItems = aCollection asArray
 ]
 
 { #category : #asserting }
@@ -130,6 +123,12 @@ SpToploBackendForTest >> colorOfTextWith: attributes [
 SpToploBackendForTest >> colorShownByLabel: anAdapter [
 
 	^ (self fontAndStyleOfLabel: anAdapter) color
+]
+
+{ #category : #accessing }
+SpToploBackendForTest >> columnTitlesOf: anAdapter [
+
+	^ anAdapter columns collect: [ :column | column title ] as: Array
 ]
 
 { #category : #asserting }
@@ -324,12 +323,19 @@ SpToploBackendForTest >> textShownByLabel: anAdapter [
 	^ '' join: ((self textElementsOfLabel: anAdapter) collect: [ :element | element paragraph text asString ])
 ]
 
+{ #category : #private }
+SpToploBackendForTest >> textsIn: anElement [
+	"Answer the texts that we see in anElement, from left to right."
+
+	| textElements |
+	textElements := anElement allChildrenBreadthFirstSelect: [ :element | element isTextElement ].
+	^ (textElements asArray sorted: [ :element | element boundsInSpace left ] ascending) collect: [ :element | element paragraph text asString ]
+]
+
 { #category : #accessing }
 SpToploBackendForTest >> textsInFirstRowOf: anAdapter [
 
-	| textElements |
-	textElements := anAdapter firstRowNode allChildrenBreadthFirstSelect: [ :element | element isTextElement ].
-	^ (textElements asArray sorted: [ :element | element boundsInSpace left ] ascending) collect: [ :element | element paragraph text asString ]
+	^ self textsIn: anAdapter firstRowNode
 ]
 
 { #category : #testing }
