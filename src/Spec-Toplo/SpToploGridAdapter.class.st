@@ -10,119 +10,59 @@ Class {
 { #category : #adding }
 SpToploGridAdapter >> addChildElement: aChildElement with: aSpGridConstraints [
 
-	widget addChild: aChildElement.
-	self updateGridDimensions
+	widget addChild: aChildElement
 ]
 
 { #category : #adding }
 SpToploGridAdapter >> addConstraints: constraints toChild: childBlElement [
 
-	| col spanX row spanY isColExpand isRowExpand |
 	constraints ifNil: [ ^ childBlElement ].
 
-	col := constraints column.
-	spanX := constraints columnSpan.
-	row := constraints row.
-	spanY := constraints rowSpan.
-
-	isColExpand :=
-		layout isColumnHomogeneous or: [
-			(col to: col + spanX - 1) anySatisfy: [ :eachCol |
-				(layout columnConstraintsAt: eachCol) ifNotNil: [ :c | c isExpand ] ifNil: [ false ] ] ].
-
-	isRowExpand :=
-		layout isRowHomogeneous or: [
-			(row to: row + spanY - 1) anySatisfy: [ :eachRow |
-				(layout rowConstraintsAt: eachRow) ifNotNil: [ :c | c isExpand ] ifNil: [ false ] ] ].
-
-	childBlElement constraintsDo: [ :c |
-		isColExpand
-			ifTrue: [ c horizontal matchParent ]
-			ifFalse: [ childBlElement constraints horizontal resizer isExact ifFalse: [ c horizontal fitContent ] ].
-		isRowExpand
-			ifTrue: [ c vertical matchParent ]
-			ifFalse: [ childBlElement constraints vertical resizer isExact ifFalse: [ c vertical fitContent ] ].
-		c grid horizontal span: spanX.
-		c grid vertical span: spanY ].
-
+	childBlElement constraintsDo: [ :elementConstraints |
+		self
+			place: elementConstraints grid horizontal at: constraints column span: constraints columnSpan;
+			place: elementConstraints grid vertical at: constraints row span: constraints rowSpan ].
 	self
-		applySpacingToChild: childBlElement constraints: constraints;
-		applyAlignmentToChild: childBlElement constraints: constraints.
+		applyAlignmentToChild: childBlElement constraints: constraints;
+		resizeChild: childBlElement constraints: constraints.
 
 	^ childBlElement
 ]
 
 { #category : #private }
 SpToploGridAdapter >> applyAlignmentToChild: childBlElement constraints: constraints [
+	"As with Morphic, the alignment of a widget comes before the one of its column, which comes before the one of its row."
 
-	| effectiveVAlign effectiveHAlign |
-	effectiveVAlign :=
-		constraints hasVAlign
-			ifTrue: [ constraints vAlign ]
-			ifFalse: [
-				(layout rowConstraintsAt: constraints row)
-					ifNotNil: [ :rc | rc hasVAlign ifTrue: [ rc vAlign ] ]
-					ifNil: [
-						(layout columnConstraintsAt: constraints column)
-							ifNotNil: [ :cc | cc hasVAlign ifTrue: [ cc vAlign ] ] ] ].
+	| allConstraints vAlign hAlign |
+	allConstraints := {
+		                  constraints.
+		                  (layout columnConstraintsAt: constraints column).
+		                  (layout rowConstraintsAt: constraints row) } select: #isNotNil.
+	vAlign := allConstraints detect: [ :each | each hasVAlign ] ifFound: [ :each | each vAlign ] ifNone: [ nil ].
+	hAlign := allConstraints detect: [ :each | each hasHAlign ] ifFound: [ :each | each hAlign ] ifNone: [ nil ].
 
-	effectiveHAlign :=
-		constraints hasHAlign
-			ifTrue: [ constraints hAlign ]
-			ifFalse: [
-				(layout columnConstraintsAt: constraints column)
-					ifNotNil: [ :cc | cc hasHAlign ifTrue: [ cc hAlign ] ]
-					ifNil: [
-						(layout rowConstraintsAt: constraints row)
-							ifNotNil: [ :rc | rc hasHAlign ifTrue: [ rc hAlign ] ] ] ].
-
-	childBlElement constraintsDo: [ :c |
-		effectiveVAlign ifNotNil: [ :align |
-			align = SpLayoutWidgetAlignment start ifTrue: [ c grid vertical alignTop ].
-			align = SpLayoutWidgetAlignment center ifTrue: [ c grid vertical alignCenter ].
-			align = SpLayoutWidgetAlignment end ifTrue: [ c grid vertical alignBottom ] ].
-		effectiveHAlign ifNotNil: [ :align |
-			align = SpLayoutWidgetAlignment start ifTrue: [ c grid horizontal alignLeft ].
-			align = SpLayoutWidgetAlignment center ifTrue: [ c grid horizontal alignCenter ].
-			align = SpLayoutWidgetAlignment end ifTrue: [ c grid horizontal alignRight ] ] ]
+	childBlElement constraintsDo: [ :elementConstraints |
+		vAlign = SpLayoutWidgetAlignment start ifTrue: [ elementConstraints grid vertical alignTop ].
+		vAlign = SpLayoutWidgetAlignment center ifTrue: [ elementConstraints grid vertical alignCenter ].
+		vAlign = SpLayoutWidgetAlignment end ifTrue: [ elementConstraints grid vertical alignBottom ].
+		hAlign = SpLayoutWidgetAlignment start ifTrue: [ elementConstraints grid horizontal alignLeft ].
+		hAlign = SpLayoutWidgetAlignment center ifTrue: [ elementConstraints grid horizontal alignCenter ].
+		hAlign = SpLayoutWidgetAlignment end ifTrue: [ elementConstraints grid horizontal alignRight ] ]
 ]
 
-{ #category : #private }
-SpToploGridAdapter >> applySpacingToChild: childBlElement constraints: constraints [
+{ #category : #testing }
+SpToploGridAdapter >> isColumnExpandedFor: constraints [
 
-	| rightMargin bottomMargin |
-	rightMargin :=
-		constraints column + constraints columnSpan - 1 < self calculateColumnCount
-			ifTrue: [ layout columnSpacing ]
-			ifFalse: [ 0 ].
-	bottomMargin :=
-		constraints row + constraints rowSpan - 1 < self calculateRowCount
-			ifTrue: [ layout rowSpacing ]
-			ifFalse: [ 0 ].
-	childBlElement margin:
-		(BlInsets
-			 top: 0
-			 left: 0
-			 bottom: bottomMargin
-			 right: rightMargin)
+	layout isColumnHomogeneous ifTrue: [ ^ true ].
+	^ (constraints column to: constraints column + constraints columnSpan - 1) anySatisfy: [ :column |
+		  (layout columnConstraintsAt: column) ifNil: [ false ] ifNotNil: [ :axisConstraints | axisConstraints isExpand ] ]
 ]
 
-{ #category : #accessing }
-SpToploGridAdapter >> calculateColumnCount [
-	"Answer the maximum column index reached by any child (offset by -1 for 1-based inclusive span)."
+{ #category : #testing }
+SpToploGridAdapter >> isRowExpandedFor: constraints [
 
-	^ (layout children values collect: [ :each | each column + each columnSpan - 1 ])
-		ifNotEmpty: #max
-		ifEmpty: [ 0 ]
-]
-
-{ #category : #accessing }
-SpToploGridAdapter >> calculateRowCount [
-	"Answer the maximum row index reached by any child (offset by -1 for 1-based inclusive span)."
-
-	^ (layout children values collect: [ :each | each row + each rowSpan - 1 ])
-		ifNotEmpty: #max
-		ifEmpty: [ 0 ]
+	layout isRowHomogeneous ifTrue: [ ^ true ].
+	^ (constraints row to: constraints row + constraints rowSpan - 1) anySatisfy: [ :row | (layout rowConstraintsAt: row) ifNil: [ false ] ifNotNil: [ :axisConstraints | axisConstraints isExpand ] ]
 ]
 
 { #category : #protocol }
@@ -141,18 +81,36 @@ SpToploGridAdapter >> newChildBlElement: aPresenter constrainedBy: constraints [
 { #category : #factory }
 SpToploGridAdapter >> newToploWidget [
 
-	| gridLayout |
-	gridLayout := BlGridLayout horizontal.
 	^ ToPane new
-		layout: gridLayout;
-		yourself
+		  layout: (SpToploGridLayout new specLayout: layout);
+		  yourself
 ]
 
-{ #category : #adding }
-SpToploGridAdapter >> remove: aPresenter [
+{ #category : #private }
+SpToploGridAdapter >> place: gridAxisConstraints at: index span: span [
+	"Bloc counts the cells from 0."
 
-	super remove: aPresenter.
-	self updateGridDimensions
+	gridAxisConstraints
+		specSpan: (BlGridLayoutInterval min: index - 1 max: index - 1 + span);
+		specAlignment: BlGridAlignment fill
+]
+
+{ #category : #private }
+SpToploGridAdapter >> resize: axisConstraints expanded: isExpanded [
+
+	isExpanded ifTrue: [ ^ axisConstraints matchParent ].
+	axisConstraints resizer isExact ifFalse: [ axisConstraints fitContent ]
+]
+
+{ #category : #private }
+SpToploGridAdapter >> resizeChild: childBlElement constraints: constraints [
+	"When the contents of an element that matches its parent change, Bloc does not lay out the parent again.
+	An aligned child has the size of its contents, even in an expanded cell, so it must not match its parent."
+
+	childBlElement constraintsDo: [ :elementConstraints |
+		self
+			resize: elementConstraints horizontal expanded: (elementConstraints grid horizontal spec alignment isFill and: [ self isColumnExpandedFor: constraints ]);
+			resize: elementConstraints vertical expanded: (elementConstraints grid vertical spec alignment isFill and: [ self isRowExpandedFor: constraints ]) ]
 ]
 
 { #category : #initialization }
@@ -166,11 +124,4 @@ SpToploGridAdapter >> updateAll [
 SpToploGridAdapter >> updateBorderWidth [
 
 	widget ifNotNil: [ widget padding: (BlInsets all: layout borderWidth) ]
-]
-
-{ #category : #updating }
-SpToploGridAdapter >> updateGridDimensions [
-
-	widget layout columnCount: self calculateColumnCount.
-	widget layout rowCount: self calculateRowCount
 ]
