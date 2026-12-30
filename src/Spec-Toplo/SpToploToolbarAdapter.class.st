@@ -9,11 +9,11 @@ Class {
 
 { #category : #factory }
 SpToploToolbarAdapter >> buildWidget [
+	"The pane selects the item that is clicked, but a toolbar has no selection to show."
 
 	| menu |
 	menu := ToMenuPane new.
-"	menu vertical: true."
-"	menu alignCenter: true."
+	menu selectionMode withoutSelectionSkinEvents.
 	^ menu
 ]
 
