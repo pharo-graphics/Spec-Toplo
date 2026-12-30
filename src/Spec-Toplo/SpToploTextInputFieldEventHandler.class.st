@@ -69,7 +69,8 @@ SpToploTextInputFieldEventHandler >> onInstalledIn: aToTextField [
 	super onInstalledIn: aToTextField.
 
 	textField := aToTextField.
-	text := aToTextField text copy
+	text := aToTextField text copy.
+	isPassword ifTrue: [ self suspendEventHandlingDuring: [ self updateWidgetWithAsterisks ] ]
 ]
 
 { #category : #accessing }
@@ -131,11 +132,10 @@ SpToploTextInputFieldEventHandler >> textInsertedEvent: evt [
 SpToploTextInputFieldEventHandler >> textReplacedEvent: evt [
 
 	isSuspended ifTrue: [ ^ self ].
-	(self text equals: evt text) ifTrue: [ ^ self ].
+	"The widget can receive the text that it already shows, for example from a new theme. A password shows its asterisks."
+	(isPassword ifTrue: [ evt text asString = self textAsAsterisks ] ifFalse: [ self text equals: evt text ]) ifTrue: [ ^ self ].
 	text := evt text copy.
-	self isPassword
-		ifTrue: [ self updateWidgetWithAsterisks ]
-		ifFalse: [ adapter setWidgetString: text ].
+	self isPassword ifTrue: [ self updateWidgetWithAsterisks ] ifFalse: [ adapter setWidgetString: text ].
 	self setPresenterText
 ]
 
