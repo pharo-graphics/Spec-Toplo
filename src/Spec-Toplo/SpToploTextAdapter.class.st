@@ -38,8 +38,23 @@ SpToploTextAdapter >> cursorPosition [
 	^ cursorIndex - lineStart + 1 @ lineNumber
 ]
 
+{ #category : #'accessing widget' }
+SpToploTextAdapter >> setWidgetString: aString [
+	"Forget the former changes, whereas a text field keeps them: the user can only undo this one."
+
+	self clearUndoManager.
+	super setWidgetString: aString
+]
+
 { #category : #protocol }
 SpToploTextAdapter >> takeKeyboardFocus [
 
 	self flag: #toBeImplemented
+]
+
+{ #category : #initialization }
+SpToploTextAdapter >> updateAll [
+
+	super updateAll.
+	model hasUndoRedoHistory ifFalse: [ widget editor history: SpToploNullTextEditorHistory new ]
 ]

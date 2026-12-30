@@ -190,6 +190,18 @@ SpToploBackendForTest >> linesShownByLabel: anAdapter [
 	^ elementsByLine values collect: [ :elements | '' join: (elements collect: [ :element | element text asString ]) ]
 ]
 
+{ #category : #accessing }
+SpToploBackendForTest >> numberOfRedoableChangesOf: anAdapter [
+
+	^ (anAdapter widget editor history instVarNamed: #redoCommands) size
+]
+
+{ #category : #accessing }
+SpToploBackendForTest >> numberOfUndoableChangesOf: anAdapter [
+
+	^ (anAdapter widget editor history instVarNamed: #undoCommands) size
+]
+
 { #category : #opening }
 SpToploBackendForTest >> openInstanceOf: aTest [
 

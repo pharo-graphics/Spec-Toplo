@@ -25,6 +25,12 @@ SpToploAbstractTextAdapter >> addShortcuts [
 	self addKeyBindingsFromGroup: model rootCommandsGroup
 ]
 
+{ #category : #'undo-redo' }
+SpToploAbstractTextAdapter >> clearUndoManager [
+
+	widget editor history setUpToStart
+]
+
 { #category : #'accessing widget' }
 SpToploAbstractTextAdapter >> cursorPositionIndex: anInteger [
 	"Set the cursor position to the received integer >= 1."
@@ -201,14 +207,16 @@ SpToploAbstractTextAdapter >> setSelectionFromModel: anInterval [
 
 { #category : #'accessing widget' }
 SpToploAbstractTextAdapter >> setWidgetString: aString [
+	"The user can undo this change in one step."
 
-	widget selecter
-		all;
-		apply.
-	widget inserter
-		atEnd;
-		string: aString;
-		apply
+	widget editor history groupDuring: [
+		widget selecter
+			all;
+			apply.
+		widget inserter
+			atEnd;
+			string: aString;
+			apply ]
 ]
 
 { #category : #initialization }
@@ -235,9 +243,10 @@ SpToploAbstractTextAdapter >> subscribeToWidget [
 
 { #category : #'accessing widget' }
 SpToploAbstractTextAdapter >> text: aString [
-	"avoid text refresh if already in a text refresh situation (coming from widget to presenter and back to widdget)"
+	"Avoid text refresh if already in a text refresh situation (coming from widget to presenter and back to widget), or if the widget already has this text: the user would get a change that undoes nothing."
 
-	eventHandler isSuspended ifFalse: [ self setWidgetString: aString ]
+	(eventHandler isSuspended or: [ self getText = aString ]) ifTrue: [ ^ self ].
+	self setWidgetString: aString
 ]
 
 { #category : #'accessing widget' }
@@ -284,7 +293,7 @@ SpToploAbstractTextAdapter >> updateSelection [
 { #category : #'updating widget' }
 SpToploAbstractTextAdapter >> updateText [
 
-	widget text asString = model text ifTrue: [ ^ self ].
+	self getText = model text ifTrue: [ ^ self ].
 
 	widget text: model text
 ]
