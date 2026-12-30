@@ -96,6 +96,14 @@ SpToploColumnViewAdapter >> firstRowNode [
 	^ widget list nodes first
 ]
 
+{ #category : #private }
+SpToploColumnViewAdapter >> followLinkOf: aLinkColumn for: anItem [
+	"The action wins when the column has both an action and a url."
+
+	aLinkColumn action ifNotNil: [ :action | ^ action cull: anItem ].
+	aLinkColumn url ifNotNil: [ :url | WebBrowser openOn: (url cull: anItem) ]
+]
+
 { #category : #testing }
 SpToploColumnViewAdapter >> hasHeader [
 
@@ -252,12 +260,10 @@ SpToploColumnViewAdapter >> visitLinkColumn: aSpTableColumn [
 	| column |
 	column := self buildGenericToTableColumnFrom: aSpTableColumn.
 	column cellBuilder: [ :element :dataItem :holder |
-		| label |
-		aSpTableColumn evaluation
-			ifNil: [ label := ToLabel text: dataItem asString ]
-			ifNotNil: [ :evalBlock |
-				label := ToLabel text: (evalBlock value: holder dataItem) ].
-		label clickAction: aSpTableColumn action.
+		| label item |
+		item := holder dataItem.
+		aSpTableColumn evaluation ifNil: [ label := ToLabel text: dataItem asString ] ifNotNil: [ :evalBlock | label := ToLabel text: (evalBlock value: item) ].
+		label clickAction: [ self followLinkOf: aSpTableColumn for: item ].
 		label addTokenNamed: #'color-text' withValue: self theme urlColor.
 		element addChild: label ].
 	^ column

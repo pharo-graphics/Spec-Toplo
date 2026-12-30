@@ -60,10 +60,30 @@ SpToploTableAdapterTest >> buildThreeColumnTablePresenter [
 	^ presenter
 ]
 
+{ #category : #'test - building' }
+SpToploTableAdapterTest >> clickOnTheLinkOf: anItem [
+
+	(tablePresenter adapter firstLabelOf: anItem) eventSimulator click.
+	self waitUntilUIRedrawed
+]
+
 { #category : #chooser }
 SpToploTableAdapterTest >> dataSourceOfChooserList: aChooserList [
 
 	^ (((aChooserList listPresenter adapter widget childWithId: #singleChild) childAt: 1) childAt: 2) dataSource
+]
+
+{ #category : #'test - building' }
+SpToploTableAdapterTest >> openTableOf: aColumn [
+	"Open a table of #a, #b and #c whose only column is aColumn."
+
+	tablePresenter := SpTablePresenter new
+		                  items: { #a. #b. #c };
+		                  addColumn: aColumn;
+		                  yourself.
+	tablePresenter application: application.
+	tablePresenter open.
+	self waitUntilUIRedrawed
 ]
 
 { #category : #'test - building' }
@@ -73,13 +93,44 @@ SpToploTableAdapterTest >> openTableWithColumn: aBlock [
 	| column |
 	column := SpStringTableColumn title: 'Name' evaluated: [ :item | item asString ].
 	aBlock value: column.
-	tablePresenter := SpTablePresenter new
-		                  items: { #a. #b. #c };
-		                  addColumn: column;
-		                  yourself.
-	tablePresenter application: application.
-	tablePresenter open.
-	self waitUntilUIRedrawed
+	self openTableOf: column
+]
+
+{ #category : #tests }
+SpToploTableAdapterTest >> testActionOfALinkColumnReceivesTheItemOfTheRow [
+
+	| clickedItems |
+	clickedItems := OrderedCollection new.
+	self openTableOf: (SpLinkTableColumn title: 'Name' evaluated: [ :item | item asString ] action: [ :item | clickedItems add: item ]).
+	self clickOnTheLinkOf: #b.
+	tablePresenter items: { #d. #e }.
+	self waitUntilUIRedrawed.
+	self clickOnTheLinkOf: #e.
+	self assertCollection: clickedItems equals: #( b e ) asOrderedCollection
+]
+
+{ #category : #tests }
+SpToploTableAdapterTest >> testActionOfALinkColumnWinsOverItsUrl [
+	"The block of the url leaves before a browser opens."
+
+	| column clickedItems |
+	clickedItems := OrderedCollection new.
+	column := SpLinkTableColumn title: 'Name' evaluated: [ :item | item asString ] action: [ :item | clickedItems add: item ].
+	self openTableOf: column.
+	[ :exit |
+		column url: [ :item | exit value ].
+		tablePresenter adapter followLinkOf: column for: #b ] valueWithExit.
+	self assertCollection: clickedItems equals: #( b ) asOrderedCollection
+]
+
+{ #category : #tests }
+SpToploTableAdapterTest >> testActionOfALinkColumnWithoutArgument [
+
+	| clicks |
+	clicks := 0.
+	self openTableOf: (SpLinkTableColumn title: 'Name' evaluated: [ :item | item asString ] action: [ clicks := clicks + 1 ]).
+	self clickOnTheLinkOf: #b.
+	self assert: clicks equals: 1
 ]
 
 { #category : #tests }
@@ -235,6 +286,15 @@ SpToploTableAdapterTest >> testDisplayUnderlineAndStrikethroughOfAColumn [
 ]
 
 { #category : #tests }
+SpToploTableAdapterTest >> testLinkColumnWithoutActionNorUrl [
+
+	| column |
+	column := SpLinkTableColumn title: 'Name' evaluated: [ :item | item asString ].
+	self openTableOf: column.
+	self shouldnt: [ tablePresenter adapter followLinkOf: column for: #b ] raise: Error
+]
+
+{ #category : #tests }
 SpToploTableAdapterTest >> testSelectAfterChangingTheItemsInTheSameFrame [
 
 	tablePresenter := self buildThreeColumnTablePresenter.
@@ -288,4 +348,19 @@ SpToploTableAdapterTest >> testTableSelectionSingleSelection [
 	self
 		assert: tablePresenter adapter widget list selecter selectedIndex
 		equals: 2
+]
+
+{ #category : #tests }
+SpToploTableAdapterTest >> testUrlOfALinkColumnReceivesTheItemOfTheRow [
+	"The block of the url leaves before a browser opens."
+
+	| column receivedItem |
+	column := SpLinkTableColumn title: 'Name' evaluated: [ :item | item asString ].
+	self openTableOf: column.
+	[ :exit |
+		column url: [ :item |
+			receivedItem := item.
+			exit value ].
+		tablePresenter adapter followLinkOf: column for: #b ] valueWithExit.
+	self assert: receivedItem equals: #b
 ]
