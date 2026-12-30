@@ -131,6 +131,24 @@ SpToploLabelAdapterTest >> testDisplayItalic [
 ]
 
 { #category : #tests }
+SpToploLabelAdapterTest >> testDisplayStylesDoNotChangeATextOfBloc [
+
+	| text |
+	text := 'Text' asRopedText
+		        foreground: Color red;
+		        yourself.
+	label
+		label: text;
+		displayColor: [ Color blue ];
+		displayItalic: [ true ];
+		displayUnderline: [ true ].
+	label open.
+	self waitUntilUIRedrawed.
+	self assert: (backend colorOfTextWith: label adapter textAttributes) equals: Color blue.
+	self assertCollection: text iterator attributes hasSameElements: { (BlTextForegroundAttribute paint: Color red) }
+]
+
+{ #category : #tests }
 SpToploLabelAdapterTest >> testDisplayStylesFollowTheLabel [
 
 	label
@@ -238,4 +256,16 @@ SpToploLabelAdapterTest >> testLabelWithoutItsDisplayBlocksHasTheLookOfTheThemeA
 	self waitUntilUIRedrawed.
 	self assert: label adapter textAttributes asSet equals: attributesOfTheTheme.
 	self assert: label adapter widget background isTransparent
+]
+
+{ #category : #tests }
+SpToploLabelAdapterTest >> testTextOfBlocKeepsItsLook [
+
+	label label: ('Text' asRopedText
+		 foreground: Color red;
+		 yourself).
+	label open.
+	self waitUntilUIRedrawed.
+	self assert: label adapter label equals: 'Text'.
+	self assert: (backend colorOfTextWith: label adapter textAttributes) equals: Color red
 ]

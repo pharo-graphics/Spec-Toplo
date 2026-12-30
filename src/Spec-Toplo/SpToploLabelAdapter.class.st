@@ -122,7 +122,8 @@ SpToploLabelAdapter >> updateLabel [
 	labelStyle := style , displayStyle.
 	self updateStyleWith: labelStyle.
 
-	text := label asRopedText.
+	"The label can be a text of Bloc, which belongs to the presenter: the copy leaves it as it is"
+	text := label asRopedText copy.
 	"As with Morphic, displayColor: replaces the colors of the text"
 	(displayStyle colorOf: SpDrawStyle) ifNotNil: [ text clearAttributesOfClass: BlTextForegroundAttribute ].
 	labelStyle isItalic ifTrue: [ text italic ].
