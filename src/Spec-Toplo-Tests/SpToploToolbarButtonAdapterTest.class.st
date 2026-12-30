@@ -1,5 +1,5 @@
 "
-I test the action of a button of a toolbar.
+I test the action of a button of a toolbar, and the color of its label.
 "
 Class {
 	#name : #SpToploToolbarButtonAdapterTest,
@@ -56,4 +56,15 @@ SpToploToolbarButtonAdapterTest >> testClickRunsAnActionGivenOnTheOpenWindow [
 	button adapter widget eventSimulator click.
 	self assert: hasRun.
 	self assertEmpty: argumentsOfRuns
+]
+
+{ #category : #tests }
+SpToploToolbarButtonAdapterTest >> testStyleAddedAfterAClickKeepsTheColorOfTheLabel [
+
+	| color |
+	color := backend colorShownByLabel: button adapter.
+	button adapter widget eventSimulator click.
+	button addStyle: 'code'.
+	self waitUntilUIRedrawed.
+	self assert: (backend colorShownByLabel: button adapter) equals: color
 ]
