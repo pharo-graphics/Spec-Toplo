@@ -102,6 +102,24 @@ SpToploBackendForTest >> closeAllWindows [
 ]
 
 { #category : #accessing }
+SpToploBackendForTest >> colorOfCodeStyle: aSymbol [
+	"A style without a color keeps the one of the default style."
+
+	| text |
+	text := 'code' asRopedText.
+	{
+		#default.
+		aSymbol } do: [ :name | (BlSHRBTextStyler initialTextAttributes at: name) do: [ :attribute | attribute applyToBlText: text ] ].
+	^ self colorOfTextWith: (text attributesAt: 1)
+]
+
+{ #category : #accessing }
+SpToploBackendForTest >> colorOfText: anAdapter at: anIndex [
+
+	^ self colorOfTextWith: (anAdapter widget text attributesAt: anIndex)
+]
+
+{ #category : #accessing }
 SpToploBackendForTest >> colorOfTextWith: attributes [
 	"Return the color that draws a text with these attributes, whichever attribute gives it"
 

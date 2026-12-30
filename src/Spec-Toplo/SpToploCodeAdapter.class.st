@@ -4,9 +4,6 @@ I'm a Spec adapter for `SpCodePresenter`.
 Class {
 	#name : #SpToploCodeAdapter,
 	#superclass : #SpToploTextAdapter,
-	#instVars : [
-		'bindings'
-	],
 	#category : #'Spec-Toplo-Adapters'
 }
 
@@ -21,19 +18,14 @@ SpToploCodeAdapter >> addTextSegmentDecoration: aDecorationSegment [
 	widget next frontLayer addChild: deco
 ]
 
-{ #category : #accessing }
-SpToploCodeAdapter >> bindings [
-	"In scripting interaction model, I set myself as workspace. Responding to this message is needed in consequence."
-
-	^ bindings ifNil: [ bindings := SystemDictionary new ]
-]
-
 { #category : #factory }
 SpToploCodeAdapter >> buildWidget [
 
 	^ super buildWidget
-		styler: BlPharoCodeStyler new;
-		yourself
+		  styler: (SpToploCodeStyler new
+			   workspace: model;
+			   yourself);
+		  yourself
 ]
 
 { #category : #testing }
@@ -79,6 +71,12 @@ SpToploCodeAdapter >> pasteText [
 	widget editor paste
 ]
 
+{ #category : #'updating widget' }
+SpToploCodeAdapter >> refreshStyling [
+
+	widget requestTextStyle
+]
+
 { #category : #removing }
 SpToploCodeAdapter >> removeAllTextSegmentDecorations [
 
@@ -90,8 +88,9 @@ SpToploCodeAdapter >> subscribeToPresenter [
 
 	super subscribeToPresenter.
 
-	model whenLineNumbersChangedDo: [
-		self updateLineNumbers ]
+	model
+		whenLineNumbersChangedDo: [ self updateLineNumbers ];
+		whenSyntaxHighlightChangedDo: [ self updateSyntaxHighlight ]
 ]
 
 { #category : #initialization }
@@ -116,6 +115,7 @@ SpToploCodeAdapter >> updateAll [
 
 	self
 		updateLineNumbers;
+		updateSyntaxHighlight;
 		updateInteractionModel
 ]
 
@@ -154,10 +154,15 @@ SpToploCodeAdapter >> updateStylerForScripting [
 
 	widget styler
 		isScripting: true;
-		classOrMetaClass: nil;
-		workspace: self.
+		classOrMetaClass: nil.
 
 	widget requestTextStyle
+]
+
+{ #category : #'updating widget' }
+SpToploCodeAdapter >> updateSyntaxHighlight [
+
+	widget styler hasSyntaxHighlight: model hasSyntaxHighlight
 ]
 
 { #category : #protocol }

@@ -124,6 +124,43 @@ SpToploAdapterTest >> testCheckBoxAdapterUpdatesPresenterState [
 ]
 
 { #category : #tests }
+SpToploAdapterTest >> testCodeAdapterFollowsSyntaxHighlight [
+
+	| code numberOfColors |
+	code := application instantiate: SpCodePresenter.
+	code
+		text: '"comment" 42';
+		withoutSyntaxHighlight;
+		open.
+	numberOfColors := [
+		                  self waitUntilUIRedrawed.
+		                  (#( 1 11 ) collect: [ :index | backend colorOfText: code adapter at: index ]) asSet size ].
+	self assert: numberOfColors value equals: 1.
+
+	code withSyntaxHighlight.
+	self assert: numberOfColors value equals: 2.
+
+	code withoutSyntaxHighlight.
+	self assert: numberOfColors value equals: 1
+]
+
+{ #category : #tests }
+SpToploAdapterTest >> testCodeAdapterStylesKnownVariables [
+
+	| code |
+	code := application instantiate: SpCodePresenter.
+	code beForScripting.
+	code interactionModel bindingOf: 'known'.
+	code
+		text: 'known + unknown';
+		open.
+	self waitUntilUIRedrawed.
+
+	self assert: (backend colorOfText: code adapter at: 1) equals: (backend colorOfCodeStyle: #tempVar).
+	self assert: (backend colorOfText: code adapter at: 9) equals: (backend colorOfCodeStyle: #undefinedIdentifier)
+]
+
+{ #category : #tests }
 SpToploAdapterTest >> testCodeAdapterSubmitsActionOnSaveAccepted [
 
 	| presenter adapter wasSubmitted |
