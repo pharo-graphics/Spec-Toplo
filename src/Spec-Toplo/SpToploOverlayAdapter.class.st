@@ -64,8 +64,23 @@ SpToploOverlayAdapter >> addConstraints: aSpOverlayConstraints toChild: aToEleme
 
 { #category : #accessing }
 SpToploOverlayAdapter >> children [
+	"Debug API. Answer the widgets added to this layout, from the front to the back as Morphic does: the last overlay is in front, and the child is behind all of them."
 
-	^ widget children
+	^ (self floats reversed collect: [ :float | self elementShownBy: float ]) , (widget children reject: [ :element | element == widget floatOverlay ]) asArray
+]
+
+{ #category : #private }
+SpToploOverlayAdapter >> elementShownBy: aFloat [
+	"The float has an inner element, which has the element of the overlay. See `TToElement>>asFloatElement`."
+
+	^ aFloat firstChild firstChild
+]
+
+{ #category : #private }
+SpToploOverlayAdapter >> floats [
+	"Answer the floats that hold the overlays, in the order they were added."
+
+	^ widget floatOverlay children asArray
 ]
 
 { #category : #'instance creation' }
@@ -84,4 +99,18 @@ SpToploOverlayAdapter >> newToploWidget [
 	^ ToPane horizontal
 		matchParent;
 		yourself
+]
+
+{ #category : #adding }
+SpToploOverlayAdapter >> remove: aPresenter [
+	"An overlay is not a child of my element: it is in a float, which goes away with it."
+
+	| element |
+	element := aPresenter adapter widget.
+	self floats
+		detect: [ :float | (self elementShownBy: float) == element ]
+		ifFound: [ :float |
+			float detachFromElement.
+			element removeFromParent ]
+		ifNone: [ super remove: aPresenter ]
 ]
