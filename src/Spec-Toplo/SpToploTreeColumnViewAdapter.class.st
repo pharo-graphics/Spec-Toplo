@@ -78,7 +78,10 @@ SpToploTreeColumnViewAdapter >> subscribeToWidget [
 	self
 		subscribeToWidgetEvent: ToListPrimarySelectionChangedEvent on: widget list do: [ self transferSelection ];
 		subscribeToWidgetEvent: ToListStrongSelectionEvent on: widget list do: [ :event | self transferStrongSelection: event ];
-		subscribeToSecondaryClicks
+		subscribeToSecondaryClicks;
+		subscribeToWidgetEvent: ToCollectionUpdateEvent
+		on: widget dataAccessor
+		do: [ "a sort gives new paths to the selected items, even when their rows do not move" self whenSelectionIsUpToDateDo: [ self transferSelection ] ]
 ]
 
 { #category : #initialization }

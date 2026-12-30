@@ -16,3 +16,14 @@ SpToploTreeColumnViewAdapter >> isRowMorphExpandableAt: anInteger [
 		  ifFound: [ ^ false ]
 		  ifNone: [ ^ true ]
 ]
+
+{ #category : #'*Spec-Toplo-Backend-Tests' }
+SpToploTreeColumnViewAdapter >> sortByColumn: aColumn [
+	"Click on the sort arrow in the header of the column. I do not use the event simulator, because two quick calls would make a double click."
+
+	| headerCell |
+	(self model application propertyAt: #testBackend) waitUntilUIRedrawed.
+	headerCell := self widget header nodeContainer middleContainer children at: (self model columns indexOf: aColumn).
+	(headerCell endContainer childWithId: #sorterContainer) firstChild dispatchEvent: (BlPrimaryClickEvent new button: BlMouseButton primary).
+	(self model application propertyAt: #testBackend) waitUntilUIRedrawed
+]

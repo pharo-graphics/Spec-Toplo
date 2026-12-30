@@ -198,6 +198,28 @@ SpToploTreeAdapterTest >> testSelectInTheWidgetOfATreeTable [
 ]
 
 { #category : #tests }
+SpToploTreeAdapterTest >> testSortGivesTheNewPathOfTheSelectionToThePresenter [
+	"The item 20 is always in the fourth row, but it moves from the path #( 2 ) to the path #( 4 )."
+
+	| table column |
+	self openTreeTablePresenter.
+	treeTablePresenter roots: #( 10 20 30 40 50 ).
+	self waitUntilUIRedrawed.
+	table := treeTablePresenter adapter widget.
+	table dataSource first expand.
+	treeTablePresenter selectPath: #( 2 ).
+	self waitUntilUIRedrawed.
+	self assert: table selecter selectedIndex equals: 4.
+	column := table columns first.
+	column sortOrder: #descending.
+	table dispatchEvent: (ToTableColumnSortRequestEvent column: column).
+	self waitUntilUIRedrawed.
+	self assert: table selecter selectedIndex equals: 4.
+	self assert: treeTablePresenter selection selectedPath equals: #( 4 ).
+	self assert: treeTablePresenter selectedItem equals: 20
+]
+
+{ #category : #tests }
 SpToploTreeAdapterTest >> testTreeCanBeBuiltInMultipleSelectionMode [
 
 	treePresenter := SpTreePresenter new
