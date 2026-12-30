@@ -50,6 +50,9 @@ SpToploTextInputFieldAdapter >> updateAll [
 
 { #category : #initialization }
 SpToploTextInputFieldAdapter >> updateIsPassword [
+	"The widget of a password only knows its asterisks, so an undo would give them to the presenter."
 
-	eventHandler bePassword: model isPassword
+	self isPassword = model isPassword ifTrue: [ ^ self ].
+	eventHandler bePassword: model isPassword.
+	widget editor history: (model isPassword ifTrue: [ SpToploNullTextEditorHistory new ] ifFalse: [ AlbTextEditorHistory new ])
 ]
