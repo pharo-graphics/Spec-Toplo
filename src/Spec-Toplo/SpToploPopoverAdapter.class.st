@@ -12,6 +12,7 @@ Class {
 
 { #category : #factory }
 SpToploPopoverAdapter >> buildWidget [
+	"My widget never takes the focus itself, because I send the events of the focus to it: see #popupOpened"
 
 	| contentWidget |
 	widget := ToElement new
@@ -21,6 +22,7 @@ SpToploPopoverAdapter >> buildWidget [
 		          border: (BlBorder paint: (Color gray alpha: 0.5) width: 1);
 		          padding: (BlInsets all: 8);
 		          fitContent;
+		          focusability: BlFocusability none;
 		          yourself.
 
 	model presenter ifNotNil: [ :presenter |

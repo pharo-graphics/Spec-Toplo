@@ -104,6 +104,24 @@ SpToploPopoverAdapterTest >> testFocusHandlersDoNotRunWithoutTransferOfTheFocus 
 ]
 
 { #category : #tests }
+SpToploPopoverAdapterTest >> testFocusHandlersRunOnceWithoutPresenter [
+
+	| received |
+	received := OrderedCollection new.
+	self buildAnchorPresenter.
+	popover := anchorPresenter newPopover.
+	popover relativeTo: anchorPresenter.
+	popover eventHandler
+		whenFocusReceivedDo: [ received add: #focusReceived ];
+		whenFocusLostDo: [ received add: #focusLost ].
+	popover popup.
+	self waitUntilUIRedrawed.
+	popover dismiss.
+	self waitUntilUIRedrawed.
+	self assert: received asArray equals: #( focusReceived focusLost )
+]
+
+{ #category : #tests }
 SpToploPopoverAdapterTest >> testFocusHandlersRunWhenThePopoverOpensAndCloses [
 
 	| received |
