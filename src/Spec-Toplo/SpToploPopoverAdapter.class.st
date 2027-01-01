@@ -36,7 +36,8 @@ SpToploPopoverAdapter >> buildWidget [
 			fitContent;
 			addChild: widget;
 			addEventHandlerOn: ToOpenedEvent do: [ self popupOpened ];
-			addEventHandlerOn: ToClosedEvent do: [ self popupClosed ] ].
+			addEventHandlerOn: ToClosedEvent do: [ self popupClosed ];
+			addEventHandlerOn: BlElementRemovedFromSceneGraphEvent do: [ popup isOpened ifTrue: [ popup close ] ] ].
 
 	^ widget
 ]
