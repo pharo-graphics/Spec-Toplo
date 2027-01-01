@@ -12,6 +12,7 @@ SpToploLinkAdapter >> buildWidget [
 
 	^ super buildWidget
 		  mouseCursor: Cursor webLink;
+		  focusability: BlFocusability before;
 		  yourself
 ]
 

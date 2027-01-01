@@ -103,11 +103,6 @@ SpToploCodeAdapter >> subscribeToWidget [
 		do: [ :event | model triggerSubmitAction ]
 ]
 
-{ #category : #protocol }
-SpToploCodeAdapter >> takeKeyboardFocus [
-	self flag: #toImplement
-]
-
 { #category : #initialization }
 SpToploCodeAdapter >> updateAll [
 
