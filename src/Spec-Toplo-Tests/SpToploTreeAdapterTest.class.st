@@ -202,6 +202,21 @@ SpToploTreeAdapterTest >> testRightClickOnARowThatIsNotSelectedSelectsItBeforeTh
 ]
 
 { #category : #tests }
+SpToploTreeAdapterTest >> testScrollToTheSelection [
+
+	| visibleRows |
+	self openTreePresenter.
+	treePresenter
+		roots: (10 to: 1000 by: 10);
+		expandPath: #( 1 ).
+	treePresenter selectPath: #( 50 ) scrollToSelection: true.
+	self waitUntilUIRedrawed.
+	visibleRows := treePresenter verticalAlignment firstVisibleRowIndex to: treePresenter verticalAlignment lastVisibleRowIndex.
+	self assertCollection: visibleRows includesAll: #( 52 ).
+	self denyCollection: visibleRows includesAny: #( 1 )
+]
+
+{ #category : #tests }
 SpToploTreeAdapterTest >> testSelectAChildAfterChangingTheRootsInTheSameFrame [
 
 	self openTreePresenter.
@@ -283,6 +298,23 @@ SpToploTreeAdapterTest >> testSortGivesTheNewPathOfTheSelectionToThePresenter [
 	self assert: table selecter selectedIndex equals: 4.
 	self assert: treeTablePresenter selection selectedPath equals: #( 4 ).
 	self assert: treeTablePresenter selectedItem equals: 20
+]
+
+{ #category : #tests }
+SpToploTreeAdapterTest >> testTheTreesFollowTheVerticalAlignment [
+
+	self openTreePresenter.
+	self openTreeTablePresenter.
+	{
+		treePresenter.
+		treeTablePresenter } do: [ :presenter |
+			| alignment |
+			alignment := presenter verticalAlignment.
+			self assert: alignment firstVisibleRowIndex equals: 1.
+			presenter roots: (10 to: 1000 by: 10).
+			alignment desiredVisibleRow: 50.
+			self waitUntilUIRedrawed.
+			self assert: alignment lastVisibleRowIndex equals: 50 ]
 ]
 
 { #category : #tests }

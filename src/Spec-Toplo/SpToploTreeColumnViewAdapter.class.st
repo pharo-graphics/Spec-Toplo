@@ -40,11 +40,6 @@ SpToploTreeColumnViewAdapter >> refreshTree [
 ]
 
 { #category : #accessing }
-SpToploTreeColumnViewAdapter >> scrollToSelection [
-	self flag: #toImplement
-]
-
-{ #category : #accessing }
 SpToploTreeColumnViewAdapter >> selectedItem [
 
 	| selectedIndex |
@@ -63,7 +58,8 @@ SpToploTreeColumnViewAdapter >> subscribeToPresenter [
 		whenRootsChangedDo: [ self updateItems ];
 		whenSelectionChangedDo: [ self updateSelection ];
 		whenSearchEnabledChangedDo: [ self updateSearch ];
-		whenActionsChangedDo: [ self updateShortcuts ]
+		whenActionsChangedDo: [ self updateShortcuts ].
+	self configureScrolling
 ]
 
 { #category : #initialization }

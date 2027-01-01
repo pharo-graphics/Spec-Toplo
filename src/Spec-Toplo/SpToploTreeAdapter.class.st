@@ -4,8 +4,8 @@ I'm a Spec adapter for `SpTreePresenter`.
 Class {
 	#name : #SpToploTreeAdapter,
 	#superclass : #SpToploWidgetAdapter,
-	#traits : 'SpToploTTreeHelper + SpToploTWithRowsContextMenu + SpToploTWithEmbeddedListItem + SpToploTWithSearch + SpToploTWithDecoratedItems',
-	#classTraits : 'SpToploTTreeHelper classTrait + SpToploTWithRowsContextMenu classTrait + SpToploTWithEmbeddedListItem classTrait + SpToploTWithSearch classTrait + SpToploTWithDecoratedItems classTrait',
+	#traits : 'SpToploTTreeHelper + SpToploTWithRowsContextMenu + SpToploTWithEmbeddedListItem + SpToploTWithSearch + SpToploTWithDecoratedItems + SpToploTWithVerticalAlignment',
+	#classTraits : 'SpToploTTreeHelper classTrait + SpToploTWithRowsContextMenu classTrait + SpToploTWithEmbeddedListItem classTrait + SpToploTWithSearch classTrait + SpToploTWithDecoratedItems classTrait + SpToploTWithVerticalAlignment classTrait',
 	#category : #'Spec-Toplo-Adapters'
 }
 
@@ -61,12 +61,6 @@ SpToploTreeAdapter >> refreshWidgetSelection [
 	self updateSelection
 ]
 
-{ #category : #accessing }
-SpToploTreeAdapter >> scrollToSelection [
-
-	self flag: #toImplement
-]
-
 { #category : #initialization }
 SpToploTreeAdapter >> subscribeToPresenter [
 
@@ -75,7 +69,8 @@ SpToploTreeAdapter >> subscribeToPresenter [
 	model
 		whenSelectionChangedDo: [ self updateSelection ];
 		whenRootsChangedDo: [ self updateRoots ];
-		whenSearchEnabledChangedDo: [ self updateSearch ]
+		whenSearchEnabledChangedDo: [ self updateSearch ].
+	self configureScrolling
 ]
 
 { #category : #initialization }

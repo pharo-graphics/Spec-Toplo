@@ -92,6 +92,12 @@ SpToploTTreeHelper >> itemAtPath: aPath [
 	^ self model itemAt: aPath first of: roots then: aPath allButFirst
 ]
 
+{ #category : #accessing }
+SpToploTTreeHelper >> scrollToSelection [
+
+	self whenSelectionIsUpToDateDo: [ self treeWidget selecter selectedIndexes ifNotEmpty: [ :indexes | self treeWidget scrollToDataSourcePosition: indexes first ] ]
+]
+
 { #category : #'updating presenter' }
 SpToploTTreeHelper >> selectOnlyRowInPresenter: anIndex [
 
