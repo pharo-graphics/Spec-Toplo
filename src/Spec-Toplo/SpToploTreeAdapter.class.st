@@ -61,6 +61,12 @@ SpToploTreeAdapter >> newItemElementFor: item [
 	^ labeledIcon
 ]
 
+{ #category : #'updating widget' }
+SpToploTreeAdapter >> refreshWidgetSelection [
+
+	self updateSelection
+]
+
 { #category : #accessing }
 SpToploTreeAdapter >> scrollToSelection [
 

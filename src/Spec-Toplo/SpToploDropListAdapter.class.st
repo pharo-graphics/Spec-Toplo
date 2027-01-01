@@ -52,6 +52,12 @@ SpToploDropListAdapter >> newItemElementFor: aSpDropListItem [
 		yourself
 ]
 
+{ #category : #'updating widget' }
+SpToploDropListAdapter >> refreshWidgetSelection [
+
+	self updateSelection
+]
+
 { #category : #'api - selection' }
 SpToploDropListAdapter >> selectIndex: anInteger [
 
