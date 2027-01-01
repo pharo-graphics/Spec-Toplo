@@ -624,10 +624,8 @@ SpToploAdapterTest >> testShowContextMenu [
 SpToploAdapterTest >> testShowContextMenuWithoutMenu [
 
 	{
-		SpLabelPresenter.
-		SpTextPresenter } do: [ :presenterClass |
-			| presenter |
-			presenter := presenterClass newApplication: application.
+		(SpLabelPresenter newApplication: application).
+		(SpTextPresenter newApplication: application) withoutEditionContextMenu } do: [ :presenter |
 			presenter open.
 			self waitUntilUIRedrawed.
 			presenter showContextMenu.

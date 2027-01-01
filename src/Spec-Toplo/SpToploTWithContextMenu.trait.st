@@ -31,9 +31,8 @@ SpToploTWithContextMenu >> menuPresenterIfAbsent: aBlock [
 
 { #category : #protocol }
 SpToploTWithContextMenu >> showContextMenu [
-	"Open the menu that a right click opens, at the center of my widget"
+	"Open the menu that a right click opens, at the center of my widget. Nothing opens when this menu has no entry."
 
-	(self model actions isNil and: [ self model contextMenu isNil ]) ifTrue: [ ^ self ].
 	self widget ensuredContextMenuManager popupEvent: (BlMouseDownEvent new
 		 position: self widget boundsInSpace center;
 		 currentTarget: self widget;

@@ -17,6 +17,48 @@ SpToploTextAdapterTest >> buildTextPresenter [
 ]
 
 { #category : #tests }
+SpToploTextAdapterTest >> testContextMenuCopiesTheSelection [
+
+	self buildTextPresenter.
+	textPresenter open.
+	self waitUntilUIRedrawed.
+	textPresenter
+		selectionInterval: (2 to: 3);
+		showContextMenu.
+	self waitUntilUIRedrawed.
+	textPresenter adapter widget currentContextMenu items first eventSimulator click.
+	self waitUntilUIRedrawed.
+	self assert: Clipboard clipboardText asString equals: 'bc'
+]
+
+{ #category : #tests }
+SpToploTextAdapterTest >> testContextMenuOfAText [
+
+	self buildTextPresenter.
+	textPresenter actionsWith: [ :group | group addActionWith: [ :action | action name: 'Translate' ] ].
+	self assert: (self menuEntriesOf: textPresenter) equals: #( #( 'Translate' ) #( 'Copy' 'Cut' 'Paste' 'Paste...' ) )
+]
+
+{ #category : #tests }
+SpToploTextAdapterTest >> testContextMenuOfATextThatIsNotEditable [
+
+	self buildTextPresenter.
+	textPresenter beNotEditable.
+	self assert: (self menuEntriesOf: textPresenter) equals: #( #( 'Copy' ) )
+]
+
+{ #category : #tests }
+SpToploTextAdapterTest >> testContextMenuOfTheApplicationReplacesTheEditionMenu [
+
+	self buildTextPresenter.
+	textPresenter contextMenu: [
+		textPresenter newMenu
+			addItem: [ :item | item name: 'Translate' ];
+			yourself ].
+	self assert: (self menuEntriesOf: textPresenter) equals: #( #( 'Translate' ) )
+]
+
+{ #category : #tests }
 SpToploTextAdapterTest >> testCopyCutAndPaste [
 
 	self buildTextPresenter.

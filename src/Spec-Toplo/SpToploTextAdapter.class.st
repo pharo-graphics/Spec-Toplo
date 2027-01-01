@@ -55,6 +55,42 @@ SpToploTextAdapter >> cutText [
 	widget editor cutSelected
 ]
 
+{ #category : #'updating widget' }
+SpToploTextAdapter >> editionCommandsGroup [
+	"Album cannot search in a text, so I remove the search commands. I also remove the commands that change the text when the user cannot edit it."
+
+	| group editionGroup |
+	group := model editionCommandsGroup.
+	group unregister: group / 'Search commands'.
+	model isEditable ifTrue: [ ^ group ].
+	editionGroup := group / 'Selection edition commands'.
+	{
+		SpTextCutCommand.
+		SpTextPasteCommand.
+		SpTextSelectAndPasteCommand } do: [ :commandClass | editionGroup unregister: editionGroup / commandClass defaultName ].
+	^ group
+]
+
+{ #category : #'updating widget' }
+SpToploTextAdapter >> menuActions [
+
+	| group |
+	group := SpActionGroup new beRoot.
+	model actions ifNotNil: [ :actions | group add: actions beRoot ].
+	model hasEditionContextMenu ifTrue: [ group add: self editionCommandsGroup ].
+	^ group
+]
+
+{ #category : #'updating widget' }
+SpToploTextAdapter >> menuPresenterIfAbsent: aBlock [
+	"The edition entries follow the actions of the application, but a context menu of the application replaces them."
+
+	model contextMenu ifNotNil: [ ^ super menuPresenterIfAbsent: aBlock ].
+	^ model newMenu
+		  fillWith: self menuActions;
+		  yourself
+]
+
 { #category : #'accessing widget' }
 SpToploTextAdapter >> pasteText [
 
