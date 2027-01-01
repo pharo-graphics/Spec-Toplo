@@ -42,6 +42,19 @@ SpToploCodeAdapterTest >> testContextMenuAcceptsAndCancels [
 ]
 
 { #category : #tests }
+SpToploCodeAdapterTest >> testContextMenuDoesNotTakeTheFontOfTheCode [
+
+	| widget |
+	codePresenter open.
+	self waitUntilUIRedrawed.
+	codePresenter showContextMenu.
+	self waitUntilUIRedrawed.
+	widget := codePresenter adapter widget.
+	self deny: (widget valueOfTokenNamed: #'font-name') equals: (widget parent valueOfTokenNamed: #'font-name').
+	self assert: (widget currentContextMenu valueOfTokenNamed: #'font-name') equals: (widget parent valueOfTokenNamed: #'font-name')
+]
+
+{ #category : #tests }
 SpToploCodeAdapterTest >> testContextMenuWhenTheApplicationOverridesIt [
 
 	codePresenter
