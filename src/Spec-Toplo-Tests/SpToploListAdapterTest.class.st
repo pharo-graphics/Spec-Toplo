@@ -31,6 +31,27 @@ SpToploListAdapterTest >> openListWith: aBlock [
 ]
 
 { #category : #tests }
+SpToploListAdapterTest >> testAnActionOfThePresenterCanReplaceEnter [
+
+	| activatedItems calls |
+	activatedItems := OrderedCollection new.
+	calls := 0.
+	self openListWith: [ :list |
+		list
+			whenActivatedDo: [ :selection | activatedItems add: selection selectedItem ];
+			addActionWith: [ :action |
+				action
+					shortcutKey: Character cr asKeyCombination;
+					action: [ calls := calls + 1 ] ] ].
+	listPresenter selectIndex: 2.
+	self waitUntilUIRedrawed.
+	listPresenter adapter widget requestFocus.
+	listPresenter adapter widget eventSimulator keyPress: KeyboardKey enter.
+	self assert: calls equals: 1.
+	self assertEmpty: activatedItems
+]
+
+{ #category : #tests }
 SpToploListAdapterTest >> testChangeTheHeaderTitleOfAnOpenList [
 
 	self buildListPresenter.
@@ -145,6 +166,21 @@ SpToploListAdapterTest >> testEnableDragOnAnOpenList [
 		mouseDown;
 		mouseMoveBy: 0 @ 20.
 	self assert: listPresenter adapter widgetSpace mouseProcessor isDragging
+]
+
+{ #category : #tests }
+SpToploListAdapterTest >> testEnterActivatesTheSelectedRow [
+
+	| activatedItems |
+	activatedItems := OrderedCollection new.
+	self openListWith: [ :list | list whenActivatedDo: [ :selection | activatedItems add: selection selectedItem ] ].
+	listPresenter adapter widget requestFocus.
+	listPresenter adapter widget eventSimulator keyPress: KeyboardKey enter.
+	self assertEmpty: activatedItems.
+	listPresenter selectIndex: 2.
+	self waitUntilUIRedrawed.
+	listPresenter adapter widget eventSimulator keyPress: KeyboardKey enter.
+	self assert: activatedItems asArray equals: #( #b )
 ]
 
 { #category : #tests }

@@ -156,6 +156,26 @@ SpToploTreeAdapterTest >> testDoubleClickActivatesTheRowOfATreeTable [
 ]
 
 { #category : #tests }
+SpToploTreeAdapterTest >> testEnterActivatesTheSelectedRow [
+
+	self openTreePresenter.
+	self openTreeTablePresenter.
+	{
+		treePresenter.
+		treeTablePresenter } do: [ :presenter |
+			| activatedItems |
+			activatedItems := OrderedCollection new.
+			presenter whenActivatedDo: [ :selection | activatedItems add: selection selectedItem ].
+			presenter adapter treeWidget requestFocus.
+			presenter adapter widget eventSimulator keyPress: KeyboardKey enter.
+			self assertEmpty: activatedItems.
+			presenter selectPath: #( 2 ).
+			self waitUntilUIRedrawed.
+			presenter adapter widget eventSimulator keyPress: KeyboardKey enter.
+			self assert: activatedItems asArray equals: #( 20 ) ]
+]
+
+{ #category : #tests }
 SpToploTreeAdapterTest >> testExpandARowOfATreeTableNotifiesThePresenter [
 
 	| changes |

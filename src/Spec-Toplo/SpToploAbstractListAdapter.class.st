@@ -31,7 +31,7 @@ Class {
 { #category : #'updating presenter' }
 SpToploAbstractListAdapter >> activateOnDoubleClick [
 
-	model isActiveOnDoubleClick ifTrue: [ model doActivateAtIndex: model selection selectedIndex ]
+	model isActiveOnDoubleClick ifTrue: [ self activateSelectedRow ]
 ]
 
 { #category : #'updating presenter' }
@@ -41,10 +41,24 @@ SpToploAbstractListAdapter >> activateOnSingleClickAt: newlySelectedIndexes [
 	(newlySelectedIndexes isNotEmpty and: [ model isActiveOnSingleClick ]) ifTrue: [ model doActivateAtIndex: newlySelectedIndexes last ]
 ]
 
+{ #category : #'updating presenter' }
+SpToploAbstractListAdapter >> activateSelectedRow [
+
+	model doActivateAtIndex: model selection selectedIndex
+]
+
 { #category : #factory }
 SpToploAbstractListAdapter >> addEventsToChild: child [
 
 	child addEventHandler: BlDragHandler new
+]
+
+{ #category : #initialization }
+SpToploAbstractListAdapter >> addShortcuts [
+	"The last shortcut wins, so an action of the presenter can replace the activation."
+
+	self bindKeyCombination: Character cr asKeyCombination toAction: [ self activateSelectedRow ].
+	super addShortcuts
 ]
 
 { #category : #factory }

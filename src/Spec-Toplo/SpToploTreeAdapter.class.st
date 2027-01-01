@@ -9,6 +9,14 @@ Class {
 	#category : #'Spec-Toplo-Adapters'
 }
 
+{ #category : #initialization }
+SpToploTreeAdapter >> addShortcuts [
+	"The last shortcut wins, so an action of the presenter can replace the activation."
+
+	self bindKeyCombination: Character cr asKeyCombination toAction: [ self activateSelectedRow ].
+	super addShortcuts
+]
+
 { #category : #factory }
 SpToploTreeAdapter >> buildWidget [
 

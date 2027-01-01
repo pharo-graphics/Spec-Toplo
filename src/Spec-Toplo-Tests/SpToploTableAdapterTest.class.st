@@ -323,6 +323,21 @@ SpToploTableAdapterTest >> testDisplayUnderlineAndStrikethroughOfAColumn [
 ]
 
 { #category : #tests }
+SpToploTableAdapterTest >> testEnterActivatesTheSelectedRowWhenTheTableHasTheFocus [
+
+	| activatedItems |
+	activatedItems := OrderedCollection new.
+	self openTableWithColumn: [ :column |  ].
+	tablePresenter
+		whenActivatedDo: [ :selection | activatedItems add: selection selectedItem ];
+		selectIndex: 2;
+		takeKeyboardFocus.
+	self waitUntilUIRedrawed.
+	tablePresenter adapter widget eventSimulator keyPress: KeyboardKey enter.
+	self assert: activatedItems asArray equals: #( #b )
+]
+
+{ #category : #tests }
 SpToploTableAdapterTest >> testHideThenShowTheColumnHeadersOfAnOpenTable [
 
 	self openTableWithColumn: [ :column |  ].
