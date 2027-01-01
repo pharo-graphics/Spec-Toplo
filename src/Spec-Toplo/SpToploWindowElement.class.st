@@ -7,7 +7,6 @@ Class {
 	#instVars : [
 		'menu',
 		'toolbar',
-		'content',
 		'statusBar'
 	],
 	#category : #'Spec-Toplo-Widgets'
@@ -15,8 +14,9 @@ Class {
 
 { #category : #accessing }
 SpToploWindowElement >> content [
+	"A presenter that gets a new layout replaces its element by itself, so I do not keep the element in a variable."
 
-	^ content
+	^ self childWithId: #content
 ]
 
 { #category : #accessing }
@@ -25,9 +25,8 @@ SpToploWindowElement >> content: aBlElement [
 	aBlElement constraintsDo: [ :c |
 		c horizontal matchParent.
 		c vertical matchParent ].
-		
-	self replaceChild: content with: aBlElement.
-	content := aBlElement
+
+	self replaceChild: self content with: aBlElement
 ]
 
 { #category : #initialization }
@@ -38,16 +37,15 @@ SpToploWindowElement >> initialize [
 	self
 		layout: BlLinearLayout vertical;
 		background: Color white.
-	
+
 	menu := self newEmptyElement.
-	content := self newEmptyElement.
 	statusBar := self newEmptyElement.
 	toolbar := self newEmptyElement.
-	
+
 	self
 		addChild: menu as: #menu;
 		addChild: toolbar as: #toolbar;
-		addChild: content as: #content;
+		addChild: self newEmptyElement as: #content;
 		addChild: statusBar as: #statusBar
 ]
 

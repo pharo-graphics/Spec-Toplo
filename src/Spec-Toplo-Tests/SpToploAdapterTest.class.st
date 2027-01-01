@@ -285,6 +285,30 @@ SpToploAdapterTest >> testEnableDragAndDropOnAnOpenPresenter [
 ]
 
 { #category : #tests }
+SpToploAdapterTest >> testHasKeyboardFocus [
+
+	| presenter field table |
+	presenter := SpPresenter newApplication: application.
+	field := presenter newTextInput.
+	table := presenter newTable
+		         addColumn: (SpStringTableColumn title: 'Name' evaluated: #printString);
+		         items: #( 1 2 );
+		         yourself.
+	presenter layout: (SpBoxLayout newTopToBottom
+		 add: field;
+		 add: table;
+		 yourself).
+	presenter open.
+	self waitUntilUIRedrawed.
+	field takeKeyboardFocus.
+	self assert: field hasKeyboardFocus.
+	self deny: table hasKeyboardFocus.
+	table takeKeyboardFocus.
+	self deny: field hasKeyboardFocus.
+	self assert: table hasKeyboardFocus
+]
+
+{ #category : #tests }
 SpToploAdapterTest >> testHideAnOpenPresenter [
 	"After the button, the adapter of each presenter has its own way to follow the presenter"
 

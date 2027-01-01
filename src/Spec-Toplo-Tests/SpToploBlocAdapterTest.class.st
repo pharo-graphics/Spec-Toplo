@@ -8,6 +8,18 @@ Class {
 }
 
 { #category : #tests }
+SpToploBlocAdapterTest >> testBuildTwiceMovesTheBlocElement [
+
+	| presenter element |
+	element := BlElement new.
+	presenter := application instantiate: SpBlocPresenter.
+	presenter blocElement: element.
+	presenter build.
+	presenter build.
+	self assert: element parent identicalTo: presenter adapter widget
+]
+
+{ #category : #tests }
 SpToploBlocAdapterTest >> testClickEventOnBlocElement [
 
 	| presenter element clicked |

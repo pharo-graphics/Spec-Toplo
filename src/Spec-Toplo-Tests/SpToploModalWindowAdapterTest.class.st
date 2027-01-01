@@ -25,6 +25,16 @@ SpToploModalWindowAdapterTest >> testForceOpenNonModalDoesNotWait [
 ]
 
 { #category : #tests }
+SpToploModalWindowAdapterTest >> testOpenBlockedDialogWaitsUntilItIsClosed [
+
+	dialog := presenter asBlockedDialogWindow.
+	presenter whenDisplayDo: [ dialog triggerOkAction ].
+	dialog open.
+	self assert: dialog isOk.
+	self deny: dialog isDisplayed
+]
+
+{ #category : #tests }
 SpToploModalWindowAdapterTest >> testOpenWaitsUntilTheDialogIsClosed [
 
 	presenter whenDisplayDo: [ dialog triggerOkAction ].

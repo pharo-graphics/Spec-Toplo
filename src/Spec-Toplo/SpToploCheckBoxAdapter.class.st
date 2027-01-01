@@ -56,6 +56,12 @@ SpToploCheckBoxAdapter >> takeKeyboardFocus [
 	self flag: #todo
 ]
 
+{ #category : #testing }
+SpToploCheckBoxAdapter >> takesFocusOnClick [
+
+	^ true
+]
+
 { #category : #'updating widget' }
 SpToploCheckBoxAdapter >> updateAll [
 

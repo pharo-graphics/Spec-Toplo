@@ -57,6 +57,53 @@ SpToploPopoverAdapterTest >> tearDown [
 ]
 
 { #category : #tests }
+SpToploPopoverAdapterTest >> testDismissClosesThePopover [
+
+	| isClosed |
+	isClosed := false.
+	self buildAnchorPresenter.
+	self buildPopoverRelativeTo: anchorPresenter.
+	popover whenClosedDo: [ isClosed := true ].
+	popover popup.
+	self assert: (application windows includes: popover).
+	popover dismiss.
+	self assert: isClosed.
+	self deny: (application windows includes: popover)
+]
+
+{ #category : #tests }
+SpToploPopoverAdapterTest >> testFocusHandlersDoNotRunWithoutTransferOfTheFocus [
+
+	| received |
+	received := OrderedCollection new.
+	self buildAnchorPresenter.
+	self buildPopoverRelativeTo: anchorPresenter.
+	popover doNotTransferFocus.
+	popover eventHandler
+		whenFocusReceivedDo: [ received add: #focusReceived ];
+		whenFocusLostDo: [ received add: #focusLost ].
+	popover popup.
+	popover dismiss.
+	self assertEmpty: received
+]
+
+{ #category : #tests }
+SpToploPopoverAdapterTest >> testFocusHandlersRunWhenThePopoverOpensAndCloses [
+
+	| received |
+	received := OrderedCollection new.
+	self buildAnchorPresenter.
+	self buildPopoverRelativeTo: anchorPresenter.
+	popover eventHandler
+		whenFocusReceivedDo: [ received add: #focusReceived ];
+		whenFocusLostDo: [ received add: #focusLost ].
+	popover popup.
+	self assert: received asArray equals: #( focusReceived ).
+	popover dismiss.
+	self assert: received asArray equals: #( focusReceived focusLost )
+]
+
+{ #category : #tests }
 SpToploPopoverAdapterTest >> testPopoverWidgetContainsContentPresenter [
 
 	| content |
@@ -98,6 +145,16 @@ SpToploPopoverAdapterTest >> testPopupModalWithoutRectangleUsesAnchorBoundsForBo
 	anchorBounds := (fakeWindow anchorElement bounds inParent: fakeWindow anchorRoot) bounds.
 	centeredX := anchorBounds topCenter x - (fakeWindow measuredWidth / 2.0).
 	self assert: (popover adapter popupPositionFor: fakeWindow pointingTo: nil) equals: centeredX @ anchorBounds bottom
+]
+
+{ #category : #tests }
+SpToploPopoverAdapterTest >> testPopupOfADisabledAnchorDoesNotOpen [
+
+	self buildAnchorPresenter.
+	self buildPopoverRelativeTo: anchorPresenter.
+	anchorPresenter disable.
+	popover popup.
+	self deny: (application windows includes: popover)
 ]
 
 { #category : #tests }

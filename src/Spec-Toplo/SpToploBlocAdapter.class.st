@@ -37,5 +37,7 @@ SpToploBlocAdapter >> updateBlocElement [
 	"If element is nil then we just ensure remove all"
 	model blocElement ifNil: [ ^ self ].
 
+	"The element is still in the former widget when the presenter is built again"
+	model blocElement removeFromParent.
 	widget addChild: model blocElement
 ]
