@@ -18,14 +18,16 @@ Class {
 
 { #category : #initialization }
 SpToploWidgetAdapter >> addEventsTo: anElement [
-	"As with Morphic, a click on a button is not for the owners of the button, even if the button has no handler. For example, a row that reacts to the mouse must not undo a click on its check box."
+	"As with Morphic, a click on a button is not for the owners of the button, even if the button has no handler. For example, a row that reacts to the mouse must not undo a click on its check box.
+	The focus moves at the mouse down, so a field can react to the loss of its focus before the action of a button."
 
 	super addEventsTo: anElement.
 	self keepsClicks ifTrue: [
 		{
 			BlMouseDownEvent.
 			BlMouseUpEvent.
-			BlDoubleClickEvent } do: [ :eventClass | self addAction: [ ] for: eventClass on: anElement ] ]
+			BlDoubleClickEvent } do: [ :eventClass | self addAction: [ ] for: eventClass on: anElement ] ].
+	self takesFocusOnClick ifTrue: [ self addAction: [ :event | self takeFocusOnMouseDown: event ] for: BlMouseDownEvent on: anElement ]
 ]
 
 { #category : #emulating }
@@ -99,6 +101,20 @@ SpToploWidgetAdapter >> subscribeToPresenter [
 	super subscribeToPresenter.
 
 	model whenHelpChangedDo: [ self updateHelp ]
+]
+
+{ #category : #'event handling' }
+SpToploWidgetAdapter >> takeFocusOnMouseDown: anEvent [
+	"As with Morphic, a disabled widget does not take the focus, and only the primary button of the mouse gives it."
+
+	(widget isEnabled and: [ anEvent primaryButtonPressed ]) ifTrue: [ widget requestFocus ]
+]
+
+{ #category : #testing }
+SpToploWidgetAdapter >> takesFocusOnClick [
+	"Answer whether a click on my widget gives it the keyboard focus. With Morphic, the buttons, the check boxes and the radio buttons do, but not the toggle buttons, the toolbar buttons and the links."
+
+	^ false
 ]
 
 { #category : #accessing }

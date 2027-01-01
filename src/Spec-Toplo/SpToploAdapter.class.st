@@ -148,6 +148,12 @@ SpToploAdapter >> dropEnabled: aBoolean [
 	
 ]
 
+{ #category : #testing }
+SpToploAdapter >> hasKeyboardFocus [
+
+	^ (self eventHandlerReceiver: widget) isFocused
+]
+
 { #category : #'event installing' }
 SpToploAdapter >> hasShortcutFor: aBlKeyDownEvent [
 
