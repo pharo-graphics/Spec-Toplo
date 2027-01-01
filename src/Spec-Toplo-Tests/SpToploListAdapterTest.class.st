@@ -188,6 +188,48 @@ SpToploListAdapterTest >> testProgrammaticSelectionNotifiesOnce [
 ]
 
 { #category : #tests }
+SpToploListAdapterTest >> testReplacingTheCollectionOfTheModelKeepsTheSelectedRow [
+
+	self buildListPresenter.
+	listPresenter selectIndex: 2.
+	self waitUntilUIRedrawed.
+	listPresenter model collection: #( d e f g ).
+	self waitUntilUIRedrawed.
+	self assert: listPresenter selectedItem equals: #e.
+	self assert: listPresenter adapter selectedIndexes asArray equals: #( 2 )
+]
+
+{ #category : #tests }
+SpToploListAdapterTest >> testReplacingTheItemsByFewerOnesShowsTheLastOnes [
+
+	self openListWith: [ :list | list items: (1 to: 500) asArray ].
+	listPresenter verticalAlignment desiredVisibleRow: 300.
+	self waitUntilUIRedrawed.
+	listPresenter items: (1 to: 50) asArray.
+	self waitUntilUIRedrawed.
+	self assert: listPresenter verticalAlignment lastVisibleRowIndex equals: 50.
+	listPresenter items: #(  ).
+	self waitUntilUIRedrawed.
+	self assertEmpty: listPresenter adapter widget dataAccessor asArray
+]
+
+{ #category : #tests }
+SpToploListAdapterTest >> testReplacingTheItemsKeepsTheScroll [
+
+	| alignment firstVisibleRow |
+	self openListWith: [ :list | list items: (1 to: 500) asArray ].
+	alignment := listPresenter verticalAlignment.
+	alignment desiredVisibleRow: 300.
+	self waitUntilUIRedrawed.
+	firstVisibleRow := alignment firstVisibleRowIndex.
+	listPresenter items: (1001 to: 1450) asArray.
+	self waitUntilUIRedrawed.
+	self assert: listPresenter adapter widget dataAccessor asArray equals: (1001 to: 1450) asArray.
+	self assert: alignment firstVisibleRowIndex equals: firstVisibleRow.
+	self assert: (listPresenter adapter elementOf: 1000 + firstVisibleRow) isNotNil
+]
+
+{ #category : #tests }
 SpToploListAdapterTest >> testRightClickOnADisabledListKeepsTheSelection [
 
 	self openListWith: [ :list |

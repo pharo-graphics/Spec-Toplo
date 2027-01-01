@@ -218,10 +218,16 @@ SpToploAbstractListAdapter >> updateAll [
 
 { #category : #'updating widget' }
 SpToploAbstractListAdapter >> updateItems [
+	"Replace the items in place. If I removed all of them, the list would go back to its first row and lose its selection.
+	I ask the data source, because the data accessor announces a change for each replaced item."
 
-	widget dataAccessor
-		removeAll;
-		addAll: model items
+	| items dataSource keptSize |
+	items := model items asArray.
+	dataSource := widget dataAccessor dataSource.
+	keptSize := dataSource size min: items size.
+	keptSize > 0 ifTrue: [ dataSource replaceFrom: 1 to: keptSize with: (items first: keptSize) ].
+	dataSource size > keptSize ifTrue: [ dataSource removeFrom: keptSize + 1 to: dataSource size ].
+	items size > keptSize ifTrue: [ dataSource addAll: (items allButFirst: keptSize) ]
 ]
 
 { #category : #'updating widget' }
