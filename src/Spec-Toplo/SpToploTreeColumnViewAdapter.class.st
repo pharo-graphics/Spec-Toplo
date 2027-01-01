@@ -31,14 +31,7 @@ SpToploTreeColumnViewAdapter >> columnCount [
 SpToploTreeColumnViewAdapter >> initialize [
 
 	super initialize.
-
-	suspendUpdateSelection := false
-]
-
-{ #category : #factory }
-SpToploTreeColumnViewAdapter >> itemAtPath: aPath [
-
-	^ (widget dataAccessor dataSource itemsAtPath: aPath) last dataItem
+	self initializeTreeHelper
 ]
 
 { #category : #updating }
@@ -80,6 +73,7 @@ SpToploTreeColumnViewAdapter >> subscribeToWidget [
 		subscribeToWidgetEvent: ToListPrimarySelectionChangedEvent on: widget list do: [ self transferSelection ];
 		subscribeToWidgetEvent: ToListStrongSelectionEvent on: widget list do: [ :event | self transferStrongSelection: event ];
 		subscribeToSecondaryClicks;
+		subscribeToExpansion;
 		subscribeToWidgetEvent: ToCollectionUpdateEvent
 		on: widget dataAccessor
 		do: [ "a sort gives new paths to the selected items, even when their rows do not move" self whenSelectionIsUpToDateDo: [ self transferSelection ] ]

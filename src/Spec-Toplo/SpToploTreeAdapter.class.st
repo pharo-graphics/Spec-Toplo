@@ -30,7 +30,7 @@ SpToploTreeAdapter >> buildWidget [
 SpToploTreeAdapter >> initialize [
 
 	super initialize.
-	suspendUpdateSelection := false
+	self initializeTreeHelper
 ]
 
 { #category : #testing }
@@ -38,12 +38,6 @@ SpToploTreeAdapter >> isNonEditableRow: aRow column: aColumn [
 	"A tree presenter displays its items without editable columns"
 
 	^ true
-]
-
-{ #category : #private }
-SpToploTreeAdapter >> itemAtPath: aPath [
-
-	^ (widget dataSource itemsAtPath: aPath) last dataItem
 ]
 
 { #category : #factory }
@@ -92,7 +86,8 @@ SpToploTreeAdapter >> subscribeToWidget [
 	self
 		subscribeToWidgetEvent: ToListPrimarySelectionChangedEvent do: [ self transferSelection ];
 		subscribeToWidgetEvent: ToListStrongSelectionEvent do: [ :evt | self transferStrongSelection: evt ];
-		subscribeToSecondaryClicks
+		subscribeToSecondaryClicks;
+		subscribeToExpansion
 ]
 
 { #category : #initialization }

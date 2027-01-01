@@ -118,6 +118,20 @@ SpToploTreeAdapterTest >> testDisplayColorAndBold [
 ]
 
 { #category : #tests }
+SpToploTreeAdapterTest >> testExpandARowOfATreeTableNotifiesThePresenter [
+
+	| changes |
+	self openTreeTablePresenter.
+	changes := OrderedCollection new.
+	treeTablePresenter whenExpandChangedDo: [ :change | changes add: change item -> change expanded ].
+	treeTablePresenter adapter expandRowAt: 2.
+	treeTablePresenter collapsePath: #( 2 ).
+	self assert: changes asArray equals: {
+		(20 -> true).
+		(20 -> false) }
+]
+
+{ #category : #tests }
 SpToploTreeAdapterTest >> testExpandAnEmptyPath [
 
 	self openTreePresenter.
@@ -126,11 +140,49 @@ SpToploTreeAdapterTest >> testExpandAnEmptyPath [
 ]
 
 { #category : #tests }
+SpToploTreeAdapterTest >> testExpandThenCollapsePathsNotifiesOnceForEach [
+
+	| changes paths |
+	self openTreePresenter.
+	changes := OrderedCollection new.
+	treePresenter whenExpandChangedDo: [ :change | changes add: change expanded -> change items asArray ].
+	paths := #( #( 1 ) #( 3 ) ).
+	treePresenter expandPaths: paths.
+	paths do: [ :path | self assert: (treePresenter isExpanded: path) ].
+	treePresenter collapsePaths: paths.
+	paths do: [ :path | self deny: (treePresenter isExpanded: path) ].
+	self assert: changes asArray equals: {
+		(true -> #( 10 30 )).
+		(false -> #( 10 30 )) }
+]
+
+{ #category : #tests }
 SpToploTreeAdapterTest >> testIsExpandedDoesNotExpandTheParents [
 
 	self openTreePresenter.
 	self deny: (treePresenter isExpanded: #( 1 1 )).
 	self deny: (treePresenter isExpanded: #( 1 ))
+]
+
+{ #category : #tests }
+SpToploTreeAdapterTest >> testItemAtPathDoesNotExpandTheParents [
+
+	self openTreePresenter.
+	self assert: (treePresenter itemAtPath: #( 2 1 )) equals: 21.
+	self deny: (treePresenter isExpanded: #( 2 ))
+]
+
+{ #category : #tests }
+SpToploTreeAdapterTest >> testItemAtPathFollowsTheOrderOfASortedTreeTable [
+
+	| table |
+	self openTreeTablePresenter.
+	table := treeTablePresenter adapter widget.
+	table dispatchEvent: (ToTableColumnSortRequestEvent column: (table columns first
+		  sortOrder: #descending;
+		  yourself)).
+	self waitUntilUIRedrawed.
+	self assert: (treeTablePresenter itemAtPath: #( 1 2 )) equals: 32
 ]
 
 { #category : #tests }

@@ -1,10 +1,29 @@
 Trait {
 	#name : #SpToploTTreeHelper,
 	#instVars : [
-		'suspendUpdateSelection'
+		'suspendUpdateSelection',
+		'isChangingSeveralPaths'
 	],
 	#category : #'Spec-Toplo-Adapters'
 }
+
+{ #category : #'updating presenter' }
+SpToploTTreeHelper >> announceExpansion: aBoolean of: aCollection [
+
+	self model announce: (SpTreeExpansionChanged new
+		 expanded: aBoolean;
+		 items: aCollection;
+		 yourself)
+]
+
+{ #category : #private }
+SpToploTTreeHelper >> changePaths: aCollectionOfPaths expanded: aBoolean with: aBlock [
+	"The widget announces each row that aBlock changes, but the presenter must be notified only once for all the paths."
+
+	isChangingSeveralPaths := true.
+	[ aCollectionOfPaths do: aBlock ] ensure: [ isChangingSeveralPaths := false ].
+	self announceExpansion: aBoolean of: (aCollectionOfPaths collect: [ :path | self itemAtPath: path ])
+]
 
 { #category : #'expanding-collapsing' }
 SpToploTTreeHelper >> collapseAll [
@@ -17,6 +36,12 @@ SpToploTTreeHelper >> collapsePath: aPath [
 	"Toplo forgets the items below a collapsed one, so there is nothing to collapse when a parent of the item is collapsed."
 
 	(self shownItemAtPath: aPath) ifNotNil: [ :item | item collapse ]
+]
+
+{ #category : #'expanding-collapsing' }
+SpToploTTreeHelper >> collapsePaths: aCollectionOfPaths [
+
+	self changePaths: aCollectionOfPaths expanded: false with: [ :path | self collapsePath: path ]
 ]
 
 { #category : #'expanding-collapsing' }
@@ -33,15 +58,38 @@ SpToploTTreeHelper >> expandPath: aPath [
 ]
 
 { #category : #'expanding-collapsing' }
+SpToploTTreeHelper >> expandPaths: aCollectionOfPaths [
+
+	self changePaths: aCollectionOfPaths expanded: true with: [ :path | self expandPath: path ]
+]
+
+{ #category : #'expanding-collapsing' }
 SpToploTTreeHelper >> expandRoots [
 
 	self treeWidget expandRoots
+]
+
+{ #category : #initialization }
+SpToploTTreeHelper >> initializeTreeHelper [
+
+	suspendUpdateSelection := false.
+	isChangingSeveralPaths := false
 ]
 
 { #category : #'expanding-collapsing' }
 SpToploTTreeHelper >> isExpanded: aPath [
 
 	^ (self shownItemAtPath: aPath) ifNil: [ false ] ifNotNil: [ :item | item isExpanded ]
+]
+
+{ #category : #accessing }
+SpToploTTreeHelper >> itemAtPath: aPath [
+	"The widget does not know the items below a collapsed row, so I ask the presenter for them. The roots come from the widget, because the user can sort them."
+
+	| roots |
+	aPath ifEmpty: [ ^ nil ].
+	roots := self treeWidget dataSource roots collect: [ :root | root dataItem ].
+	^ self model itemAt: aPath first of: roots then: aPath allButFirst
 ]
 
 { #category : #'updating presenter' }
@@ -90,10 +138,24 @@ SpToploTTreeHelper >> shownItemAtPath: aPath [
 ]
 
 { #category : #initialization }
+SpToploTTreeHelper >> subscribeToExpansion [
+
+	self
+		subscribeToWidgetEvent: ToTreeDataItemWrapperExpandedEvent on: self treeWidget do: [ :event | self transferExpansion: true of: event wrapper ];
+		subscribeToWidgetEvent: ToTreeDataItemWrapperCollapsedEvent on: self treeWidget do: [ :event | self transferExpansion: false of: event wrapper ]
+]
+
+{ #category : #initialization }
 SpToploTTreeHelper >> suspendUpdateSelectionDuring: aBlock [
 
 	suspendUpdateSelection := true.
 	aBlock ensure: [ suspendUpdateSelection := false ]
+]
+
+{ #category : #'updating presenter' }
+SpToploTTreeHelper >> transferExpansion: aBoolean of: aWrapper [
+
+	isChangingSeveralPaths ifFalse: [ self announceExpansion: aBoolean of: { aWrapper dataItem } ]
 ]
 
 { #category : #'updating presenter' }
