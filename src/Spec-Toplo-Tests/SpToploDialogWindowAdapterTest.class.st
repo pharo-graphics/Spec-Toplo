@@ -104,6 +104,26 @@ SpToploDialogWindowAdapterTest >> testRebuildWithSpecLayout [
 ]
 
 { #category : #tests }
+SpToploDialogWindowAdapterTest >> testRebuildWithSpecLayoutAfterANewLayout [
+
+	| presenter label |
+	presenter := SpPresenter newApplication: application.
+	label := presenter newLabel.
+	presenter layout: (SpBoxLayout newTopToBottom
+		 add: presenter newLabel;
+		 yourself).
+	window := presenter openDialog.
+	presenter layout: (SpBoxLayout newTopToBottom
+		 add: presenter newLabel;
+		 yourself).
+	window rebuildWithSpecLayout: (SpBoxLayout newTopToBottom
+		 add: label;
+		 yourself).
+	self waitUntilUIRedrawed.
+	self assert: label adapter widget space identicalTo: window adapter widgetSpace
+]
+
+{ #category : #tests }
 SpToploDialogWindowAdapterTest >> testResize [
 
 	window resize: 320 @ 240.
