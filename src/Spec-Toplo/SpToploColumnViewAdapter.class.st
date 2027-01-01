@@ -132,20 +132,28 @@ SpToploColumnViewAdapter >> searchListElement [
 ]
 
 { #category : #initialization }
+SpToploColumnViewAdapter >> subscribeToColumns [
+	"I ask for the property of the headers by its name, because whenShowColumnHeadersChangedDo: does not exist in all the presenters with columns."
+
+	model
+		whenColumnsChangedDo: [ self updateColumns ];
+		property: #showColumnHeaders whenChangedDo: [ :isShowingHeaders | widget showHeader: isShowingHeaders ]
+]
+
+{ #category : #initialization }
 SpToploColumnViewAdapter >> subscribeToPresenter [
 
 	super subscribeToPresenter.
 
+	self subscribeToColumns.
 	model whenSelectionChangedDo: [ :selection |
-			selection selectedIndex > 0 ifTrue: [
-					additionnalActivationBlocks do: [ :block |
-							block value: (model itemAt: selection selectedIndex).
-							activatedList add: selection selectedIndex ] ].
-			selection selectedIndex = 0 ifTrue: [ "deactivation context"
-					activatedList do: [ :idx |
-							additionnalDeactivationBlocks do: [ :block |
-								block value: (model itemAt: idx) ] ].
-					activatedList removeAll ] ]
+		selection selectedIndex > 0 ifTrue: [
+			additionnalActivationBlocks do: [ :block |
+				block value: (model itemAt: selection selectedIndex).
+				activatedList add: selection selectedIndex ] ].
+		selection selectedIndex = 0 ifTrue: [ "deactivation context"
+			activatedList do: [ :idx | additionnalDeactivationBlocks do: [ :block | block value: (model itemAt: idx) ] ].
+			activatedList removeAll ] ]
 ]
 
 { #category : #initialization }
@@ -166,6 +174,16 @@ SpToploColumnViewAdapter >> takeKeyboardFocus [
 { #category : #enumerating }
 SpToploColumnViewAdapter >> traversePresentersDo: aFullBlockClosure excluding: aCollection [ 
 	self flag: #todo
+]
+
+{ #category : #'updating widget' }
+SpToploColumnViewAdapter >> updateColumns [
+	"buildColumns turns the check boxes on again if a column needs them. Toplo fails when they are turned off in a table that never had them."
+
+	additionnalActivationBlocks removeAll.
+	additionnalDeactivationBlocks removeAll.
+	widget list useCheckbox ifTrue: [ widget useCheckbox: false ].
+	widget columns: self buildColumns
 ]
 
 { #category : #visiting }

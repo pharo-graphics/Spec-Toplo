@@ -64,6 +64,7 @@ SpToploTreeColumnViewAdapter >> selectedItem [
 { #category : #initialization }
 SpToploTreeColumnViewAdapter >> subscribeToPresenter [
 
+	self subscribeToColumns.
 	model
 		whenVisibleChangedDo: [ self updateVisible ];
 		whenRootsChangedDo: [ self updateItems ];

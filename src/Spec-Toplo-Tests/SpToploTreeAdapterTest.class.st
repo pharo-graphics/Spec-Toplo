@@ -73,6 +73,20 @@ SpToploTreeAdapterTest >> openTreeTablePresenter [
 ]
 
 { #category : #tests }
+SpToploTreeAdapterTest >> testChangeTheColumnsOfAnOpenTreeTable [
+
+	self openTreeTablePresenter.
+	treeTablePresenter expandPath: #( 1 ).
+	treeTablePresenter adapter widgetSpace deferAndSettle: [
+		treeTablePresenter
+			addColumn: (SpStringTableColumn title: 'Half' evaluated: [ :item | item / 2 ]);
+			hideColumnHeaders ].
+	self assert: treeTablePresenter adapter columnCount equals: 2.
+	self deny: treeTablePresenter adapter hasHeader.
+	self assert: (treeTablePresenter isExpanded: #( 1 ))
+]
+
+{ #category : #tests }
 SpToploTreeAdapterTest >> testCollapsePathOfTreeTable [
 
 	self openTreeTablePresenter.
