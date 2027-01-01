@@ -206,17 +206,20 @@ SpToploAbstractTextAdapter >> setSelectionFromModel: anInterval [
 ]
 
 { #category : #'accessing widget' }
-SpToploAbstractTextAdapter >> setWidgetString: aString [
-	"The user can undo this change in one step."
+SpToploAbstractTextAdapter >> setWidgetText: aText [
+	"An emptied text keeps its style and gives it to what the user types in it later, so I also replace its rope. Then the skin adds the style of the theme. The user can undo this change in one step."
 
-	widget editor history groupDuring: [
-		widget selecter
-			all;
-			apply.
-		widget inserter
-			atEnd;
-			string: aString;
-			apply ]
+	| editor |
+	editor := widget editor.
+	editor history groupDuring: [
+		editor deleter
+			from: 0 to: editor text size;
+			delete.
+		editor text
+			rope: '' asRopedText rope;
+			insertText: aText asRopedText at: 0.
+		editor moveCursorTo: editor text size ].
+	widget requestNewSkin
 ]
 
 { #category : #initialization }
@@ -224,11 +227,8 @@ SpToploAbstractTextAdapter >> subscribeToPresenter [
 
 	super subscribeToPresenter.
 
-	"Note: We don't subscribe with whenSelectionChangedDo: because the
-	presenter directly sends messages to this adapter when selection changes."
-
+	"Note: I do not subscribe to the changes of the text and of the selection, because the presenter sends them to me directly."
 	model
-		whenTextChangedDo: [ :newText | eventHandler presenterChanged: newText ];
 		whenPlaceholderChangedDo: [ self updatePlaceholder ];
 		whenEditableChangedDo: [ self updateEditable ]
 ]
@@ -242,11 +242,11 @@ SpToploAbstractTextAdapter >> subscribeToWidget [
 ]
 
 { #category : #'accessing widget' }
-SpToploAbstractTextAdapter >> text: aString [
+SpToploAbstractTextAdapter >> text: aText [
 	"Avoid text refresh if already in a text refresh situation (coming from widget to presenter and back to widget), or if the widget already has this text: the user would get a change that undoes nothing."
 
-	(eventHandler isSuspended or: [ self getText = aString ]) ifTrue: [ ^ self ].
-	self setWidgetString: aString
+	(eventHandler isSuspended or: [ self getText = aText ]) ifTrue: [ ^ self ].
+	self setWidgetText: aText
 ]
 
 { #category : #'accessing widget' }

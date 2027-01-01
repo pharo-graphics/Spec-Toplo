@@ -26,14 +26,6 @@ SpToploAbstractTextEventHandler >> initialize [
 ]
 
 { #category : #'event handling' }
-SpToploAbstractTextEventHandler >> presenterChanged: aString [
-
-	isSuspended ifTrue: [ ^ self ].
-
-	adapter updateText
-]
-
-{ #category : #'event handling' }
 SpToploAbstractTextEventHandler >> suspendEventHandlingDuring: aBlock [ 
 
 	| oldState |

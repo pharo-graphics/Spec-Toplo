@@ -13,9 +13,9 @@ Class {
 }
 
 { #category : #private }
-SpToploTextInputFieldEventHandler >> bePassword: aBoolean [ 
+SpToploTextInputFieldEventHandler >> bePassword: aBoolean [
 
-	isPassword = aBoolean ifTrue: [ ^self ].
+	isPassword = aBoolean ifTrue: [ ^ self ].
 
 	isPassword := aBoolean.
 
@@ -27,10 +27,9 @@ SpToploTextInputFieldEventHandler >> bePassword: aBoolean [
 		| cursorPosition |
 		cursorPosition := textField cursor position.
 
-		adapter setWidgetString:
-			(isPassword
-				ifTrue: [ self textAsAsterisks ]
-				ifFalse: [ text ]).
+		adapter setWidgetText: (isPassword
+			 ifTrue: [ self textAsAsterisks ]
+			 ifFalse: [ text ]).
 
 		textField cursor position: cursorPosition ]
 ]
@@ -133,14 +132,18 @@ SpToploTextInputFieldEventHandler >> textReplacedEvent: evt [
 
 	isSuspended ifTrue: [ ^ self ].
 	"The widget can receive the text that it already shows, for example from a new theme. A password shows its asterisks."
-	(isPassword ifTrue: [ evt text asString = self textAsAsterisks ] ifFalse: [ self text equals: evt text ]) ifTrue: [ ^ self ].
+	(isPassword
+		 ifTrue: [ evt text asString = self textAsAsterisks ]
+		 ifFalse: [ self text equals: evt text ]) ifTrue: [ ^ self ].
 	text := evt text copy.
-	self isPassword ifTrue: [ self updateWidgetWithAsterisks ] ifFalse: [ adapter setWidgetString: text ].
+	self isPassword
+		ifTrue: [ self updateWidgetWithAsterisks ]
+		ifFalse: [ adapter setWidgetText: text ].
 	self setPresenterText
 ]
 
 { #category : #private }
 SpToploTextInputFieldEventHandler >> updateWidgetWithAsterisks [
 
-	adapter setWidgetString: self textAsAsterisks
+	adapter setWidgetText: self textAsAsterisks
 ]

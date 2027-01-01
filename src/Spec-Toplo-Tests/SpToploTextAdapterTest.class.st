@@ -89,6 +89,29 @@ SpToploTextAdapterTest >> testPasswordWithStylesIsHidden [
 ]
 
 { #category : #tests }
+SpToploTextAdapterTest >> testPlainTextDoesNotTakeTheStyleOfTheFormerText [
+
+	{
+		SpTextPresenter.
+		SpTextInputFieldPresenter } do: [ :presenterClass |
+			| presenter widget attributesOfTheTheme |
+			presenter := presenterClass newApplication: application.
+			presenter
+				text: 'abc';
+				open.
+			self waitUntilUIRedrawed.
+			widget := presenter adapter widget.
+			attributesOfTheTheme := (widget text attributesAt: 1) asSet.
+
+			presenter text: 'bold' asText allBold.
+			self assert: ((widget text attributesAt: 1) includes: BlFontWeightAttribute bold).
+
+			presenter text: 'xyz'.
+			self waitUntilUIRedrawed.
+			self assert: (widget text attributesAt: 1) asSet equals: attributesOfTheTheme ]
+]
+
+{ #category : #tests }
 SpToploTextAdapterTest >> testSettingThePasswordOfAField [
 
 	| field |
@@ -144,6 +167,43 @@ SpToploTextAdapterTest >> testSettingTheTextOfAFieldKeepsTheFormerChanges [
 
 	editor undo.
 	self assert: field text equals: 'ab'
+]
+
+{ #category : #tests }
+SpToploTextAdapterTest >> testTypingAfterAPlainTextDoesNotTakeTheStyleOfTheFormerText [
+
+	{
+		SpTextPresenter.
+		SpTextInputFieldPresenter } do: [ :presenterClass |
+			| presenter widget |
+			presenter := presenterClass newApplication: application.
+			presenter
+				text: 'bold' asText allBold;
+				open.
+			presenter text: 'xyz'.
+			self waitUntilUIRedrawed.
+
+			widget := presenter adapter widget.
+			widget deleter
+				from: 0 to: 3;
+				delete.
+			presenter adapter type: 'typed'.
+			self waitUntilUIRedrawed.
+			self assert: widget text asString equals: 'typed'.
+			self deny: ((widget text attributesAt: 1) includes: BlFontWeightAttribute bold) ]
+]
+
+{ #category : #tests }
+SpToploTextAdapterTest >> testUndoAStyledTextSetByTheProgram [
+
+	| styledText |
+	self buildTextPresenter.
+	styledText := 'new text' asText allBold.
+	textPresenter text: styledText.
+	self assert: textPresenter text identicalTo: styledText.
+
+	textPresenter adapter widget editor undo.
+	self assert: textPresenter text equals: 'abc' , String cr , 'de'
 ]
 
 { #category : #tests }
