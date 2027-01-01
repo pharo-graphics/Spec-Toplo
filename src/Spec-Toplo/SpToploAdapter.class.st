@@ -248,6 +248,13 @@ SpToploAdapter >> isVisible [
 ]
 
 { #category : #compatibility }
+SpToploAdapter >> removeKeyCombination: aKMKeyCombination [
+	"The presenter already forgot this shortcut, so add the other ones again"
+
+	self updateShortcuts
+]
+
+{ #category : #compatibility }
 SpToploAdapter >> removeShortcut: aBlShortcut [
 
 	widget removeShortcut: aBlShortcut

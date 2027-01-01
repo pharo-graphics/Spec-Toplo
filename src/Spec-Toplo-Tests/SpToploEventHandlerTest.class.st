@@ -423,6 +423,23 @@ SpToploEventHandlerTest >> testPrimaryButton [
 ]
 
 { #category : #tests }
+SpToploEventHandlerTest >> testRemoveAShortcutOfAnOpenPresenter [
+
+	| button |
+	button := owner newButton
+		          bindKeyCombination: KeyboardKey F2 asKeyCombination toAction: [ received add: #F2 ];
+		          bindKeyCombination: KeyboardKey F3 asKeyCombination toAction: [ received add: #F3 ];
+		          yourself.
+	self open: button.
+	button removeKeyCombination: KeyboardKey F2 asKeyCombination.
+	button takeKeyboardFocus.
+	button adapter widget eventSimulator
+		keyPress: KeyboardKey F2;
+		keyPress: KeyboardKey F3.
+	self assert: received asArray equals: #( F3 )
+]
+
+{ #category : #tests }
 SpToploEventHandlerTest >> testSearchBoxOfAnEasyListReceivesTheNextLetters [
 
 	| list searchBox simulator |
