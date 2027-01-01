@@ -101,7 +101,7 @@ SpToploTTreeHelper >> transferSelection [
 	"Give the selection of the widget to the presenter, unless the widget is receiving it from the presenter."
 
 	suspendUpdateSelection ifTrue: [ ^ self ].
-	self whenTreeIsUpToDateDo: [
+	self whenSelectionIsUpToDateDo: [
 		| selecter selectedIndexes selectedPaths |
 		selecter := self treeWidget selecter.
 		selectedIndexes := selecter selectedIndexes asArray.
@@ -126,6 +126,13 @@ SpToploTTreeHelper >> updateSelection [
 		self suspendUpdateSelectionDuring: [
 			self treeWidget selecter deselectAll.
 			self model selection selectedPaths do: [ :each | self selectPath: each ] ] ]
+]
+
+{ #category : #'updating widget' }
+SpToploTTreeHelper >> whenSelectionIsUpToDateDo: aBlock [
+	"The application can replace the roots, then select other items in the same frame. The widget receives this selection one step after the roots and applies it one step later, so I wait for the third step."
+
+	self whenTreeIsUpToDateDo: [ self whenTreeIsUpToDateDo: [ self whenTreeIsUpToDateDo: aBlock ] ]
 ]
 
 { #category : #'updating widget' }
