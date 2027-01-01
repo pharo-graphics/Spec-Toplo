@@ -69,6 +69,25 @@ SpToploEventHandlerTest >> testClickOnACheckBoxInARowThatReactsToTheMouse [
 ]
 
 { #category : #tests }
+SpToploEventHandlerTest >> testClickOnADisabledButtonDoesNotTakeTheFocus [
+
+	| input button |
+	input := owner newTextInput.
+	button := owner newButton
+		          enabled: false;
+		          yourself.
+	owner layout: (SpBoxLayout newTopToBottom
+		 add: input;
+		 add: button;
+		 yourself).
+	owner open.
+	self waitUntilUIRedrawed.
+	input takeKeyboardFocus.
+	self clickOn: button.
+	self assert: input hasKeyboardFocus
+]
+
+{ #category : #tests }
 SpToploEventHandlerTest >> testClickOnARowGivesTheFocusToATable [
 
 	| table |
@@ -98,6 +117,38 @@ SpToploEventHandlerTest >> testClickOnTheBorderOfATextInputWithAHandlerGivesItTh
 	input adapter widget eventSimulator clickAt: input adapter widget boundsInSpace asRectangle leftCenter + (1 @ 0).
 	self assert: received asArray equals: #( down ).
 	self assert: input adapter widget isFocused
+]
+
+{ #category : #tests }
+SpToploEventHandlerTest >> testClickTakesTheFocusBeforeTheAction [
+
+	| input button checkBox radioButton |
+	input := owner newTextInput.
+	button := owner newButton.
+	checkBox := owner newCheckBox.
+	radioButton := owner newRadioButton.
+	owner newRadioButton associatedRadioButtons: { radioButton }.
+	input eventHandler whenFocusLostDo: [ received add: #focusLost ].
+	button action: [ received add: #action ].
+	checkBox whenActivatedDo: [ received add: #action ].
+	radioButton whenActivatedDo: [ received add: #action ].
+	owner layout: (SpBoxLayout newTopToBottom
+		 add: input;
+		 add: button;
+		 add: checkBox;
+		 add: radioButton;
+		 yourself).
+	owner open.
+	self waitUntilUIRedrawed.
+	{
+		button.
+		checkBox.
+		radioButton } do: [ :presenter |
+			received removeAll.
+			input takeKeyboardFocus.
+			self clickOn: presenter.
+			self assert: received asArray equals: #( focusLost action ).
+			self assert: presenter hasKeyboardFocus ]
 ]
 
 { #category : #tests }

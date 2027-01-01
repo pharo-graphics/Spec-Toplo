@@ -51,6 +51,12 @@ SpToploRadioButtonAdapter >> subscribeToWidget [
 		do: [ :event | model state: widget checked ]
 ]
 
+{ #category : #testing }
+SpToploRadioButtonAdapter >> takesFocusOnClick [
+
+	^ true
+]
+
 { #category : #'updating widget' }
 SpToploRadioButtonAdapter >> updateAll [
 

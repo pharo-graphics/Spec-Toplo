@@ -15,16 +15,16 @@ SpToploPopoverAdapter >> buildWidget [
 
 	| contentWidget |
 	widget := ToElement new
-		layout: BlLinearLayout vertical;
-		geometry: (BlRoundedRectangleGeometry cornerRadius: 8);
-		background: Color white;
-		border: (BlBorder paint: (Color gray alpha: 0.5) width: 1);
-		padding: (BlInsets all: 8);
-		fitContent;
-		yourself.
+		          layout: BlLinearLayout vertical;
+		          geometry: (BlRoundedRectangleGeometry cornerRadius: 8);
+		          background: Color white;
+		          border: (BlBorder paint: (Color gray alpha: 0.5) width: 1);
+		          padding: (BlInsets all: 8);
+		          fitContent;
+		          yourself.
 
-	model presenter ifNotNil: [ :p |
-		contentWidget := p build.
+	model presenter ifNotNil: [ :presenter |
+		contentWidget := presenter build.
 		contentWidget fitContent.
 		widget addChild: contentWidget ].
 
@@ -32,8 +32,11 @@ SpToploPopoverAdapter >> buildWidget [
 	popupWindowHandler closeOnReleased: false.
 	popupWindowHandler windowBuilder: [ :popup :request |
 		widget removeFromParent.
-		popup fitContent.
-		popup addChild: widget ].
+		popup
+			fitContent;
+			addChild: widget;
+			addEventHandlerOn: ToOpenedEvent do: [ self popupOpened ];
+			addEventHandlerOn: ToClosedEvent do: [ self popupClosed ] ].
 
 	^ widget
 ]
@@ -61,6 +64,13 @@ SpToploPopoverAdapter >> popup [
 	self popupModal: false pointingTo: nil
 ]
 
+{ #category : #'event handling' }
+SpToploPopoverAdapter >> popupClosed [
+
+	model isTransferFocus ifTrue: [ widget dispatchEvent: BlBlurEvent new ].
+	model popoverClosed
+]
+
 { #category : #api }
 SpToploPopoverAdapter >> popupModal: aBoolean pointingTo: aRectangle [
 	"Toplo currently uses the same popup infrastructure for modal and non-modal
@@ -69,8 +79,16 @@ SpToploPopoverAdapter >> popupModal: aBoolean pointingTo: aRectangle [
 
 	self ensureAnchorElement.
 	popupWindowHandler placement: (self popupPlacementPointingTo: aRectangle).
-	popupWindowHandler popup.
-	model isTransferFocus ifTrue: [ model takeKeyboardFocus ].
+	popupWindowHandler popup
+]
+
+{ #category : #'event handling' }
+SpToploPopoverAdapter >> popupOpened [
+	"The content of the popover takes the focus, so Bloc sends no event of the focus to my widget. I send them for the event handlers of the popover, here and in #popupClosed."
+
+	model isTransferFocus ifTrue: [
+		model takeKeyboardFocus.
+		widget dispatchEvent: BlFocusEvent new ].
 	model popoverOpened
 ]
 
