@@ -39,11 +39,11 @@ SpToploTextAdapter >> cursorPosition [
 ]
 
 { #category : #'accessing widget' }
-SpToploTextAdapter >> setWidgetString: aString [
+SpToploTextAdapter >> setWidgetText: aText [
 	"Forget the former changes, whereas a text field keeps them: the user can only undo this one."
 
 	self clearUndoManager.
-	super setWidgetString: aString
+	super setWidgetText: aText
 ]
 
 { #category : #protocol }
