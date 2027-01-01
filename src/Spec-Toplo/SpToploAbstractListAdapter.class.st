@@ -112,6 +112,12 @@ SpToploAbstractListAdapter >> giveSelectionToPresenter [
 	^ selectedIndexes difference: previousIndexes
 ]
 
+{ #category : #'updating widget' }
+SpToploAbstractListAdapter >> giveSelectionToWidget [
+
+	self whenListIsUpToDateDo: [ widget selecter selectOnlyIndexes: model selection selectedIndexes asArray ]
+]
+
 { #category : #initialization }
 SpToploAbstractListAdapter >> initialize [
 
@@ -228,14 +234,16 @@ SpToploAbstractListAdapter >> updateItems [
 SpToploAbstractListAdapter >> updateSelection [
 	"Give the selection of the presenter to the widget, unless the presenter is receiving it from the widget."
 
-	isTransferringSelection ifTrue: [ ^ self ].
-	self whenListIsUpToDateDo: [ widget selecter selectOnlyIndexes: model selection selectedIndexes asArray ]
+	isTransferringSelection ifFalse: [ self giveSelectionToWidget ]
 ]
 
 { #category : #'updating widget' }
 SpToploAbstractListAdapter >> updateSelectionMode [
+	"The presenter only announces its new mode with the next change of its selection, and the widget forgets its selection when its mode changes. So I give it this selection again, even if it comes from the widget."
 
-	widget selecter multiple: model isMultipleSelection
+	widget selecter isMultipleSelection = model isMultipleSelection ifTrue: [ ^ self ].
+	widget selecter multiple: model isMultipleSelection.
+	self giveSelectionToWidget
 ]
 
 { #category : #'updating widget' }

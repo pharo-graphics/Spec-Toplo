@@ -330,6 +330,18 @@ SpToploListAdapterTest >> testSelectAfterChangingTheItemsInTheSameFrame [
 ]
 
 { #category : #tests }
+SpToploListAdapterTest >> testSelectAfterChangingTheSelectionModeOfAnOpenList [
+
+	self buildListPresenter.
+	listPresenter beMultipleSelection.
+	self waitUntilUIRedrawed.
+	listPresenter adapter firstRowNode eventSimulator click.
+	self waitUntilUIRedrawed.
+	self assert: listPresenter selectedItems asArray equals: #( #a ).
+	self assert: listPresenter adapter selectedIndexes asArray equals: #( 1 )
+]
+
+{ #category : #tests }
 SpToploListAdapterTest >> testSelectAfterReplacingTheItemsDoesNotActivateTheRow [
 
 	| activatedItems |
