@@ -194,6 +194,21 @@ SpToploTextAdapterTest >> testPlainTextDoesNotTakeTheStyleOfTheFormerText [
 ]
 
 { #category : #tests }
+SpToploTextAdapterTest >> testPlainTextReplacesAStyledTextWithTheSameCharacters [
+
+	| isBold |
+	self buildTextPresenter.
+	isBold := [ (textPresenter adapter widget text attributesAt: 1) anySatisfy: [ :attribute | attribute = BlFontWeightAttribute bold ] ].
+	textPresenter text: ('abc' asText
+		 addAttribute: TextEmphasis bold;
+		 yourself).
+	self assert: isBold value.
+
+	textPresenter text: 'abc'.
+	self deny: isBold value
+]
+
+{ #category : #tests }
 SpToploTextAdapterTest >> testSelectAndPasteARecentText [
 
 	| olderText |

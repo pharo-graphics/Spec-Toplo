@@ -7,7 +7,8 @@ Class {
 	#traits : 'SpToploTWithContextMenu',
 	#classTraits : 'SpToploTWithContextMenu classTrait',
 	#instVars : [
-		'eventHandler'
+		'eventHandler',
+		'hasStyledText'
 	],
 	#category : #'Spec-Toplo-Adapters'
 }
@@ -49,11 +50,11 @@ SpToploAbstractTextAdapter >> getText [
 SpToploAbstractTextAdapter >> initialize [
 
 	super initialize.
-	
-	eventHandler :=
-		self newTextEventHandler
-			adapter: self;
-			yourself
+
+	hasStyledText := false.
+	eventHandler := self newTextEventHandler
+		                adapter: self;
+		                yourself
 ]
 
 { #category : #'accessing widget' }
@@ -243,9 +244,10 @@ SpToploAbstractTextAdapter >> subscribeToWidget [
 
 { #category : #'accessing widget' }
 SpToploAbstractTextAdapter >> text: aText [
-	"Avoid text refresh if already in a text refresh situation (coming from widget to presenter and back to widget), or if the widget already has this text: the user would get a change that undoes nothing."
+	"Avoid text refresh if already in a text refresh situation (coming from widget to presenter and back to widget), or if the widget already has this text: the user would get a change that undoes nothing. Equal characters are not enough when my text has styles, because a string must remove them."
 
-	(eventHandler isSuspended or: [ self getText = aText ]) ifTrue: [ ^ self ].
+	(eventHandler isSuspended or: [ hasStyledText not and: [ self getText = aText ] ]) ifTrue: [ ^ self ].
+	hasStyledText := aText isString not.
 	self setWidgetText: aText
 ]
 
@@ -295,5 +297,6 @@ SpToploAbstractTextAdapter >> updateText [
 
 	self getText = model text ifTrue: [ ^ self ].
 
+	hasStyledText := model text isString not.
 	widget text: model text
 ]
