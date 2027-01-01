@@ -31,24 +31,12 @@ SpToploTreeColumnViewAdapter >> columnCount [
 SpToploTreeColumnViewAdapter >> initialize [
 
 	super initialize.
-
-	suspendUpdateSelection := false
-]
-
-{ #category : #factory }
-SpToploTreeColumnViewAdapter >> itemAtPath: aPath [
-
-	^ (widget dataAccessor dataSource itemsAtPath: aPath) last dataItem
+	self initializeTreeHelper
 ]
 
 { #category : #updating }
 SpToploTreeColumnViewAdapter >> refreshTree [
 	widget list notifyDataSourceChanged
-]
-
-{ #category : #accessing }
-SpToploTreeColumnViewAdapter >> scrollToSelection [
-	self flag: #toImplement
 ]
 
 { #category : #accessing }
@@ -64,12 +52,14 @@ SpToploTreeColumnViewAdapter >> selectedItem [
 { #category : #initialization }
 SpToploTreeColumnViewAdapter >> subscribeToPresenter [
 
+	self subscribeToColumns.
 	model
 		whenVisibleChangedDo: [ self updateVisible ];
 		whenRootsChangedDo: [ self updateItems ];
 		whenSelectionChangedDo: [ self updateSelection ];
 		whenSearchEnabledChangedDo: [ self updateSearch ];
-		whenActionsChangedDo: [ self updateShortcuts ]
+		whenActionsChangedDo: [ self updateShortcuts ].
+	self configureScrolling
 ]
 
 { #category : #initialization }
@@ -77,17 +67,12 @@ SpToploTreeColumnViewAdapter >> subscribeToWidget [
 
 	self
 		subscribeToWidgetEvent: ToListPrimarySelectionChangedEvent on: widget list do: [ self transferSelection ];
-		subscribeToWidgetEvent: ToListStrongSelectionEvent on: widget list do: [ :event | self transferStrongSelection: event ];
+		subscribeToWidgetEvent: ToListStrongSelectionEvent on: widget list do: [ self activateOnDoubleClick ];
 		subscribeToSecondaryClicks;
+		subscribeToExpansion;
 		subscribeToWidgetEvent: ToCollectionUpdateEvent
 		on: widget dataAccessor
-		do: [ "a sort gives new paths to the selected items, even when their rows do not move" self whenSelectionIsUpToDateDo: [ self transferSelection ] ]
-]
-
-{ #category : #initialization }
-SpToploTreeColumnViewAdapter >> transferStrongSelection: evt [
-
-	model doActivateAtPath: model selection selectedPath.
+		do: [ "a sort gives new paths to the selected items, even when their rows do not move, and must not activate them" self whenSelectionIsUpToDateDo: [ self giveSelectionToPresenter ] ]
 ]
 
 { #category : #initialization }

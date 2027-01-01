@@ -159,6 +159,18 @@ SpToploTableAdapterTest >> testActionOfALinkColumnWithoutArgument [
 ]
 
 { #category : #tests }
+SpToploTableAdapterTest >> testAddAColumnToAnOpenTable [
+
+	self openTableWithColumn: [ :column |  ].
+	tablePresenter selectIndex: 2.
+	self waitUntilUIRedrawed.
+	tablePresenter adapter widgetSpace deferAndSettle: [ tablePresenter addColumn: (SpStringTableColumn title: 'Size' evaluated: [ :item | item size ]) ].
+	self assert: (tablePresenter adapter columns collect: [ :column | column title ]) asArray equals: #( 'Name' 'Size' ).
+	self assert: tablePresenter adapter firstRowNode cells size equals: 2.
+	self assert: tablePresenter adapter selectedIndexes asArray equals: #( 2 )
+]
+
+{ #category : #tests }
 SpToploTableAdapterTest >> testArrowDownSelectsARowWhenTheTableHasTheFocus [
 
 	self openTableWithColumn: [ :column |  ].
@@ -311,12 +323,58 @@ SpToploTableAdapterTest >> testDisplayUnderlineAndStrikethroughOfAColumn [
 ]
 
 { #category : #tests }
+SpToploTableAdapterTest >> testEnterActivatesTheSelectedRowWhenTheTableHasTheFocus [
+
+	| activatedItems |
+	activatedItems := OrderedCollection new.
+	self openTableWithColumn: [ :column |  ].
+	tablePresenter
+		whenActivatedDo: [ :selection | activatedItems add: selection selectedItem ];
+		selectIndex: 2;
+		takeKeyboardFocus.
+	self waitUntilUIRedrawed.
+	tablePresenter adapter widget eventSimulator keyPress: KeyboardKey enter.
+	self assert: activatedItems asArray equals: #( #b )
+]
+
+{ #category : #tests }
+SpToploTableAdapterTest >> testHideThenShowTheColumnHeadersOfAnOpenTable [
+
+	self openTableWithColumn: [ :column |  ].
+	tablePresenter hideColumnHeaders.
+	self waitUntilUIRedrawed.
+	self deny: tablePresenter adapter hasHeader.
+	tablePresenter showColumnHeaders.
+	self waitUntilUIRedrawed.
+	self assert: tablePresenter adapter hasHeader
+]
+
+{ #category : #tests }
 SpToploTableAdapterTest >> testLinkColumnWithoutActionNorUrl [
 
 	| column |
 	column := SpLinkTableColumn title: 'Name' evaluated: [ :item | item asString ].
 	self openTableOf: column.
 	self shouldnt: [ tablePresenter adapter followLinkOf: column for: #b ] raise: Error
+]
+
+{ #category : #tests }
+SpToploTableAdapterTest >> testReplaceAColumnOfCheckBoxesInAnOpenTable [
+
+	| activatedItems |
+	activatedItems := OrderedCollection new.
+	self openTableOf: (SpCompositeTableColumn new
+		 title: 'Name';
+		 addColumn: (SpCheckBoxTableColumn new
+			  onActivation: [ :item | activatedItems add: item ];
+			  onDeactivation: [ :item |  ];
+			  yourself);
+		 yourself).
+	tablePresenter adapter widgetSpace deferAndSettle: [ tablePresenter columns: { (SpStringTableColumn title: 'Name' evaluated: [ :item | item asString ]) } ].
+	self deny: tablePresenter adapter widget list useCheckbox.
+	tablePresenter selectIndex: 1.
+	self waitUntilUIRedrawed.
+	self assertEmpty: activatedItems
 ]
 
 { #category : #tests }

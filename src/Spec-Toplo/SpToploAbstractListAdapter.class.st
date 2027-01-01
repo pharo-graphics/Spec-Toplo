@@ -20,8 +20,8 @@ Each copy announces a new selection, which asks for a copy in the other directio
 Class {
 	#name : #SpToploAbstractListAdapter,
 	#superclass : #SpToploWidgetAdapter,
-	#traits : 'SpToploTWithRowsContextMenu + SpToploTWithEmbeddedListItem + SpToploTWithSearch',
-	#classTraits : 'SpToploTWithRowsContextMenu classTrait + SpToploTWithEmbeddedListItem classTrait + SpToploTWithSearch classTrait',
+	#traits : 'SpToploTWithRowsContextMenu + SpToploTWithEmbeddedListItem + SpToploTWithSearch + SpToploTWithVerticalAlignment',
+	#classTraits : 'SpToploTWithRowsContextMenu classTrait + SpToploTWithEmbeddedListItem classTrait + SpToploTWithSearch classTrait + SpToploTWithVerticalAlignment classTrait',
 	#instVars : [
 		'isTransferringSelection'
 	],
@@ -31,7 +31,7 @@ Class {
 { #category : #'updating presenter' }
 SpToploAbstractListAdapter >> activateOnDoubleClick [
 
-	model isActiveOnDoubleClick ifTrue: [ model doActivateAtIndex: model selection selectedIndex ]
+	model isActiveOnDoubleClick ifTrue: [ self activateSelectedRow ]
 ]
 
 { #category : #'updating presenter' }
@@ -41,10 +41,24 @@ SpToploAbstractListAdapter >> activateOnSingleClickAt: newlySelectedIndexes [
 	(newlySelectedIndexes isNotEmpty and: [ model isActiveOnSingleClick ]) ifTrue: [ model doActivateAtIndex: newlySelectedIndexes last ]
 ]
 
+{ #category : #'updating presenter' }
+SpToploAbstractListAdapter >> activateSelectedRow [
+
+	model doActivateAtIndex: model selection selectedIndex
+]
+
 { #category : #factory }
 SpToploAbstractListAdapter >> addEventsToChild: child [
 
 	child addEventHandler: BlDragHandler new
+]
+
+{ #category : #initialization }
+SpToploAbstractListAdapter >> addShortcuts [
+	"The last shortcut wins, so an action of the presenter can replace the activation."
+
+	self bindKeyCombination: Character cr asKeyCombination toAction: [ self activateSelectedRow ].
+	super addShortcuts
 ]
 
 { #category : #factory }
@@ -72,16 +86,6 @@ SpToploAbstractListAdapter >> children [
 	^ widget dataSource
 ]
 
-{ #category : #scrolling }
-SpToploAbstractListAdapter >> configureScrolling [
-	"The inner element of the list announces a scroll after each layout too, so the presenter also knows the visible rows of a list that nobody scrolled."
-
-	self
-		scrollToDesiredRow;
-		subscribeToWidgetEvent: BlElementScrolledEvent on: self searchListElement innerElement do: [ self updateVisibleRows ].
-	model verticalAlignment whenChangedDo: [ self scrollToDesiredRow ]
-]
-
 { #category : #'drag and drop' }
 SpToploAbstractListAdapter >> dragEnabled: aBoolean [
 	"An item gets its drag handler when it is built, so build the items again"
@@ -106,6 +110,12 @@ SpToploAbstractListAdapter >> giveSelectionToPresenter [
 	isTransferringSelection := true.
 	[ model selection selectIndexes: selectedIndexes ] ensure: [ isTransferringSelection := false ].
 	^ selectedIndexes difference: previousIndexes
+]
+
+{ #category : #'updating widget' }
+SpToploAbstractListAdapter >> giveSelectionToWidget [
+
+	self whenListIsUpToDateDo: [ widget selecter selectOnlyIndexes: model selection selectedIndexes asArray ]
 ]
 
 { #category : #initialization }
@@ -143,16 +153,6 @@ SpToploAbstractListAdapter >> refreshWidgetList [
 SpToploAbstractListAdapter >> refreshWidgetSelection [
 
 	self updateSelection
-]
-
-{ #category : #scrolling }
-SpToploAbstractListAdapter >> scrollToDesiredRow [
-	"Scroll after the next layout. Before the first one, or before the layout of new items, the list has no row to scroll from, and Toplo then puts the desired row at the top instead of the bottom.
-	Toplo ignores an index that is not in the list, so go to the closest row."
-
-	| list |
-	list := self searchListElement.
-	list postponeAction: [ model items ifNotEmpty: [ :items | list scrollToDataSourcePosition: ((model verticalAlignment desiredVisibleRow max: 1) min: items size) ] ]
 ]
 
 { #category : #accessing }
@@ -218,38 +218,32 @@ SpToploAbstractListAdapter >> updateAll [
 
 { #category : #'updating widget' }
 SpToploAbstractListAdapter >> updateItems [
+	"Replace the items in place. If I removed all of them, the list would go back to its first row and lose its selection.
+	I ask the data source, because the data accessor announces a change for each replaced item."
 
-	widget dataAccessor
-		removeAll;
-		addAll: model items
+	| items dataSource keptSize |
+	items := model items asArray.
+	dataSource := widget dataAccessor dataSource.
+	keptSize := dataSource size min: items size.
+	keptSize > 0 ifTrue: [ dataSource replaceFrom: 1 to: keptSize with: (items first: keptSize) ].
+	dataSource size > keptSize ifTrue: [ dataSource removeFrom: keptSize + 1 to: dataSource size ].
+	items size > keptSize ifTrue: [ dataSource addAll: (items allButFirst: keptSize) ]
 ]
 
 { #category : #'updating widget' }
 SpToploAbstractListAdapter >> updateSelection [
 	"Give the selection of the presenter to the widget, unless the presenter is receiving it from the widget."
 
-	isTransferringSelection ifTrue: [ ^ self ].
-	self whenListIsUpToDateDo: [ widget selecter selectOnlyIndexes: model selection selectedIndexes asArray ]
+	isTransferringSelection ifFalse: [ self giveSelectionToWidget ]
 ]
 
 { #category : #'updating widget' }
 SpToploAbstractListAdapter >> updateSelectionMode [
+	"The presenter only announces its new mode with the next change of its selection, and the widget forgets its selection when its mode changes. So I give it this selection again, even if it comes from the widget."
 
-	widget selecter multiple: model isMultipleSelection
-]
-
-{ #category : #scrolling }
-SpToploAbstractListAdapter >> updateVisibleRows [
-	"Give the first and the last visible rows to the presenter, with the rows that are cut by the top or the bottom of the list. The inner element can also hold rows that are out of its bounds."
-
-	| innerElement visibleRows |
-	innerElement := self searchListElement innerElement.
-	visibleRows := innerElement nodeContainers
-		               select: [ :container | container position y + container height > 0 and: [ container position y < innerElement height ] ]
-		               thenCollect: [ :container | container holder position ].
-	model verticalAlignment
-		firstVisibleRowIndex: (visibleRows ifEmpty: [ 0 ] ifNotEmpty: [ visibleRows min ]);
-		lastVisibleRowIndex: (visibleRows ifEmpty: [ 0 ] ifNotEmpty: [ visibleRows max ])
+	widget selecter isMultipleSelection = model isMultipleSelection ifTrue: [ ^ self ].
+	widget selecter multiple: model isMultipleSelection.
+	self giveSelectionToWidget
 ]
 
 { #category : #'updating widget' }

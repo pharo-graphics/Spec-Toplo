@@ -31,6 +31,27 @@ SpToploListAdapterTest >> openListWith: aBlock [
 ]
 
 { #category : #tests }
+SpToploListAdapterTest >> testAnActionOfThePresenterCanReplaceEnter [
+
+	| activatedItems calls |
+	activatedItems := OrderedCollection new.
+	calls := 0.
+	self openListWith: [ :list |
+		list
+			whenActivatedDo: [ :selection | activatedItems add: selection selectedItem ];
+			addActionWith: [ :action |
+				action
+					shortcutKey: Character cr asKeyCombination;
+					action: [ calls := calls + 1 ] ] ].
+	listPresenter selectIndex: 2.
+	self waitUntilUIRedrawed.
+	listPresenter adapter widget requestFocus.
+	listPresenter adapter widget eventSimulator keyPress: KeyboardKey enter.
+	self assert: calls equals: 1.
+	self assertEmpty: activatedItems
+]
+
+{ #category : #tests }
 SpToploListAdapterTest >> testChangeTheHeaderTitleOfAnOpenList [
 
 	self buildListPresenter.
@@ -148,6 +169,21 @@ SpToploListAdapterTest >> testEnableDragOnAnOpenList [
 ]
 
 { #category : #tests }
+SpToploListAdapterTest >> testEnterActivatesTheSelectedRow [
+
+	| activatedItems |
+	activatedItems := OrderedCollection new.
+	self openListWith: [ :list | list whenActivatedDo: [ :selection | activatedItems add: selection selectedItem ] ].
+	listPresenter adapter widget requestFocus.
+	listPresenter adapter widget eventSimulator keyPress: KeyboardKey enter.
+	self assertEmpty: activatedItems.
+	listPresenter selectIndex: 2.
+	self waitUntilUIRedrawed.
+	listPresenter adapter widget eventSimulator keyPress: KeyboardKey enter.
+	self assert: activatedItems asArray equals: #( #b )
+]
+
+{ #category : #tests }
 SpToploListAdapterTest >> testHeaderTitleIsAboveTheItems [
 
 	listPresenter := SpListPresenter new
@@ -185,6 +221,48 @@ SpToploListAdapterTest >> testProgrammaticSelectionNotifiesOnce [
 		assert: listPresenter adapter widget selecter selectedIndexes
 		equals: #( 2 ).
 	self assert: changes equals: 1
+]
+
+{ #category : #tests }
+SpToploListAdapterTest >> testReplacingTheCollectionOfTheModelKeepsTheSelectedRow [
+
+	self buildListPresenter.
+	listPresenter selectIndex: 2.
+	self waitUntilUIRedrawed.
+	listPresenter model collection: #( d e f g ).
+	self waitUntilUIRedrawed.
+	self assert: listPresenter selectedItem equals: #e.
+	self assert: listPresenter adapter selectedIndexes asArray equals: #( 2 )
+]
+
+{ #category : #tests }
+SpToploListAdapterTest >> testReplacingTheItemsByFewerOnesShowsTheLastOnes [
+
+	self openListWith: [ :list | list items: (1 to: 500) asArray ].
+	listPresenter verticalAlignment desiredVisibleRow: 300.
+	self waitUntilUIRedrawed.
+	listPresenter items: (1 to: 50) asArray.
+	self waitUntilUIRedrawed.
+	self assert: listPresenter verticalAlignment lastVisibleRowIndex equals: 50.
+	listPresenter items: #(  ).
+	self waitUntilUIRedrawed.
+	self assertEmpty: listPresenter adapter widget dataAccessor asArray
+]
+
+{ #category : #tests }
+SpToploListAdapterTest >> testReplacingTheItemsKeepsTheScroll [
+
+	| alignment firstVisibleRow |
+	self openListWith: [ :list | list items: (1 to: 500) asArray ].
+	alignment := listPresenter verticalAlignment.
+	alignment desiredVisibleRow: 300.
+	self waitUntilUIRedrawed.
+	firstVisibleRow := alignment firstVisibleRowIndex.
+	listPresenter items: (1001 to: 1450) asArray.
+	self waitUntilUIRedrawed.
+	self assert: listPresenter adapter widget dataAccessor asArray equals: (1001 to: 1450) asArray.
+	self assert: alignment firstVisibleRowIndex equals: firstVisibleRow.
+	self assert: (listPresenter adapter elementOf: 1000 + firstVisibleRow) isNotNil
 ]
 
 { #category : #tests }
@@ -249,6 +327,18 @@ SpToploListAdapterTest >> testSelectAfterChangingTheItemsInTheSameFrame [
 	self assert: listPresenter selectedItem equals: #b.
 	self assert: listPresenter adapter widget selecter selectedIndexes equals: #( 1 ).
 	self assert: selectedItems asArray equals: #( nil #b )
+]
+
+{ #category : #tests }
+SpToploListAdapterTest >> testSelectAfterChangingTheSelectionModeOfAnOpenList [
+
+	self buildListPresenter.
+	listPresenter beMultipleSelection.
+	self waitUntilUIRedrawed.
+	listPresenter adapter firstRowNode eventSimulator click.
+	self waitUntilUIRedrawed.
+	self assert: listPresenter selectedItems asArray equals: #( #a ).
+	self assert: listPresenter adapter selectedIndexes asArray equals: #( 1 )
 ]
 
 { #category : #tests }

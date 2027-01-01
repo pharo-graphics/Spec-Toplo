@@ -4,10 +4,18 @@ I'm a Spec adapter for `SpTreePresenter`.
 Class {
 	#name : #SpToploTreeAdapter,
 	#superclass : #SpToploWidgetAdapter,
-	#traits : 'SpToploTTreeHelper + SpToploTWithRowsContextMenu + SpToploTWithEmbeddedListItem + SpToploTWithSearch + SpToploTWithDecoratedItems',
-	#classTraits : 'SpToploTTreeHelper classTrait + SpToploTWithRowsContextMenu classTrait + SpToploTWithEmbeddedListItem classTrait + SpToploTWithSearch classTrait + SpToploTWithDecoratedItems classTrait',
+	#traits : 'SpToploTTreeHelper + SpToploTWithRowsContextMenu + SpToploTWithEmbeddedListItem + SpToploTWithSearch + SpToploTWithDecoratedItems + SpToploTWithVerticalAlignment',
+	#classTraits : 'SpToploTTreeHelper classTrait + SpToploTWithRowsContextMenu classTrait + SpToploTWithEmbeddedListItem classTrait + SpToploTWithSearch classTrait + SpToploTWithDecoratedItems classTrait + SpToploTWithVerticalAlignment classTrait',
 	#category : #'Spec-Toplo-Adapters'
 }
+
+{ #category : #initialization }
+SpToploTreeAdapter >> addShortcuts [
+	"The last shortcut wins, so an action of the presenter can replace the activation."
+
+	self bindKeyCombination: Character cr asKeyCombination toAction: [ self activateSelectedRow ].
+	super addShortcuts
+]
 
 { #category : #factory }
 SpToploTreeAdapter >> buildWidget [
@@ -30,7 +38,7 @@ SpToploTreeAdapter >> buildWidget [
 SpToploTreeAdapter >> initialize [
 
 	super initialize.
-	suspendUpdateSelection := false
+	self initializeTreeHelper
 ]
 
 { #category : #testing }
@@ -38,12 +46,6 @@ SpToploTreeAdapter >> isNonEditableRow: aRow column: aColumn [
 	"A tree presenter displays its items without editable columns"
 
 	^ true
-]
-
-{ #category : #private }
-SpToploTreeAdapter >> itemAtPath: aPath [
-
-	^ (widget dataSource itemsAtPath: aPath) last dataItem
 ]
 
 { #category : #factory }
@@ -67,12 +69,6 @@ SpToploTreeAdapter >> refreshWidgetSelection [
 	self updateSelection
 ]
 
-{ #category : #accessing }
-SpToploTreeAdapter >> scrollToSelection [
-
-	self flag: #toImplement
-]
-
 { #category : #initialization }
 SpToploTreeAdapter >> subscribeToPresenter [
 
@@ -81,7 +77,8 @@ SpToploTreeAdapter >> subscribeToPresenter [
 	model
 		whenSelectionChangedDo: [ self updateSelection ];
 		whenRootsChangedDo: [ self updateRoots ];
-		whenSearchEnabledChangedDo: [ self updateSearch ]
+		whenSearchEnabledChangedDo: [ self updateSearch ].
+	self configureScrolling
 ]
 
 { #category : #initialization }
@@ -91,14 +88,9 @@ SpToploTreeAdapter >> subscribeToWidget [
 
 	self
 		subscribeToWidgetEvent: ToListPrimarySelectionChangedEvent do: [ self transferSelection ];
-		subscribeToWidgetEvent: ToListStrongSelectionEvent do: [ :evt | self transferStrongSelection: evt ];
-		subscribeToSecondaryClicks
-]
-
-{ #category : #initialization }
-SpToploTreeAdapter >> transferStrongSelection: evt [
-
-	model doActivateAtPath: model selection selectedPath.
+		subscribeToWidgetEvent: ToListStrongSelectionEvent do: [ self activateOnDoubleClick ];
+		subscribeToSecondaryClicks;
+		subscribeToExpansion
 ]
 
 { #category : #initialization }
