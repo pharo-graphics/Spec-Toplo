@@ -54,6 +54,12 @@ SpToploButtonAdapter >> subscribeToWidget [
 	widget clickAction: [ model performAction ]
 ]
 
+{ #category : #testing }
+SpToploButtonAdapter >> takesFocusOnClick [
+
+	^ true
+]
+
 { #category : #'updating widget' }
 SpToploButtonAdapter >> updateAction [
 	"Nothing to do as widget was built already with its definitive event handler."
