@@ -67,18 +67,12 @@ SpToploTreeColumnViewAdapter >> subscribeToWidget [
 
 	self
 		subscribeToWidgetEvent: ToListPrimarySelectionChangedEvent on: widget list do: [ self transferSelection ];
-		subscribeToWidgetEvent: ToListStrongSelectionEvent on: widget list do: [ :event | self transferStrongSelection: event ];
+		subscribeToWidgetEvent: ToListStrongSelectionEvent on: widget list do: [ self activateOnDoubleClick ];
 		subscribeToSecondaryClicks;
 		subscribeToExpansion;
 		subscribeToWidgetEvent: ToCollectionUpdateEvent
 		on: widget dataAccessor
-		do: [ "a sort gives new paths to the selected items, even when their rows do not move" self whenSelectionIsUpToDateDo: [ self transferSelection ] ]
-]
-
-{ #category : #initialization }
-SpToploTreeColumnViewAdapter >> transferStrongSelection: evt [
-
-	model doActivateAtPath: model selection selectedPath.
+		do: [ "a sort gives new paths to the selected items, even when their rows do not move, and must not activate them" self whenSelectionIsUpToDateDo: [ self giveSelectionToPresenter ] ]
 ]
 
 { #category : #initialization }

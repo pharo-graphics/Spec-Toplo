@@ -80,15 +80,9 @@ SpToploTreeAdapter >> subscribeToWidget [
 
 	self
 		subscribeToWidgetEvent: ToListPrimarySelectionChangedEvent do: [ self transferSelection ];
-		subscribeToWidgetEvent: ToListStrongSelectionEvent do: [ :evt | self transferStrongSelection: evt ];
+		subscribeToWidgetEvent: ToListStrongSelectionEvent do: [ self activateOnDoubleClick ];
 		subscribeToSecondaryClicks;
 		subscribeToExpansion
-]
-
-{ #category : #initialization }
-SpToploTreeAdapter >> transferStrongSelection: evt [
-
-	model doActivateAtPath: model selection selectedPath.
 ]
 
 { #category : #initialization }

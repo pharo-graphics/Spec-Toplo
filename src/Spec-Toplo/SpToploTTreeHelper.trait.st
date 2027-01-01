@@ -8,6 +8,25 @@ Trait {
 }
 
 { #category : #'updating presenter' }
+SpToploTTreeHelper >> activateOnDoubleClick [
+
+	self model isActiveOnDoubleClick ifTrue: [ self activateSelectedRow ]
+]
+
+{ #category : #'updating presenter' }
+SpToploTTreeHelper >> activateOnSingleClickAt: newlySelectedPaths [
+	"As with Morphic, a click on a row that is already selected does not activate it."
+
+	(newlySelectedPaths isNotEmpty and: [ self model isActiveOnSingleClick ]) ifTrue: [ self model doActivateAtPath: newlySelectedPaths first ]
+]
+
+{ #category : #'updating presenter' }
+SpToploTTreeHelper >> activateSelectedRow [
+
+	self model selection isEmpty ifFalse: [ self model doActivateSelected ]
+]
+
+{ #category : #'updating presenter' }
 SpToploTTreeHelper >> announceExpansion: aBoolean of: aCollection [
 
 	self model announce: (SpTreeExpansionChanged new
@@ -67,6 +86,23 @@ SpToploTTreeHelper >> expandPaths: aCollectionOfPaths [
 SpToploTTreeHelper >> expandRoots [
 
 	self treeWidget expandRoots
+]
+
+{ #category : #'updating presenter' }
+SpToploTTreeHelper >> giveSelectionToPresenter [
+	"Answer the selected paths that the presenter did not have. I do nothing while the widget receives the selection of the presenter."
+
+	| selecter selectedIndexes selectedPaths previousPaths |
+	suspendUpdateSelection ifTrue: [ ^ #(  ) ].
+	selecter := self treeWidget selecter.
+	selectedIndexes := selecter selectedIndexes asArray.
+	"Toplo keeps the selected indexes sorted. As Morphic fast tables do, put the last selected index first"
+	(selectedIndexes includes: selecter currentIndex) ifTrue: [ selectedIndexes := (selectedIndexes copyWithout: selecter currentIndex) copyWithFirst: selecter currentIndex ].
+	selectedPaths := selectedIndexes collect: [ :index | (self treeWidget dataSource pathOfIndex: index) asArray ].
+	previousPaths := self model selection selectedPaths collect: [ :path | path asArray ].
+	selectedPaths = previousPaths ifTrue: [ ^ #(  ) ].
+	self suspendUpdateSelectionDuring: [ self model selection selectPaths: selectedPaths ].
+	^ selectedPaths difference: previousPaths
 ]
 
 { #category : #initialization }
@@ -166,17 +202,10 @@ SpToploTTreeHelper >> transferExpansion: aBoolean of: aWrapper [
 
 { #category : #'updating presenter' }
 SpToploTTreeHelper >> transferSelection [
-	"Give the selection of the widget to the presenter, unless the widget is receiving it from the presenter."
+	"Give the selection of the widget to the presenter, unless the widget is receiving it from the presenter. A new selected row comes from the user, so it can activate this row."
 
 	suspendUpdateSelection ifTrue: [ ^ self ].
-	self whenSelectionIsUpToDateDo: [
-		| selecter selectedIndexes selectedPaths |
-		selecter := self treeWidget selecter.
-		selectedIndexes := selecter selectedIndexes asArray.
-		"Toplo keeps the selected indexes sorted. As Morphic fast tables do, put the last selected index first"
-		(selectedIndexes includes: selecter currentIndex) ifTrue: [ selectedIndexes := (selectedIndexes copyWithout: selecter currentIndex) copyWithFirst: selecter currentIndex ].
-		selectedPaths := selectedIndexes collect: [ :each | (self treeWidget dataSource pathOfIndex: each) asArray ].
-		selectedPaths = self model selection selectedPaths ifFalse: [ self suspendUpdateSelectionDuring: [ self model selection selectPaths: selectedPaths ] ] ]
+	self whenSelectionIsUpToDateDo: [ self activateOnSingleClickAt: self giveSelectionToPresenter ]
 ]
 
 { #category : #initialization }

@@ -8,6 +8,18 @@ Class {
 	#category : #'Spec-Toplo-Tests-Adapters'
 }
 
+{ #category : #private }
+SpToploTreeAdapterTest >> activatedItemsOf: aTreePresenter [
+	"Answer a collection that receives the items that the tree activates with a single click."
+
+	| activatedItems |
+	activatedItems := OrderedCollection new.
+	aTreePresenter
+		activateOnSingleClick;
+		whenActivatedDo: [ :selection | activatedItems add: selection selectedItem ].
+	^ activatedItems
+]
+
 { #category : #'test - building' }
 SpToploTreeAdapterTest >> buildTreePresenter [
 
@@ -87,6 +99,20 @@ SpToploTreeAdapterTest >> testChangeTheColumnsOfAnOpenTreeTable [
 ]
 
 { #category : #tests }
+SpToploTreeAdapterTest >> testClicksActivateARowOnlyOnceInSingleClickActivationMode [
+
+	| activatedItems |
+	self openTreePresenter.
+	activatedItems := self activatedItemsOf: treePresenter.
+	(treePresenter adapter elementOf: 20) eventSimulator click.
+	self waitUntilUIRedrawed.
+	self assert: activatedItems asArray equals: #( 20 ).
+	(treePresenter adapter elementOf: 30) eventSimulator doubleClick.
+	self waitUntilUIRedrawed.
+	self assert: activatedItems asArray equals: #( 20 30 )
+]
+
+{ #category : #tests }
 SpToploTreeAdapterTest >> testCollapsePathOfTreeTable [
 
 	self openTreeTablePresenter.
@@ -115,6 +141,18 @@ SpToploTreeAdapterTest >> testDisplayColorAndBold [
 	self denyCollection: rootA includesAny: { BlFontWeightAttribute bold }.
 	self assert: (backend colorOfTextWith: rootB) equals: Color red.
 	self assertCollection: rootB includesAll: { BlFontWeightAttribute bold }
+]
+
+{ #category : #tests }
+SpToploTreeAdapterTest >> testDoubleClickActivatesTheRowOfATreeTable [
+
+	| activatedItems |
+	self openTreeTablePresenter.
+	activatedItems := OrderedCollection new.
+	treeTablePresenter whenActivatedDo: [ :selection | activatedItems add: selection selectedItem ].
+	treeTablePresenter adapter treeWidget nodes second eventSimulator doubleClick.
+	self waitUntilUIRedrawed.
+	self assert: activatedItems asArray equals: #( 20 )
 ]
 
 { #category : #tests }
@@ -244,6 +282,35 @@ SpToploTreeAdapterTest >> testSelectAfterChangingTheRootsInTheSameFrame [
 ]
 
 { #category : #tests }
+SpToploTreeAdapterTest >> testSelectAnOrderedCollectionAsPathDoesNotActivateTheRow [
+
+	| activatedItems |
+	self openTreePresenter.
+	treePresenter beMultipleSelection.
+	activatedItems := self activatedItemsOf: treePresenter.
+	treePresenter selectPath: (OrderedCollection with: 2).
+	self waitUntilUIRedrawed.
+	self assert: treePresenter selectedItems asArray equals: #( 20 ).
+	self assertEmpty: activatedItems
+]
+
+{ #category : #tests }
+SpToploTreeAdapterTest >> testSelectFromTheApplicationDoesNotActivateTheRow [
+
+	| activatedItems |
+	self openTreePresenter.
+	activatedItems := self activatedItemsOf: treePresenter.
+	treePresenter selectPath: #( 1 ).
+	self waitUntilUIRedrawed.
+	treePresenter adapter widgetSpace deferAndSettle: [
+		treePresenter
+			roots: #( 20 30 );
+			selectPath: #( 2 1 ) ].
+	self assert: treePresenter selectedItem equals: 31.
+	self assertEmpty: activatedItems
+]
+
+{ #category : #tests }
 SpToploTreeAdapterTest >> testSelectInATreeTableAfterChangingTheRootsInTheSameFrame [
 
 	self openTreeTablePresenter.
@@ -276,6 +343,23 @@ SpToploTreeAdapterTest >> testSelectInTheWidgetOfATreeTable [
 	treeTablePresenter adapter treeWidget selecter selectOnlyIndex: 2.
 	self waitUntilUIRedrawed.
 	self assert: treeTablePresenter selectedItem equals: 20
+]
+
+{ #category : #tests }
+SpToploTreeAdapterTest >> testSortATreeTableDoesNotActivateTheSelectedRow [
+
+	| activatedItems table |
+	self openTreeTablePresenter.
+	treeTablePresenter selectPath: #( 1 ).
+	self waitUntilUIRedrawed.
+	activatedItems := self activatedItemsOf: treeTablePresenter.
+	table := treeTablePresenter adapter widget.
+	treeTablePresenter adapter widgetSpace deferAndSettle: [
+		table dispatchEvent: (ToTableColumnSortRequestEvent column: (table columns first
+			  sortOrder: #descending;
+			  yourself)) ].
+	self assert: treeTablePresenter selection selectedPath equals: #( 3 ).
+	self assertEmpty: activatedItems
 ]
 
 { #category : #tests }
