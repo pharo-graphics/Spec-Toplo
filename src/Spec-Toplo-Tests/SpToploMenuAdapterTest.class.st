@@ -23,6 +23,17 @@ SpToploMenuAdapterTest >> testDisabledMenuItemDoesNotExecuteAction [
 ]
 
 { #category : #tests }
+SpToploMenuAdapterTest >> testEmptyGroupHasNoSeparator [
+
+	| menu |
+	menu := SpMenuPresenter newApplication: application.
+	menu
+		addGroup: [ :group | group addItem: [ :item | item name: 'Item' ] ];
+		addGroup: [ :group |  ].
+	self assert: menu build items size equals: 1
+]
+
+{ #category : #tests }
 SpToploMenuAdapterTest >> testMenuItemDisabled [
 
 	| menu widget item |

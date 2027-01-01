@@ -66,6 +66,18 @@ SpToploCodeAdapter >> interactionModel: anInteractionModel [
 ]
 
 { #category : #'updating widget' }
+SpToploCodeAdapter >> menuActions [
+	"As with Morphic, the commands on the code come first, unless the application replaces them."
+
+	model isOverrideContextMenu ifTrue: [ ^ super menuActions ].
+	^ SpActionGroup new
+		  beRoot;
+		  add: model rootCommandsGroup;
+		  add: super menuActions;
+		  yourself
+]
+
+{ #category : #'updating widget' }
 SpToploCodeAdapter >> refreshStyling [
 
 	widget requestTextStyle
