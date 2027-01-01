@@ -40,6 +40,13 @@ SpToploTextInputFieldAdapter >> subscribeToPresenter [
 	model whenPasswordChangedDo: [ self updateIsPassword ]
 ]
 
+{ #category : #protocol }
+SpToploTextInputFieldAdapter >> takeKeyboardFocusWithoutSelecting [
+	"Taking the focus does not select the text of a Toplo field."
+
+	self takeKeyboardFocus
+]
+
 { #category : #initialization }
 SpToploTextInputFieldAdapter >> updateAll [
 
