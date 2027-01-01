@@ -17,6 +17,33 @@ SpToploTextAdapterTest >> buildTextPresenter [
 ]
 
 { #category : #tests }
+SpToploTextAdapterTest >> testCopyCutAndPaste [
+
+	self buildTextPresenter.
+	textPresenter selectionInterval: (1 to: 2).
+	textPresenter doTextCopy.
+	self assert: Clipboard clipboardText asString equals: 'ab'.
+
+	textPresenter selectionInterval: (2 to: 3).
+	textPresenter doTextCut.
+	self assert: Clipboard clipboardText asString equals: 'bc'.
+	self assert: textPresenter text asString equals: 'a' , String cr , 'de'.
+
+	textPresenter cursorPositionIndex: 1.
+	textPresenter doTextPaste.
+	self assert: textPresenter text asString equals: 'bca' , String cr , 'de'
+]
+
+{ #category : #tests }
+SpToploTextAdapterTest >> testCopyWithoutSelectionCopiesTheLineOfTheCursor [
+
+	self buildTextPresenter.
+	textPresenter cursorPositionIndex: 5.
+	textPresenter doTextCopy.
+	self assert: Clipboard clipboardText asString equals: 'de'
+]
+
+{ #category : #tests }
 SpToploTextAdapterTest >> testCursorPosition [
 
 	self buildTextPresenter.
@@ -26,6 +53,19 @@ SpToploTextAdapterTest >> testCursorPosition [
 
 	textPresenter cursorPositionIndex: 5.
 	self assert: textPresenter cursorPosition equals: 1 @ 2
+]
+
+{ #category : #tests }
+SpToploTextAdapterTest >> testCutAndPasteDoNotChangeATextThatIsNotEditable [
+
+	self buildTextPresenter.
+	textPresenter
+		beNotEditable;
+		selectionInterval: (1 to: 2);
+		doTextCopy;
+		doTextCut;
+		doTextPaste.
+	self assert: textPresenter text asString equals: 'abc' , String cr , 'de'
 ]
 
 { #category : #tests }
@@ -109,6 +149,22 @@ SpToploTextAdapterTest >> testPlainTextDoesNotTakeTheStyleOfTheFormerText [
 			presenter text: 'xyz'.
 			self waitUntilUIRedrawed.
 			self assert: (widget text attributesAt: 1) asSet equals: attributesOfTheTheme ]
+]
+
+{ #category : #tests }
+SpToploTextAdapterTest >> testSelectAndPasteARecentText [
+
+	| olderText |
+	#( 'older' 'newer' ) do: [ :text | Clipboard clipboardText: text ].
+	olderText := Clipboard recentClippings second asString.
+	self buildTextPresenter.
+	textPresenter selectAll.
+	SpWindowSimulateOpenModal
+		value: [ :window |
+			window presenter selectIndex: 2.
+			window presenter accept ]
+		during: [ textPresenter doTextSelectAndPaste ].
+	self assert: textPresenter text asString equals: olderText
 ]
 
 { #category : #tests }

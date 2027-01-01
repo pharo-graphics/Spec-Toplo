@@ -19,6 +19,14 @@ SpToploTextAdapter >> buildWidget [
 	^ ToAlbum new
 ]
 
+{ #category : #'accessing widget' }
+SpToploTextAdapter >> copyText [
+	"As with Morphic, copy the line of the cursor when nothing is selected."
+
+	widget editor hasSelection ifFalse: [ self selectLine ].
+	widget editor copySelected
+]
+
 { #category : #accessing }
 SpToploTextAdapter >> cursorPosition [
 
@@ -36,6 +44,37 @@ SpToploTextAdapter >> cursorPosition [
 			lineStart := end + 1 ].
 
 	^ cursorIndex - lineStart + 1 @ lineNumber
+]
+
+{ #category : #'accessing widget' }
+SpToploTextAdapter >> cutText [
+	"As with Morphic, cut the line of the cursor when nothing is selected."
+
+	model isEditable ifFalse: [ ^ self ].
+	widget editor hasSelection ifFalse: [ self selectLine ].
+	widget editor cutSelected
+]
+
+{ #category : #'accessing widget' }
+SpToploTextAdapter >> pasteText [
+
+	model isEditable ifTrue: [ widget editor paste ]
+]
+
+{ #category : #'accessing widget' }
+SpToploTextAdapter >> selectAndPasteText [
+	"Let the user choose one of the texts that were copied recently."
+
+	| dialog |
+	(model isEditable and: [ Clipboard hasRecentClippings ]) ifFalse: [ ^ self ].
+	dialog := model application newSelect
+		          title: 'Paste...';
+		          items: Clipboard recentClippings copy;
+		          display: [ :text | text asString contractTo: 50 ];
+		          yourself.
+	(dialog openModalWithParent: model window) ifNotNil: [ :text |
+		Clipboard clipboardText: text.
+		self pasteText ]
 ]
 
 { #category : #'accessing widget' }

@@ -65,12 +65,6 @@ SpToploCodeAdapter >> interactionModel: anInteractionModel [
 	self updateInteractionModel
 ]
 
-{ #category : #factory }
-SpToploCodeAdapter >> pasteText [
-
-	widget editor paste
-]
-
 { #category : #'updating widget' }
 SpToploCodeAdapter >> refreshStyling [
 
