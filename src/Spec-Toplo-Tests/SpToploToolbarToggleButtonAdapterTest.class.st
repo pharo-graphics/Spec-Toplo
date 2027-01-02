@@ -62,7 +62,6 @@ SpToploToolbarToggleButtonAdapterTest >> testClickReleasesTheAssociatedButtonWit
 
 { #category : #tests }
 SpToploToolbarToggleButtonAdapterTest >> testClickRunsTheActionOfAButtonThatWasDisabled [
-	"The widget ignores the state that it receives while it is disabled, so it can differ from the one of the presenter."
 
 	button
 		disable;
