@@ -17,6 +17,13 @@ SpToploAbstractAdapterTest class >> isAbstract [
 	^ self == SpToploAbstractAdapterTest
 ]
 
+{ #category : #helpers }
+SpToploAbstractAdapterTest >> menuEntriesOf: aPresenter [
+	"Answer the names of the entries of the context menu, in one array for each group."
+
+	^ (aPresenter adapter menuPresenterIfAbsent: [ self fail: 'There is no menu' ]) menuGroups collect: [ :group | group menuItems collect: [ :item | item name ] as: Array ] as: Array
+]
+
 { #category : #running }
 SpToploAbstractAdapterTest >> runCase [
 

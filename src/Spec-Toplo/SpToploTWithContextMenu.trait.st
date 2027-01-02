@@ -29,11 +29,17 @@ SpToploTWithContextMenu >> menuPresenterIfAbsent: aBlock [
 	^ aMenuPresenter ifNil: [ aBlock value ]
 ]
 
+{ #category : #'updating widget' }
+SpToploTWithContextMenu >> resetTextStyleOf: aContextMenu [
+	"A menu inherits the tokens of the widget that opens it. The style of a widget is for its own text, so the menu takes the font and the color used around this widget."
+
+	#( #'font-name' #'font-size' #'font-weight-attribute' #'color-text' ) do: [ :token | aContextMenu addTokenNamed: token withValue: (self widget parent valueOfTokenNamed: token) ]
+]
+
 { #category : #protocol }
 SpToploTWithContextMenu >> showContextMenu [
-	"Open the menu that a right click opens, at the center of my widget"
+	"Open the menu that a right click opens, at the center of my widget. Nothing opens when this menu has no entry."
 
-	(self model actions isNil and: [ self model contextMenu isNil ]) ifTrue: [ ^ self ].
 	self widget ensuredContextMenuManager popupEvent: (BlMouseDownEvent new
 		 position: self widget boundsInSpace center;
 		 currentTarget: self widget;
@@ -45,5 +51,7 @@ SpToploTWithContextMenu >> updateMenu [
 	"Some presenters with context menu send this message to their adapters."
 
 	self widget contextMenuBuilder: [ :aContextMenu :request |
-		self fillContextMenu: aContextMenu ]
+		self
+			resetTextStyleOf: aContextMenu;
+			fillContextMenu: aContextMenu ]
 ]

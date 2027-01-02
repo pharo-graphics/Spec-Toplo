@@ -17,6 +17,75 @@ SpToploTextAdapterTest >> buildTextPresenter [
 ]
 
 { #category : #tests }
+SpToploTextAdapterTest >> testContextMenuCopiesTheSelection [
+
+	self buildTextPresenter.
+	textPresenter open.
+	self waitUntilUIRedrawed.
+	textPresenter
+		selectionInterval: (2 to: 3);
+		showContextMenu.
+	self waitUntilUIRedrawed.
+	textPresenter adapter widget currentContextMenu items first eventSimulator click.
+	self waitUntilUIRedrawed.
+	self assert: Clipboard clipboardText asString equals: 'bc'
+]
+
+{ #category : #tests }
+SpToploTextAdapterTest >> testContextMenuOfAText [
+
+	self buildTextPresenter.
+	textPresenter actionsWith: [ :group | group addActionWith: [ :action | action name: 'Translate' ] ].
+	self assert: (self menuEntriesOf: textPresenter) equals: #( #( 'Translate' ) #( 'Copy' 'Cut' 'Paste' 'Paste...' ) )
+]
+
+{ #category : #tests }
+SpToploTextAdapterTest >> testContextMenuOfATextThatIsNotEditable [
+
+	self buildTextPresenter.
+	textPresenter beNotEditable.
+	self assert: (self menuEntriesOf: textPresenter) equals: #( #( 'Copy' ) )
+]
+
+{ #category : #tests }
+SpToploTextAdapterTest >> testContextMenuOfTheApplicationReplacesTheEditionMenu [
+
+	self buildTextPresenter.
+	textPresenter contextMenu: [
+		textPresenter newMenu
+			addItem: [ :item | item name: 'Translate' ];
+			yourself ].
+	self assert: (self menuEntriesOf: textPresenter) equals: #( #( 'Translate' ) )
+]
+
+{ #category : #tests }
+SpToploTextAdapterTest >> testCopyCutAndPaste [
+
+	self buildTextPresenter.
+	textPresenter selectionInterval: (1 to: 2).
+	textPresenter doTextCopy.
+	self assert: Clipboard clipboardText asString equals: 'ab'.
+
+	textPresenter selectionInterval: (2 to: 3).
+	textPresenter doTextCut.
+	self assert: Clipboard clipboardText asString equals: 'bc'.
+	self assert: textPresenter text asString equals: 'a' , String cr , 'de'.
+
+	textPresenter cursorPositionIndex: 1.
+	textPresenter doTextPaste.
+	self assert: textPresenter text asString equals: 'bca' , String cr , 'de'
+]
+
+{ #category : #tests }
+SpToploTextAdapterTest >> testCopyWithoutSelectionCopiesTheLineOfTheCursor [
+
+	self buildTextPresenter.
+	textPresenter cursorPositionIndex: 5.
+	textPresenter doTextCopy.
+	self assert: Clipboard clipboardText asString equals: 'de'
+]
+
+{ #category : #tests }
 SpToploTextAdapterTest >> testCursorPosition [
 
 	self buildTextPresenter.
@@ -26,6 +95,19 @@ SpToploTextAdapterTest >> testCursorPosition [
 
 	textPresenter cursorPositionIndex: 5.
 	self assert: textPresenter cursorPosition equals: 1 @ 2
+]
+
+{ #category : #tests }
+SpToploTextAdapterTest >> testCutAndPasteDoNotChangeATextThatIsNotEditable [
+
+	self buildTextPresenter.
+	textPresenter
+		beNotEditable;
+		selectionInterval: (1 to: 2);
+		doTextCopy;
+		doTextCut;
+		doTextPaste.
+	self assert: textPresenter text asString equals: 'abc' , String cr , 'de'
 ]
 
 { #category : #tests }
@@ -109,6 +191,37 @@ SpToploTextAdapterTest >> testPlainTextDoesNotTakeTheStyleOfTheFormerText [
 			presenter text: 'xyz'.
 			self waitUntilUIRedrawed.
 			self assert: (widget text attributesAt: 1) asSet equals: attributesOfTheTheme ]
+]
+
+{ #category : #tests }
+SpToploTextAdapterTest >> testPlainTextReplacesAStyledTextWithTheSameCharacters [
+
+	| isBold |
+	self buildTextPresenter.
+	isBold := [ (textPresenter adapter widget text attributesAt: 1) anySatisfy: [ :attribute | attribute = BlFontWeightAttribute bold ] ].
+	textPresenter text: ('abc' asText
+		 addAttribute: TextEmphasis bold;
+		 yourself).
+	self assert: isBold value.
+
+	textPresenter text: 'abc'.
+	self deny: isBold value
+]
+
+{ #category : #tests }
+SpToploTextAdapterTest >> testSelectAndPasteARecentText [
+
+	| olderText |
+	#( 'older' 'newer' ) do: [ :text | Clipboard clipboardText: text ].
+	olderText := Clipboard recentClippings second asString.
+	self buildTextPresenter.
+	textPresenter selectAll.
+	SpWindowSimulateOpenModal
+		value: [ :window |
+			window presenter selectIndex: 2.
+			window presenter accept ]
+		during: [ textPresenter doTextSelectAndPaste ].
+	self assert: textPresenter text asString equals: olderText
 ]
 
 { #category : #tests }

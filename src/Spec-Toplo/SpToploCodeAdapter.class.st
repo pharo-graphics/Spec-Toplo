@@ -65,10 +65,16 @@ SpToploCodeAdapter >> interactionModel: anInteractionModel [
 	self updateInteractionModel
 ]
 
-{ #category : #factory }
-SpToploCodeAdapter >> pasteText [
+{ #category : #'updating widget' }
+SpToploCodeAdapter >> menuActions [
+	"As with Morphic, the commands on the code come first, unless the application replaces them."
 
-	widget editor paste
+	model isOverrideContextMenu ifTrue: [ ^ super menuActions ].
+	^ SpActionGroup new
+		  beRoot;
+		  add: model rootCommandsGroup;
+		  add: super menuActions;
+		  yourself
 ]
 
 { #category : #'updating widget' }

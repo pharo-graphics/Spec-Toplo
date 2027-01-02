@@ -49,12 +49,9 @@ SpToploMenuLikeAdapter >> addMenuFor: item into: parentMenu [
 
 { #category : #'instance creation' }
 SpToploMenuLikeAdapter >> addMenuGroups: menuGroups into: aToMenu [
+	"An empty group gets no separator."
 
-	menuGroups
-		do: [ :aGroup |
-			aGroup menuItems do: [ :item |
-				self addMenuFor: item into: aToMenu ] ]
-		separatedBy: [ aToMenu addSeparator ]
+	(menuGroups reject: [ :group | group menuItems isEmpty ]) do: [ :group | group menuItems do: [ :item | self addMenuFor: item into: aToMenu ] ] separatedBy: [ aToMenu addSeparator ]
 ]
 
 { #category : #testing }
