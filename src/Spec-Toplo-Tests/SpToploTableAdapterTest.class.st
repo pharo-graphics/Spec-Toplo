@@ -11,6 +11,16 @@ Class {
 	#category : #'Spec-Toplo-Tests-Adapters'
 }
 
+{ #category : #helpers }
+SpToploTableAdapterTest >> assertWholeText: aLabel [
+	"Check that there is enough room for the text of aLabel."
+
+	| width |
+	width := aLabel width.
+	aLabel measureSafely: BlExtentMeasurementSpec unspecified.
+	self assert: width equals: aLabel measuredWidth
+]
+
 { #category : #'test - building' }
 SpToploTableAdapterTest >> buildChooserPresenter [
 
@@ -67,6 +77,16 @@ SpToploTableAdapterTest >> clickOnTheLinkOf: anItem [
 	self waitUntilUIRedrawed
 ]
 
+{ #category : #helpers }
+SpToploTableAdapterTest >> columnWidths [
+	"Answer the widths of the columns in the header, after checking that the visible rows have the same ones."
+
+	| widths |
+	widths := tablePresenter adapter widget header cellContainers collect: [ :container | container width ].
+	tablePresenter adapter widget list nodes do: [ :node | self assert: (node cellContainers collect: [ :container | container width ]) equals: widths ].
+	^ widths
+]
+
 { #category : #chooser }
 SpToploTableAdapterTest >> dataSourceOfChooserList: aChooserList [
 
@@ -101,6 +121,18 @@ SpToploTableAdapterTest >> openTableOf: aColumn [
 	self waitUntilUIRedrawed
 ]
 
+{ #category : #helpers }
+SpToploTableAdapterTest >> openTableOf: aCollection withColumns: someColumns [
+
+	tablePresenter := SpTablePresenter new
+		                  application: application;
+		                  items: aCollection;
+		                  yourself.
+	someColumns do: [ :column | tablePresenter addColumn: column ].
+	tablePresenter open.
+	self waitUntilUIRedrawed
+]
+
 { #category : #'test - building' }
 SpToploTableAdapterTest >> openTableWithColumn: aBlock [
 	"Open a table of #a, #b and #c with one column configured by aBlock."
@@ -119,6 +151,12 @@ SpToploTableAdapterTest >> sortTable: aSortOrder [
 	table dispatchEvent: (ToTableColumnSortRequestEvent column: (table columns first
 		  sortOrder: aSortOrder;
 		  yourself))
+]
+
+{ #category : #helpers }
+SpToploTableAdapterTest >> stringColumn: aTitle [
+
+	^ SpStringTableColumn title: aTitle evaluated: [ :item | item asString ]
 ]
 
 { #category : #tests }
@@ -217,6 +255,38 @@ SpToploTableAdapterTest >> testChooserSelection [
 ]
 
 { #category : #tests }
+SpToploTableAdapterTest >> testColumnOfPresentersThatDoesNotExpand [
+
+	tablePresenter := SpColumnViewPresenter new
+		                  application: application;
+		                  addColumnTitle: 'Name' setup: [ :presenter | presenter newLabel ] bind: [ :label :item | label label: item ];
+		                  addColumnTitle: 'Comment' setup: [ :presenter | presenter newLabel ] bind: [ :label :item | label label: item ];
+		                  items: #( 'Anna' 'Annabelle' );
+		                  yourself.
+	tablePresenter columns first beNotExpandable.
+	tablePresenter open.
+	self waitUntilUIRedrawed.
+	self assert: self columnWidths first < self columnWidths second.
+	self assertWholeText: (tablePresenter adapter firstLabelOf: 'Annabelle')
+]
+
+{ #category : #tests }
+SpToploTableAdapterTest >> testColumnOfTextFieldsThatDoesNotExpandKeepsItsShare [
+	"A text field has no width of its own."
+
+	tablePresenter := SpColumnViewPresenter new
+		                  application: application;
+		                  addColumnTitle: 'Name' setup: [ :presenter | presenter newTextInput ] bind: [ :field :item | field text: item ];
+		                  addColumnTitle: 'Comment' setup: [ :presenter | presenter newLabel ] bind: [ :label :item | label label: item ];
+		                  items: #( 'Anna' 'Annabelle' );
+		                  yourself.
+	tablePresenter columns first beNotExpandable.
+	tablePresenter open.
+	self waitUntilUIRedrawed.
+	self assert: self columnWidths first equals: self columnWidths second
+]
+
+{ #category : #tests }
 SpToploTableAdapterTest >> testColumnStateWidthsMatchSpecColumnWidthsAfterSwitchingNotebookPage [
 
 	| notebook firstTable secondTable |
@@ -231,6 +301,81 @@ SpToploTableAdapterTest >> testColumnStateWidthsMatchSpecColumnWidthsAfterSwitch
 	notebook adapter widget space settle.
 	self assert: (secondTable adapter widget columnStateAt: 1) width equals: 200.
 	self assert: (secondTable adapter widget columnStateAt: 2) width equals: 200
+]
+
+{ #category : #tests }
+SpToploTableAdapterTest >> testColumnThatDoesNotExpandGrowsButDoesNotShrink [
+
+	| items firstWidth secondWidth wideText |
+	wideText := 'A much wider text than in the first rows'.
+	items := ((1 to: 200) collect: [ :number | number asString ]) asArray.
+	items at: 150 put: wideText.
+	self openTableOf: items withColumns: {
+		(self stringColumn: 'Name').
+		(self stringColumn: 'Size') beNotExpandable }.
+	firstWidth := self columnWidths second.
+	tablePresenter adapter widgetSpace deferAndSettle: [ tablePresenter verticalAlignment desiredVisibleRow: 150 ].
+	secondWidth := self columnWidths second.
+	self assert: secondWidth > firstWidth.
+	self assertWholeText: (tablePresenter adapter firstLabelOf: wideText).
+	self assert: self columnWidths sum <= tablePresenter adapter widget width.
+	tablePresenter adapter widgetSpace deferAndSettle: [ tablePresenter items: #( 'a' ) ].
+	self assert: self columnWidths second equals: secondWidth
+]
+
+{ #category : #tests }
+SpToploTableAdapterTest >> testColumnThatDoesNotExpandIsAsWideAsItsWidestCell [
+
+	| widths |
+	self openTableOf: #( 'Anna' 'Annabelle' ) withColumns: {
+		(self stringColumn: 'Name') beNotExpandable.
+		(self stringColumn: 'Comment').
+		(self stringColumn: 'Place') }.
+	widths := self columnWidths.
+	self assert: widths first equals: (tablePresenter adapter firstLabelOf: 'Annabelle') width + tablePresenter adapter firstRowNode cellContainers first padding width.
+	self assertWholeText: (tablePresenter adapter firstLabelOf: 'Annabelle').
+	self assert: widths second > widths first.
+	self assert: widths third equals: widths second
+]
+
+{ #category : #tests }
+SpToploTableAdapterTest >> testColumnThatDoesNotExpandIsFilledByItsBackgroundColor [
+
+	| cells |
+	self openTableOf: #( 'Anna' 'Annabelle' ) withColumns: {
+		((self stringColumn: 'Name')
+			 displayBackgroundColor: [ :item | Color yellow ];
+			 beNotExpandable).
+		(self stringColumn: 'Comment') }.
+	self assert: self columnWidths first < self columnWidths second.
+	self assertWholeText: (tablePresenter adapter firstLabelOf: 'Annabelle').
+	cells := #( 'Anna' 'Annabelle' ) collect: [ :item | (tablePresenter adapter firstLabelOf: item) parent ].
+	self assert: cells first width equals: cells second width
+]
+
+{ #category : #tests }
+SpToploTableAdapterTest >> testColumnThatDoesNotExpandShowsItsTitle [
+	"A title shorter than the cells is never cut, even next to the arrow that sorts the column. A longer title does not count."
+
+	| titles |
+	self openTableOf: #( 'Anna' ) withColumns: {
+		(self stringColumn: 'Name') beNotExpandable.
+		(self stringColumn: 'Number of the pull request') beNotExpandable.
+		(self stringColumn: 'Comment') }.
+	titles := tablePresenter adapter widget header cellContainers collect: [ :container | container cell firstChild ].
+	self assertWholeText: titles first.
+	self assert: self columnWidths second < self columnWidths first
+]
+
+{ #category : #tests }
+SpToploTableAdapterTest >> testColumnWithAWidthThatDoesNotExpandKeepsIt [
+
+	self openTableOf: #( 'A text wider than its column' ) withColumns: {
+		((self stringColumn: 'Name')
+			 width: 40;
+			 beNotExpandable).
+		(self stringColumn: 'Comment') }.
+	self assert: self columnWidths first equals: 40
 ]
 
 { #category : #tests }

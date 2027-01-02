@@ -18,6 +18,12 @@ SpToploProgressBarAdapter >> buildWidget [
 	^ ToProgressBar new
 ]
 
+{ #category : #testing }
+SpToploProgressBarAdapter >> hasOwnWidth [
+
+	^ false
+]
+
 { #category : #'updating widget' }
 SpToploProgressBarAdapter >> progressBarState [
 

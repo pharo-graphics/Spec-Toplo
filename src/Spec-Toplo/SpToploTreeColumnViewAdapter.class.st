@@ -27,6 +27,17 @@ SpToploTreeColumnViewAdapter >> columnCount [
 	^ widget columns size
 ]
 
+{ #category : #private }
+SpToploTreeColumnViewAdapter >> columnWidthToShow: aCell [
+	"The first cell of a row starts after the indent of the row."
+
+	| row |
+	row := aCell parent parent.
+	^ (super columnWidthToShow: aCell) + (row firstChild = aCell parent
+		   ifTrue: [ row containerIndentWidth ]
+		   ifFalse: [ 0 ])
+]
+
 { #category : #initialization }
 SpToploTreeColumnViewAdapter >> initialize [
 
