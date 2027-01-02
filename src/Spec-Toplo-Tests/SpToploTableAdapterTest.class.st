@@ -487,6 +487,21 @@ SpToploTableAdapterTest >> testTableThatDoesNotExpandScrolls [
 ]
 
 { #category : #tests }
+SpToploTableAdapterTest >> testTitleOfANarrowColumnIsEllipsized [
+
+	| cell |
+	self openTableOf: (SpStringTableColumn new
+		 title: 'Number of the pull request';
+		 evaluated: [ :item | item asString ];
+		 width: 120;
+		 yourself).
+	cell := (tablePresenter adapter widget header cellContainerAt: 1) cell.
+	self assert: cell firstChild isEllipsized.
+	self assert: cell firstChild text asString equals: 'Number of the pull request'.
+	self assert: cell firstChild width <= cell width
+]
+
+{ #category : #tests }
 SpToploTableAdapterTest >> testUrlOfALinkColumnReceivesTheItemOfTheRow [
 	"The block of the url leaves before a browser opens."
 

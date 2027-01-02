@@ -40,16 +40,19 @@ SpToploColumnViewAdapter >> buildGenericToTableColumnFrom: aSpTableColumn [
 	(aSpTableColumn respondsTo: #evaluation)
 		ifTrue: [ "check from Pharo 13 and inferior"
 			column dataIndex: (aSpTableColumn evaluation ifNil: [ #yourself ]) ]
-		ifFalse: [
-			column dataIndex: #yourself ].
+		ifFalse: [ column dataIndex: #yourself ].
+	column headerCellBuilder: [ :element |
+		element addChild: (ToLabel new
+			 text: aSpTableColumn title asString;
+			 ellipsized: true;
+			 yourself) ].
 	column width: aSpTableColumn width.
 	column resizable: aSpTableColumn isExpandable.
 	"A string column derives its default sort function from its evaluation, so it cannot provide one without it"
 	(aSpTableColumn isSortable and: [ (aSpTableColumn isKindOf: SpStringTableColumn) not or: [ aSpTableColumn evaluation isNotNil ] ]) ifTrue: [
 		| sortFunction |
 		sortFunction := aSpTableColumn sortFunction.
-		sortFunction ifNotNil: [ :existingSortFunction |
-			column sorterBlock: existingSortFunction ] ].
+		sortFunction ifNotNil: [ :existingSortFunction | column sorterBlock: existingSortFunction ] ].
 	^ column
 ]
 
