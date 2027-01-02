@@ -188,6 +188,22 @@ SpToploGridAdapterTest >> testColumnAndRowSpacing [
 ]
 
 { #category : #tests }
+SpToploGridAdapterTest >> testGridDoesNotCutTheCornersOfItsWidgets [
+
+	| presenter |
+	presenter := SpPresenter newApplication: application.
+	presenter layout: (SpGridLayout new
+		 add: (presenter newLabel
+			  label: 'Label';
+			  yourself)
+		 atPoint: 1 @ 1;
+		 yourself).
+	presenter open.
+	self waitUntilUIRedrawed.
+	self assert: (presenter adapter widget containsPoint: 0.5 @ 0.5)
+]
+
+{ #category : #tests }
 SpToploGridAdapterTest >> testHiddenWidgetDoesNotExpandItsColumn [
 
 	| presenter hidden last window |

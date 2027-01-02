@@ -1,5 +1,5 @@
 "
-I test the room that a box gives to its widgets.
+I test the room that a box gives to its widgets, and that the box does not cut their corners.
 "
 Class {
 	#name : #SpToploBoxAdapterTest,
@@ -33,6 +33,29 @@ SpToploBoxAdapterTest >> setUp [
 	presenter := SpPresenter newApplication: application.
 	row := SpBoxLayout newLeftToRight.
 	below := presenter newButton
+]
+
+{ #category : #tests }
+SpToploBoxAdapterTest >> testBoxDoesNotCutTheCornersOfItsWidgets [
+
+	| label |
+	label := presenter newLabel
+		         label: 'Label';
+		         yourself.
+	row add: label.
+	self openRow.
+	self assert: (label adapter widget parent containsPoint: 0.5 @ 0.5).
+	self assert: (presenter adapter widget containsPoint: 0.5 @ 0.5)
+]
+
+{ #category : #tests }
+SpToploBoxAdapterTest >> testBoxKeepsTheRadiusOfItsToken [
+
+	self openRow.
+	presenter adapter widget
+		addTokenNamed: #'border-radius' withValue: 20;
+		installRawStyle.
+	self deny: (presenter adapter widget containsPoint: 1 @ 1)
 ]
 
 { #category : #tests }

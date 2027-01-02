@@ -10,7 +10,7 @@ Class {
 { #category : #'instance creation' }
 SpToploDirectionableLayoutAdapter >> newHorizontalPane [
 
-	^ ToPane new
+	^ SpToploPane new
 		  layout: SpToploRowLayout horizontal;
 		  matchParent;
 		  yourself
@@ -26,7 +26,7 @@ SpToploDirectionableLayoutAdapter >> newToploWidget [
 { #category : #'instance creation' }
 SpToploDirectionableLayoutAdapter >> newVerticalPane [
 
-	^ ToPane vertical
-		matchParent;
-		yourself
+	^ SpToploPane vertical
+		  matchParent;
+		  yourself
 ]

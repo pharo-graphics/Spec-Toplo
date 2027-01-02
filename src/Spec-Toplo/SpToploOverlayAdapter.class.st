@@ -96,9 +96,9 @@ SpToploOverlayAdapter >> newChildBlElement: aPresenter constrainedBy: aSpOverlay
 SpToploOverlayAdapter >> newToploWidget [
 	"Answer the element where the overlays and the single child will be added."
 
-	^ ToPane horizontal
-		matchParent;
-		yourself
+	^ SpToploPane horizontal
+		  matchParent;
+		  yourself
 ]
 
 { #category : #adding }
