@@ -181,9 +181,12 @@ SpToploTTreeHelper >> shownItemAtPath: aPath [
 
 { #category : #initialization }
 SpToploTTreeHelper >> subscribeToExpansion [
+	"The widget announces only the item that it expands deeply, but the presenter must be notified for the items below it too."
 
 	self
-		subscribeToWidgetEvent: ToTreeDataItemWrapperExpandedEvent on: self treeWidget do: [ :event | self transferExpansion: true of: event wrapper ];
+		subscribeToWidgetEvent: ToTreeDataItemWrapperExpandedEvent on: self treeWidget do: [ :event |
+			self transferExpansion: true of: event wrapper.
+			event deeply ifTrue: [ event wrapper childWrappers do: [ :wrapper | self transferExpansion: true of: wrapper ] ] ];
 		subscribeToWidgetEvent: ToTreeDataItemWrapperCollapsedEvent on: self treeWidget do: [ :event | self transferExpansion: false of: event wrapper ]
 ]
 

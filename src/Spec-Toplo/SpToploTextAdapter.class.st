@@ -121,12 +121,6 @@ SpToploTextAdapter >> setWidgetText: aText [
 	super setWidgetText: aText
 ]
 
-{ #category : #protocol }
-SpToploTextAdapter >> takeKeyboardFocus [
-
-	self flag: #toBeImplemented
-]
-
 { #category : #initialization }
 SpToploTextAdapter >> updateAll [
 

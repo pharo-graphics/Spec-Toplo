@@ -51,11 +51,6 @@ SpToploCheckBoxAdapter >> subscribeToWidget [
 		do: [ :event | model state: widget checked ]
 ]
 
-{ #category : #protocol }
-SpToploCheckBoxAdapter >> takeKeyboardFocus [
-	self flag: #todo
-]
-
 { #category : #testing }
 SpToploCheckBoxAdapter >> takesFocusOnClick [
 

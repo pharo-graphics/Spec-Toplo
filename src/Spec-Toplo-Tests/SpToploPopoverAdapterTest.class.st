@@ -57,6 +57,22 @@ SpToploPopoverAdapterTest >> tearDown [
 ]
 
 { #category : #tests }
+SpToploPopoverAdapterTest >> testClosingTheWindowClosesThePopover [
+
+	| received |
+	received := OrderedCollection new.
+	self buildAnchorPresenter.
+	self buildPopoverRelativeTo: anchorPresenter.
+	popover whenClosedDo: [ received add: #closed ].
+	popover eventHandler whenFocusLostDo: [ received add: #focusLost ].
+	popover popup.
+	self waitUntilUIRedrawed.
+	anchorPresenter withWindowDo: [ :window | window close ].
+	self assert: received asArray equals: #( focusLost closed ).
+	self deny: (application windows includes: popover)
+]
+
+{ #category : #tests }
 SpToploPopoverAdapterTest >> testDismissClosesThePopover [
 
 	| isClosed |
@@ -88,6 +104,24 @@ SpToploPopoverAdapterTest >> testFocusHandlersDoNotRunWithoutTransferOfTheFocus 
 ]
 
 { #category : #tests }
+SpToploPopoverAdapterTest >> testFocusHandlersRunOnceWithoutPresenter [
+
+	| received |
+	received := OrderedCollection new.
+	self buildAnchorPresenter.
+	popover := anchorPresenter newPopover.
+	popover relativeTo: anchorPresenter.
+	popover eventHandler
+		whenFocusReceivedDo: [ received add: #focusReceived ];
+		whenFocusLostDo: [ received add: #focusLost ].
+	popover popup.
+	self waitUntilUIRedrawed.
+	popover dismiss.
+	self waitUntilUIRedrawed.
+	self assert: received asArray equals: #( focusReceived focusLost )
+]
+
+{ #category : #tests }
 SpToploPopoverAdapterTest >> testFocusHandlersRunWhenThePopoverOpensAndCloses [
 
 	| received |
@@ -101,6 +135,24 @@ SpToploPopoverAdapterTest >> testFocusHandlersRunWhenThePopoverOpensAndCloses [
 	self assert: received asArray equals: #( focusReceived ).
 	popover dismiss.
 	self assert: received asArray equals: #( focusReceived focusLost )
+]
+
+{ #category : #tests }
+SpToploPopoverAdapterTest >> testPopoverCanOpenAgainWhenItCloses [
+
+	| mustOpenAgain |
+	self buildAnchorPresenter.
+	self buildPopoverRelativeTo: anchorPresenter.
+	mustOpenAgain := true.
+	popover whenClosedDo: [
+		mustOpenAgain ifTrue: [
+			mustOpenAgain := false.
+			popover popup ] ].
+	popover popup.
+	self waitUntilUIRedrawed.
+	popover dismiss.
+	self waitUntilUIRedrawed.
+	self assert: popover adapter widget isAttachedToSceneGraph
 ]
 
 { #category : #tests }

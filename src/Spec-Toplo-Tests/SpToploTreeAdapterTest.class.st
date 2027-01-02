@@ -190,6 +190,22 @@ SpToploTreeAdapterTest >> testExpandARowOfATreeTableNotifiesThePresenter [
 ]
 
 { #category : #tests }
+SpToploTreeAdapterTest >> testExpandAllNotifiesEachItem [
+
+	| items |
+	self openTreePresenter.
+	treePresenter children: [ :item |
+		item < 1000
+			ifTrue: [ { (item * 10) } ]
+			ifFalse: [ #(  ) ] ].
+	self waitUntilUIRedrawed.
+	items := OrderedCollection new.
+	treePresenter whenExpandChangedDo: [ :change | items add: change item ].
+	treePresenter expandAll.
+	self assert: items asArray equals: #( 10 100 1000 20 200 2000 30 300 3000 )
+]
+
+{ #category : #tests }
 SpToploTreeAdapterTest >> testExpandAnEmptyPath [
 
 	self openTreePresenter.

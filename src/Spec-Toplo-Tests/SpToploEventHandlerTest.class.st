@@ -88,6 +88,27 @@ SpToploEventHandlerTest >> testClickOnADisabledButtonDoesNotTakeTheFocus [
 ]
 
 { #category : #tests }
+SpToploEventHandlerTest >> testClickOnALinkDoesNotTakeTheFocus [
+
+	| input link |
+	input := owner newTextInput.
+	link := owner newLink
+		        label: 'Pharo';
+		        action: [ received add: #action ];
+		        yourself.
+	owner layout: (SpBoxLayout newTopToBottom
+		 add: input expand: false;
+		 add: link expand: false;
+		 yourself).
+	owner open.
+	self waitUntilUIRedrawed.
+	input takeKeyboardFocus.
+	self clickOn: link.
+	self assert: received asArray equals: #( action ).
+	self assert: input hasKeyboardFocus
+]
+
+{ #category : #tests }
 SpToploEventHandlerTest >> testClickOnARowGivesTheFocusToATable [
 
 	| table |
@@ -402,6 +423,23 @@ SpToploEventHandlerTest >> testPrimaryButton [
 ]
 
 { #category : #tests }
+SpToploEventHandlerTest >> testRemoveAShortcutOfAnOpenPresenter [
+
+	| button |
+	button := owner newButton
+		          bindKeyCombination: KeyboardKey F2 asKeyCombination toAction: [ received add: #F2 ];
+		          bindKeyCombination: KeyboardKey F3 asKeyCombination toAction: [ received add: #F3 ];
+		          yourself.
+	self open: button.
+	button removeKeyCombination: KeyboardKey F2 asKeyCombination.
+	button takeKeyboardFocus.
+	button adapter widget eventSimulator
+		keyPress: KeyboardKey F2;
+		keyPress: KeyboardKey F3.
+	self assert: received asArray equals: #( F3 )
+]
+
+{ #category : #tests }
 SpToploEventHandlerTest >> testSearchBoxOfAnEasyListReceivesTheNextLetters [
 
 	| list searchBox simulator |
@@ -461,4 +499,29 @@ SpToploEventHandlerTest >> testShortcutRunsInsteadOfTheKeyHandlers [
 		keyPress: KeyboardKey F1;
 		keyPress: KeyboardKey F2.
 	self assert: received asArray equals: #( shortcut keyDown )
+]
+
+{ #category : #tests }
+SpToploEventHandlerTest >> testTakeKeyboardFocus [
+
+	| presenters layout |
+	presenters := {
+		              (owner newList
+			               items: #( 1 2 );
+			               yourself).
+		              (owner newComponentList
+			               items: { owner newLabel };
+			               yourself).
+		              owner newText.
+		              owner newCode.
+		              owner newCheckBox.
+		              owner newLink }.
+	layout := SpBoxLayout newTopToBottom.
+	presenters do: [ :presenter | layout add: presenter ].
+	owner layout: layout.
+	owner open.
+	self waitUntilUIRedrawed.
+	presenters do: [ :presenter |
+		presenter takeKeyboardFocus.
+		self assert: presenter hasKeyboardFocus description: presenter className ]
 ]
