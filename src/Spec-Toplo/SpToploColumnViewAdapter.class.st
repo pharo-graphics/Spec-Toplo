@@ -196,13 +196,13 @@ SpToploColumnViewAdapter >> visitCheckboxColumn: aSpCheckBoxTableColumn [
 	| column |
 	column := self buildGenericToTableColumnFrom: aSpCheckBoxTableColumn.
 	column cellBuilder: [ :element :dataItem :holder |
-			| checkbox |
-			checkbox := ToCheckbox new.
-			checkbox addEventHandlerOn: ToCheckableCheckEvent do: [ :event |
-					event checked
-						ifTrue: [ aSpCheckBoxTableColumn onActivation value: holder dataItem ]
-						ifFalse: [ aSpCheckBoxTableColumn onDeactivation value: holder dataItem ] ].
-			element addChild: checkbox ].
+		| checkbox |
+		checkbox := ToCheckbox new.
+		checkbox addEventHandlerOn: ToCheckableCheckEvent do: [ :event |
+			event checked
+				ifTrue: [ aSpCheckBoxTableColumn onActivation ifNotNil: [ :activationBlock | activationBlock value: holder dataItem ] ]
+				ifFalse: [ aSpCheckBoxTableColumn onDeactivation ifNotNil: [ :deactivationBlock | deactivationBlock value: holder dataItem ] ] ].
+		element addChild: checkbox ].
 
 	^ column
 ]

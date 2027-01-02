@@ -179,6 +179,18 @@ SpToploTableAdapterTest >> testArrowDownSelectsARowWhenTheTableHasTheFocus [
 	self assert: tablePresenter selectedItem equals: #a
 ]
 
+{ #category : #tests }
+SpToploTableAdapterTest >> testCheckBoxOfAColumnWithoutActivationBlocks [
+
+	| checkbox |
+	self openTableOf: (SpCheckBoxTableColumn title: 'Done' evaluated: [ :item | false ]).
+	tablePresenter adapter widget allChildrenBreadthFirstDo: [ :child | child class = ToCheckbox ifTrue: [ checkbox := child ] ].
+	checkbox check.
+	self assert: checkbox isChecked.
+	checkbox uncheck.
+	self deny: checkbox isChecked
+]
+
 { #category : #chooser }
 SpToploTableAdapterTest >> testChooserSelectAll [
 
