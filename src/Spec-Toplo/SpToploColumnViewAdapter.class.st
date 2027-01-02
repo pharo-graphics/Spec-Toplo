@@ -63,6 +63,7 @@ SpToploColumnViewAdapter >> buildToploColumnFrom: aSpTableColumn [
 SpToploColumnViewAdapter >> buildWidget [
 
 	widget := ToTableElement new.
+	widget layout: self newLayout.
 	widget showHeader: model isShowingColumnHeaders.
 	widget selecter multiple: model selectionMode isMultipleSelection.
 	widget columns: self buildColumns.

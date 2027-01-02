@@ -208,6 +208,29 @@ SpToploListAdapterTest >> testHideHeaderTitle [
 ]
 
 { #category : #tests }
+SpToploListAdapterTest >> testListThatDoesNotExpandScrolls [
+	"The three items are smaller than the height of the list, the hundred ones are higher."
+
+	#( 3 100 ) do: [ :numberOfItems |
+		| presenter list |
+		presenter := SpPresenter newApplication: application.
+		list := presenter newList
+			        items: (1 to: numberOfItems) asArray;
+			        headerTitle: 'Numbers';
+			        yourself.
+		presenter layout: (SpBoxLayout newTopToBottom
+			 add: list expand: false;
+			 yourself).
+		presenter open.
+		self waitUntilUIRedrawed.
+		self assert: list adapter widget height equals: 125.
+
+		list selectIndex: numberOfItems scrollToSelection: true.
+		self waitUntilUIRedrawed.
+		self assert: (list adapter elementOf: numberOfItems) boundsInSpace bottom <= list adapter widget boundsInSpace bottom ]
+]
+
+{ #category : #tests }
 SpToploListAdapterTest >> testProgrammaticSelectionNotifiesOnce [
 
 	| changes |

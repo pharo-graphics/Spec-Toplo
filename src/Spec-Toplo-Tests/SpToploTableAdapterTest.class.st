@@ -469,6 +469,24 @@ SpToploTableAdapterTest >> testTableSelectionSingleSelection [
 ]
 
 { #category : #tests }
+SpToploTableAdapterTest >> testTableThatDoesNotExpandScrolls [
+
+	| presenter table |
+	presenter := SpPresenter newApplication: application.
+	table := presenter newTable
+		         items: (1 to: 100) asArray;
+		         addColumn: (SpStringTableColumn title: 'Number' evaluated: [ :number | number asString ]);
+		         yourself.
+	presenter layout: (SpBoxLayout newTopToBottom
+		 add: table expand: false;
+		 yourself).
+	presenter open.
+	self waitUntilUIRedrawed.
+
+	self assert: table adapter widget height equals: 125
+]
+
+{ #category : #tests }
 SpToploTableAdapterTest >> testUrlOfALinkColumnReceivesTheItemOfTheRow [
 	"The block of the url leaves before a browser opens."
 
