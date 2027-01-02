@@ -123,6 +123,30 @@ SpToploTreeAdapterTest >> testCollapsePathOfTreeTable [
 ]
 
 { #category : #tests }
+SpToploTreeAdapterTest >> testColumnOfATreeTableThatDoesNotExpandShowsTheChildren [
+
+	| headerCells container |
+	treeTablePresenter := SpTreeTablePresenter new
+		                      application: application;
+		                      addColumn: (SpStringTableColumn title: 'A title longer than the numbers' evaluated: [ :number | number asString ]) beNotExpandable;
+		                      addColumn: (SpStringTableColumn title: 'Comment' evaluated: [ :number | number asString ]);
+		                      roots: #( 1 2 );
+		                      children: [ :number |
+			                      number < 1000
+				                      ifTrue: [ { (number * 1000) } ]
+				                      ifFalse: [ #(  ) ] ];
+		                      yourself.
+	treeTablePresenter open.
+	self waitUntilUIRedrawed.
+	treeTablePresenter adapter widgetSpace deferAndSettle: [ treeTablePresenter expandPath: #( 1 ) ].
+	headerCells := treeTablePresenter adapter widget header cellContainers.
+	self assert: headerCells first width < headerCells second width.
+	container := (treeTablePresenter adapter widget list nodes detect: [ :node | node holder dataItem = 1000 ]) cellContainers first.
+	self assert: container width equals: container cell width + container padding width.
+	self assert: container width < headerCells first width
+]
+
+{ #category : #tests }
 SpToploTreeAdapterTest >> testDisplayColorAndBold [
 
 	| rootA rootB |

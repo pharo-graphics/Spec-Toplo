@@ -46,6 +46,12 @@ SpToploAbstractTextAdapter >> getText [
 	^ widget text asString
 ]
 
+{ #category : #testing }
+SpToploAbstractTextAdapter >> hasOwnWidth [
+
+	^ false
+]
+
 { #category : #initialization }
 SpToploAbstractTextAdapter >> initialize [
 

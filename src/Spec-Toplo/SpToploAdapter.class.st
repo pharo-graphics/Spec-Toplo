@@ -154,6 +154,13 @@ SpToploAdapter >> hasKeyboardFocus [
 	^ (self eventHandlerReceiver: widget) isFocused
 ]
 
+{ #category : #testing }
+SpToploAdapter >> hasOwnWidth [
+	"Answer whether the content of my widget gives it a width. Otherwise my widget only takes the width that it gets."
+
+	^ true
+]
+
 { #category : #'event installing' }
 SpToploAdapter >> hasShortcutFor: aBlKeyDownEvent [
 

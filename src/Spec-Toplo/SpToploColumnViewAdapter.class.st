@@ -59,7 +59,10 @@ SpToploColumnViewAdapter >> buildGenericToTableColumnFrom: aSpTableColumn [
 { #category : #factory }
 SpToploColumnViewAdapter >> buildToploColumnFrom: aSpTableColumn [
 
-	^ aSpTableColumn acceptColumnVisitor: self
+	| column |
+	column := aSpTableColumn acceptColumnVisitor: self.
+	(self fitsContent: aSpTableColumn) ifTrue: [ self fitContentOf: column ].
+	^ column
 ]
 
 { #category : #factory }
@@ -71,6 +74,12 @@ SpToploColumnViewAdapter >> buildWidget [
 	widget selecter multiple: model selectionMode isMultipleSelection.
 	widget columns: self buildColumns.
 	^ widget
+]
+
+{ #category : #private }
+SpToploColumnViewAdapter >> columnWidthToShow: aCell [
+
+	^ aCell width + aCell parent padding width
 ]
 
 { #category : #accessing }
@@ -101,6 +110,36 @@ SpToploColumnViewAdapter >> firstRowNode [
 ]
 
 { #category : #private }
+SpToploColumnViewAdapter >> fitContentOf: aColumn [
+	"Make aColumn as wide as the widest cell shown so far, as in Morphic. A content that takes the width of its cell does not count."
+
+	| cellBuilder |
+	cellBuilder := aColumn cellBuilder.
+	aColumn cellBuilder: [ :cell :dataItem :holder |
+		cellBuilder value: cell value: dataItem value: holder.
+		(cell children anySatisfy: [ :child | child constraints horizontal isMatchParent ]) ifFalse: [ self fitContentOfCell: cell in: aColumn ] ]
+]
+
+{ #category : #private }
+SpToploColumnViewAdapter >> fitContentOfCell: aCell in: aColumn [
+
+	aCell hFitContent.
+	aCell background isTransparent
+		ifTrue: [ aCell addEventHandlerOn: BlElementExtentChangedEvent do: [ self widenColumn: aColumn toShow: aCell ] ]
+		ifFalse: [ "The background fills the column as soon as the width of the content is known"
+			aCell whenLayoutedDoOnce: [
+				self widenColumn: aColumn toShow: aCell.
+				aCell hMatchParent ] ]
+]
+
+{ #category : #testing }
+SpToploColumnViewAdapter >> fitsContent: aSpTableColumn [
+	"Answer whether the column takes the width of its cells, and not a share of the table."
+
+	^ (aSpTableColumn isExpandable or: [ aSpTableColumn hasFixedWidth ]) not
+]
+
+{ #category : #private }
 SpToploColumnViewAdapter >> followLinkOf: aLinkColumn for: anItem [
 	"The action wins when the column has both an action and a url."
 
@@ -112,6 +151,13 @@ SpToploColumnViewAdapter >> followLinkOf: aLinkColumn for: anItem [
 SpToploColumnViewAdapter >> hasHeader [
 
 	^ self isShowColumnHeaders
+]
+
+{ #category : #testing }
+SpToploColumnViewAdapter >> hasOwnWidth: aPresenter [
+	"Answer false if aPresenter is or includes a presenter that only takes the width that it gets, such as a text field."
+
+	^ aPresenter allPresenters allSatisfy: [ :presenter | presenter adapter hasOwnWidth ]
 ]
 
 { #category : #initialization }
@@ -190,6 +236,24 @@ SpToploColumnViewAdapter >> updateColumns [
 	widget columns: self buildColumns
 ]
 
+{ #category : #private }
+SpToploColumnViewAdapter >> updateWidthOf: aColumn [
+	"As in Morphic, a title longer than the cells does not count. A shorter title is never cut, even next to the arrow that sorts the column."
+
+	| headerContainer |
+	headerContainer := widget header cellContainers
+		                   detect: [ :container | container column = aColumn ]
+		                   ifNone: [ "The columns changed in the meantime" ^ self ].
+	headerContainer
+		hFitContent;
+		measureSafely: BlExtentMeasurementSpec unspecified.
+	headerContainer cell measuredWidth <= aColumn width ifTrue: [ aColumn width: (aColumn width max: headerContainer measuredWidth) ].
+	headerContainer updateWidthWith: aColumn width.
+	"The other columns share the room left, except those that the user resized"
+	widget header cellContainers do: [ :container | (container column width isNil and: [ container state startDragWidth isNil ]) ifTrue: [ container hMatchParent ] ].
+	widget header whenLayoutedDoOnce: [ widget recordCellsWidth ]
+]
+
 { #category : #visiting }
 SpToploColumnViewAdapter >> visitCheckboxColumn: aSpCheckBoxTableColumn [
 
@@ -215,28 +279,28 @@ SpToploColumnViewAdapter >> visitColumnViewColumn: spCollumn [
 	"Use yourself by default. It sometimes happen when user give a list of string as data"
 	"dataIndex: [:val | spCollumn bindAction value: model value: val ];"
 	column cellBuilder: [ :element :dataItem :holder |
-			| pane contentPresenter toElement |
-			element hMatchParent.
-			element vFitContent.
-			pane := ToElement new
-				        layout: BlLinearLayout horizontal;
-				        yourself.
+		| pane contentPresenter toElement |
+		element hMatchParent.
+		element vFitContent.
+		pane := ToElement new
+			        layout: BlLinearLayout horizontal;
+			        fitContent;
+			        yourself.
+
+		contentPresenter := spCollumn setupAction value: model.
+		spCollumn bindAction value: contentPresenter value: dataItem.
+
+		toElement := contentPresenter build.
+		toElement userData at: #specModel put: dataItem.
+		toElement fitContent.
+		self prepareEmbeddedItemPanesIn: toElement.
+		((self fitsContent: spCollumn) and: [ self hasOwnWidth: contentPresenter ]) ifFalse: [
 			pane hMatchParent.
-			pane vFitContent.
-			
+			toElement hMatchParent ].
+		toElement vFitContent.
 
-			contentPresenter := spCollumn setupAction value: model.
-			spCollumn bindAction value: contentPresenter value: dataItem.
-
-			toElement := contentPresenter build.
-			toElement userData at: #specModel put: dataItem.
-			toElement fitContent.
-			self prepareEmbeddedItemPanesIn: toElement.
-			toElement hMatchParent.
-			toElement vFitContent.
-
-			pane addChild: toElement.
-			element addChild: pane ].
+		pane addChild: toElement.
+		element addChild: pane ].
 	column width: spCollumn width.
 	column resizable: spCollumn isExpandable.
 	spCollumn isSortable ifTrue: [ column sorterBlock: spCollumn sortFunction ].
@@ -305,4 +369,14 @@ SpToploColumnViewAdapter >> visitStringColumn: aSpTableColumn [
 		aSpTableColumn displayBackgroundColor ifNotNil: [ :block | (block cull: holder dataItem) ifNotNil: [ :color | element background: color ] ].
 		element addChild: label ].
 	^ column
+]
+
+{ #category : #private }
+SpToploColumnViewAdapter >> widenColumn: aColumn toShow: aCell [
+
+	| width |
+	width := self columnWidthToShow: aCell.
+	width <= (aColumn width ifNil: [ 0 ]) ifTrue: [ ^ self ].
+	aColumn width: width.
+	widget enqueueTask: (BlTaskAction new action: [ self updateWidthOf: aColumn ])
 ]
