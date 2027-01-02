@@ -170,6 +170,40 @@ SpToploTextAdapterTest >> testSettingTheTextOfAFieldKeepsTheFormerChanges [
 ]
 
 { #category : #tests }
+SpToploTextAdapterTest >> testTextThatDoesNotExpandCanBeRead [
+
+	| presenter |
+	presenter := SpPresenter newApplication: application.
+	textPresenter := presenter newText
+		                 text: 'Some text';
+		                 yourself.
+	presenter layout: (SpGridLayout new
+		 add: textPresenter atPoint: 1 @ 1;
+		 yourself).
+	presenter open.
+	self waitUntilUIRedrawed.
+
+	self assert: textPresenter adapter widget height equals: 40
+]
+
+{ #category : #tests }
+SpToploTextAdapterTest >> testTextWithAnHeightKeepsIt [
+
+	| presenter |
+	presenter := SpPresenter newApplication: application.
+	textPresenter := presenter newText
+		                 text: 'Some text';
+		                 yourself.
+	presenter layout: (SpBoxLayout newTopToBottom
+		 add: textPresenter height: 20;
+		 yourself).
+	presenter open.
+	self waitUntilUIRedrawed.
+
+	self assert: textPresenter adapter widget height equals: 20
+]
+
+{ #category : #tests }
 SpToploTextAdapterTest >> testTypingAfterAPlainTextDoesNotTakeTheStyleOfTheFormerText [
 
 	{

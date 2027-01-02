@@ -17,6 +17,8 @@ SpToploTextAdapter >> appendText: aString [
 SpToploTextAdapter >> buildWidget [
 
 	^ ToAlbum new
+		  layout: (SpToploDefaultHeightLayout defaultHeight: 40);
+		  yourself
 ]
 
 { #category : #accessing }
