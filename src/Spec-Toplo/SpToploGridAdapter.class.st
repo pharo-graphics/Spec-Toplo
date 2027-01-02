@@ -81,7 +81,7 @@ SpToploGridAdapter >> newChildBlElement: aPresenter constrainedBy: constraints [
 { #category : #factory }
 SpToploGridAdapter >> newToploWidget [
 
-	^ ToPane new
+	^ SpToploPane new
 		  layout: (SpToploGridLayout new specLayout: layout);
 		  yourself
 ]

@@ -179,6 +179,18 @@ SpToploTableAdapterTest >> testArrowDownSelectsARowWhenTheTableHasTheFocus [
 	self assert: tablePresenter selectedItem equals: #a
 ]
 
+{ #category : #tests }
+SpToploTableAdapterTest >> testCheckBoxOfAColumnWithoutActivationBlocks [
+
+	| checkbox |
+	self openTableOf: (SpCheckBoxTableColumn title: 'Done' evaluated: [ :item | false ]).
+	tablePresenter adapter widget allChildrenBreadthFirstDo: [ :child | child class = ToCheckbox ifTrue: [ checkbox := child ] ].
+	checkbox check.
+	self assert: checkbox isChecked.
+	checkbox uncheck.
+	self deny: checkbox isChecked
+]
+
 { #category : #chooser }
 SpToploTableAdapterTest >> testChooserSelectAll [
 
@@ -466,6 +478,39 @@ SpToploTableAdapterTest >> testTableSelectionSingleSelection [
 	self
 		assert: tablePresenter adapter widget list selecter selectedIndex
 		equals: 2
+]
+
+{ #category : #tests }
+SpToploTableAdapterTest >> testTableThatDoesNotExpandScrolls [
+
+	| presenter table |
+	presenter := SpPresenter newApplication: application.
+	table := presenter newTable
+		         items: (1 to: 100) asArray;
+		         addColumn: (SpStringTableColumn title: 'Number' evaluated: [ :number | number asString ]);
+		         yourself.
+	presenter layout: (SpBoxLayout newTopToBottom
+		 add: table expand: false;
+		 yourself).
+	presenter open.
+	self waitUntilUIRedrawed.
+
+	self assert: table adapter widget height equals: 125
+]
+
+{ #category : #tests }
+SpToploTableAdapterTest >> testTitleOfANarrowColumnIsEllipsized [
+
+	| cell |
+	self openTableOf: (SpStringTableColumn new
+		 title: 'Number of the pull request';
+		 evaluated: [ :item | item asString ];
+		 width: 120;
+		 yourself).
+	cell := (tablePresenter adapter widget header cellContainerAt: 1) cell.
+	self assert: cell firstChild isEllipsized.
+	self assert: cell firstChild text asString equals: 'Number of the pull request'.
+	self assert: cell firstChild width <= cell width
 ]
 
 { #category : #tests }

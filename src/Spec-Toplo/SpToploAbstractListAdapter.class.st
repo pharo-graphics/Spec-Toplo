@@ -66,17 +66,19 @@ SpToploAbstractListAdapter >> buildWidget [
 
 	| list |
 	list := ToListElement new
+		        innerElementClass: SpToploListInnerElement;
+		        layout: self newLayout;
 		        nodeBuilder: [ :node :dataItem :holder |
-				        | child |
-				        child := self newItemElementFor: dataItem.
-				        model dragEnabled ifTrue: [ self addEventsToChild: child ].
-				        node addChild: child ];
+			        | child |
+			        child := self newItemElementFor: dataItem.
+			        model dragEnabled ifTrue: [ self addEventsToChild: child ].
+			        node addChild: child ];
 		        yourself.
 	list selecter multiple: model isMultipleSelection.
 	list addEventHandlerOn: BlDropEvent do: [ :e |
-			| transferedModel |
-			transferedModel := e gestureSource userData at: #specModel.
-			model acceptDrop cull: (SpToploTransfer new passenger: { transferedModel }) ].
+		| transferedModel |
+		transferedModel := e gestureSource userData at: #specModel.
+		model acceptDrop cull: (SpToploTransfer new passenger: { transferedModel }) ].
 	^ list
 ]
 
@@ -130,6 +132,13 @@ SpToploAbstractListAdapter >> isNonEditableRow: aRow column: aColumn [
 
 	self flag: #todo.
 	^ true
+]
+
+{ #category : #factory }
+SpToploAbstractListAdapter >> newLayout [
+	"A list that does not expand scrolls its items in the height that a list has with Morphic."
+
+	^ SpToploDefaultHeightLayout defaultHeight: 125
 ]
 
 { #category : #refreshing }
